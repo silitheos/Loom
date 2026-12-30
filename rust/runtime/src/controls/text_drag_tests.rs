@@ -170,6 +170,10 @@ fn a_search_takes_lines_as_words() {
         dropped(&edit, &Rules, raw, 0, None, is_search).unwrap().map(|edit| (edit.text().to_owned(), edit.selection()))
     };
     assert_eq!(drop("abc", "one\r\ntwo\nthree ", true), Some(("one two three abc".to_owned(), 0..14)));
+    for breaks in ["\n", "\r", "\r\n", "\n\n", "\u{2028}"] {
+        assert_eq!(drop("abc", breaks, true), None, "{breaks:?}");
+    }
+    assert_eq!(drop("abc", " ", true), Some((" abc".to_owned(), 0..1)));
     assert_eq!(drop("", " ", true), None);
     assert_eq!(drop("", " ", false), Some((" ".to_owned(), 0..1)));
 }
