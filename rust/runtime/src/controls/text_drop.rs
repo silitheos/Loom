@@ -89,8 +89,28 @@ pub fn removed(dragged: Option<Range<usize>>, moved: bool, length: usize) -> Opt
     dragged.filter(|r| moved && r.end <= length)
 }
 
-pub fn target(index: usize, dragged: Option<&Range<usize>>, same: bool) -> Option<usize> {
-    (!same || (dragged.is_some() && !inside(index, dragged))).then_some(index)
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Target {
+    pub caret: bool,
+    pub action: Action,
+}
+
+pub fn target(
+    index: usize,
+    dragged: Option<&Range<usize>>,
+    same: bool,
+    mut offer: Offer,
+    modifiers: u32,
+) -> Target {
+    if same && (dragged.is_none() || inside(index, dragged)) {
+        return Target::default();
+    }
+    offer.movable &= Offer::local(modifiers).movable;
+    Target {
+        caret: true,
+        action: offer.action(same),
+    }
 }
 
 #[repr(C)]
@@ -304,12 +324,9 @@ impl Pointer {
         removed(self.dragged.take(), moved_away, length)
     }
     pub fn action(&mut self, index: usize, offer: Offer, same: bool) -> Action {
-        self.drop_caret = target(index, self.dragged.as_ref(), same);
-        if self.drop_caret.is_some() {
-            offer.action(same)
-        } else {
-            Action::None
-        }
+        let result = target(index, self.dragged.as_ref(), same, offer, 0);
+        self.drop_caret = result.caret.then_some(index);
+        result.action
     }
     pub fn perform<H: DropHost>(
         &mut self,

@@ -235,6 +235,17 @@ fn dragging(r: Range<usize>) -> Pointer {
     p
 }
 #[test]
+fn a_valid_caret_does_not_require_an_allowed_operation() {
+    let mut p = dragging(4..7);
+    let offer = Offer::default();
+    assert_eq!(p.action(4, offer, true), Action::None);
+    assert_eq!(p.drop_caret, Some(4));
+    assert_eq!(p.action(5, offer, true), Action::None);
+    assert_eq!(p.drop_caret, None);
+    assert_eq!(p.action(7, offer, true), Action::None);
+    assert_eq!(p.drop_caret, Some(7));
+}
+#[test]
 fn three_points_start_drag_and_move_undoes_as_one() {
     let mut p = dragging(4..8);
     assert_eq!(p.action(0, Offer::local(0), true), Action::Move);

@@ -5446,12 +5446,9 @@ use loom_motion::pages::{PageMetrics, StageGeometry, SwipeTracker};
 use loom_runtime::controls::text_drop::{self, Transfer};
 
 control_calls! {
-    fn loom_drop_local(flags:u32) -> text_drop::Offer = Default::default(), text_drop::Offer::local(flags);
     fn loom_drag_offer(within:bool,editable:bool) -> text_drop::DragOffer = Default::default(), text_drop::offer(within,editable);
-    fn loom_drop_action(copy:bool,movable:bool,generic:bool,same:bool) -> u8 = 0, text_drop::Offer{copy,movable,generic}.action(same) as u8;
-    fn loom_drop_inside(index:usize,start:isize,count:usize) -> bool = false, text_drop::inside(index,text_tools::dragged(start,count).as_ref());
-    fn loom_drop_target(index:usize,start:isize,count:usize,same:bool) -> isize = -1,
-        text_drop::target(index,text_tools::dragged(start,count).as_ref(),same).map_or(-1, |i| i as isize);
+    fn loom_drop_target(index:usize,start:isize,count:usize,same:bool,offer:text_drop::Offer,modifiers:u32) -> text_drop::Target = Default::default(),
+        text_drop::target(index,text_tools::dragged(start,count).as_ref(),same,offer,modifiers);
     fn loom_drop_removed(start:isize,count:usize,moved:bool,length:usize) -> bool = false,
         text_drop::removed(text_tools::dragged(start,count),moved,length).is_some();
     fn loom_drop_follow(start:usize,count:usize,location:usize,length:usize,delta:isize) -> isize = -1,

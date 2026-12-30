@@ -1,4 +1,5 @@
 #if LOOM_PORTABLE
+import CLoomBridge
 import Foundation
 import LoomCore
 import LoomNavigation
@@ -138,7 +139,7 @@ public final class LoomTypesetEditor: LoomTextEditor, LoomDocumentTextInput {
             if isPressed { endDrag() } else { cancelTextDrag() }
             return true
         }
-        let action = dropAction(at: point, offer: LoomTextDropOffer(local: event.eventModifiers), fromSelf: true)
+        let action = dropAction(at: point, offer: LoomDropOffer(copy: true, move: true, generic: false), fromSelf: true, modifiers: event.eventModifiers)
         if event.eventKind == .primaryUp {
             _ = drop(action, at: point, fromSelf: true)
             finishTextDrag(movedAway: false)
@@ -157,7 +158,7 @@ public final class LoomTypesetEditor: LoomTextEditor, LoomDocumentTextInput {
 
     @_spi(LoomDesktop) public func hoverExternalText(at point: CGPoint) -> Bool {
         guard isEditable else { return false }
-        return dropAction(at: point, offer: LoomTextDropOffer(copy: true, generic: true), fromSelf: false) != .none
+        return dropAction(at: point, offer: LoomDropOffer(copy: true, move: false, generic: true), fromSelf: false) != .none
     }
 
     @_spi(LoomDesktop) public func dropExternalText(_ text: String, at point: CGPoint) -> Bool {
@@ -165,7 +166,7 @@ public final class LoomTypesetEditor: LoomTextEditor, LoomDocumentTextInput {
             endDrag()
             return false
         }
-        let action = dropAction(at: point, offer: LoomTextDropOffer(copy: true, generic: true), fromSelf: false)
+        let action = dropAction(at: point, offer: LoomDropOffer(copy: true, move: false, generic: true), fromSelf: false)
         return drop(action, at: point, fromSelf: false) { NSAttributedString(string: text, attributes: typingAttributes) }
     }
 

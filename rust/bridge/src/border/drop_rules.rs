@@ -1,23 +1,49 @@
 use super::{
-    loom_drag_offer, loom_drop_action, loom_drop_follow, loom_drop_inside, loom_drop_removed,
-    loom_text_service,
+    loom_drag_offer, loom_drop_follow, loom_drop_removed, loom_drop_target, loom_text_service,
 };
-use loom_runtime::controls::text_drop::DragOffer;
+use loom_runtime::controls::{
+    keyboard::{COMMAND, OPTION},
+    text_drop::{Action, DragOffer, Offer, Target},
+};
 
 #[test]
 fn only_a_place_within_the_dragged_text_is_inside() {
-    let inside: Vec<usize> = (3..=8).filter(|&i| loom_drop_inside(i, 4, 3)).collect();
+    let offer = Offer::local(0);
+    let inside: Vec<usize> = (3..=8)
+        .filter(|&i| !loom_drop_target(i, 4, 3, true, offer, 0).caret)
+        .collect();
     assert_eq!(inside, [5, 6]);
-    assert!(!loom_drop_inside(5, -1, 0));
+    assert_eq!(loom_drop_target(5, 4, 3, true, offer, 0), Target::default());
+    assert_eq!(loom_drop_target(5, -1, 0, true, offer, 0), Target::default());
+    assert_eq!(
+        loom_drop_target(5, -1, 0, false, offer, 0),
+        Target {
+            caret: true,
+            action: Action::Copy
+        }
+    );
 }
 
 #[test]
 fn text_moves_within_its_editor_and_is_copied_from_elsewhere() {
-    assert_eq!(loom_drop_action(true, true, false, true), 2);
-    assert_eq!(loom_drop_action(true, true, false, false), 1);
-    assert_eq!(loom_drop_action(true, false, false, true), 1);
-    assert_eq!(loom_drop_action(false, false, true, false), 3);
-    assert_eq!(loom_drop_action(false, true, false, false), 0);
+    let action = |copy, movable, generic, same, modifiers| {
+        let offer = Offer {
+            copy,
+            movable,
+            generic,
+        };
+        let target = loom_drop_target(0, 4, 3, same, offer, modifiers);
+        assert!(target.caret);
+        target.action as u8
+    };
+    assert_eq!(action(true, true, false, true, 0), 2);
+    assert_eq!(action(true, true, false, false, 0), 1);
+    assert_eq!(action(true, false, false, true, 0), 1);
+    assert_eq!(action(false, false, true, false, 0), 3);
+    assert_eq!(action(false, true, false, false, 0), 0);
+    for modifier in [OPTION, COMMAND, OPTION | COMMAND] {
+        assert_eq!(action(true, true, false, true, modifier), 1);
+    }
 }
 
 #[test]

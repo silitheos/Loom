@@ -6,13 +6,14 @@ import LoomGeometry
 extension LoomTextEditor {
     func finishTextDrag(movedAway: Bool) {
         defer { draggedRange = nil }
-        guard let range = LoomTextDrop.removedAtTheEnd(draggedRange, movedAway: movedAway, length: length) else { return }
+        guard let range = draggedRange, loom_drop_removed(range.location, range.length, movedAway, length) else { return }
         _ = edit(.other, replacing: range, with: NSAttributedString(string: ""), checks: true)
     }
 
     func followDraggedText(editedRange: NSRange, changeInLength delta: Int) {
         func follow(_ dragged: NSRange) -> NSRange? {
-            LoomTextDrop.range(dragged, afterEditing: editedRange, changeInLength: delta)
+            let start = loom_drop_follow(dragged.location, dragged.length, editedRange.location, editedRange.length, delta)
+            return start < 0 ? nil : NSRange(location: start, length: dragged.length)
         }
         if let range = draggedRange {
             draggedRange = follow(range)
@@ -35,14 +36,15 @@ extension LoomTextEditor {
         refreshSelection()
     }
 
-    func dropAction(at point: CGPoint, offer: LoomTextDropOffer, fromSelf: Bool) -> LoomTextDropAction {
-        let target = loom_drop_target(index(at: point), draggedRange?.location ?? -1, draggedRange?.length ?? 0, fromSelf)
-        guard target >= 0 else { endDrag(); return .none }
-        if dropCaretIndex != target {
-            dropCaretIndex = target
+    func dropAction(at point: CGPoint, offer: LoomDropOffer, fromSelf: Bool, modifiers: LoomModifierFlags = []) -> LoomTextDropAction {
+        let index = index(at: point)
+        let target = loom_drop_target(index, draggedRange?.location ?? -1, draggedRange?.length ?? 0, fromSelf, offer, UInt32(truncatingIfNeeded: modifiers.rawValue))
+        guard index >= 0, target.caret else { endDrag(); return .none }
+        if dropCaretIndex != index {
+            dropCaretIndex = index
             refreshSelection()
         }
-        return LoomTextDrop.action(offer: offer, fromSelf: fromSelf)
+        return LoomTextDropAction(rawValue: target.action) ?? .none
     }
 
     func drop(_ action: LoomTextDropAction, at point: CGPoint, fromSelf: Bool, text: () -> NSAttributedString? = { nil }) -> Bool {

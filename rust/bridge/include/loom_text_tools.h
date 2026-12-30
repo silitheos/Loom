@@ -16,15 +16,13 @@ size_t loom_text_link_batch(const uint8_t *_Nullable text, size_t length, uint32
 
 typedef struct { bool copy, move, generic; } LoomDropOffer;
 typedef struct { bool copy, move, remove; } LoomDragOffer;
+typedef struct { bool caret; uint8_t action; } LoomDropTarget;
 typedef struct {
     size_t destination, source, start, length;
     bool grouped, erase, restore, finished, accepted;
 } LoomDropTransfer;
-LoomDropOffer loom_drop_local(uint32_t flags);
 LoomDragOffer loom_drag_offer(bool within, bool editable);
-uint8_t loom_drop_action(bool copy, bool move, bool generic, bool same);
-bool loom_drop_inside(size_t index, intptr_t start, size_t count);
-intptr_t loom_drop_target(size_t index, intptr_t start, size_t count, bool same);
+LoomDropTarget loom_drop_target(size_t index, intptr_t start, size_t count, bool same, LoomDropOffer offer, uint32_t modifiers);
 bool loom_drop_removed(intptr_t start, size_t count, bool moved, size_t length);
 intptr_t loom_drop_follow(size_t start, size_t count, size_t location, size_t length, intptr_t delta);
 LoomDropTransfer loom_drop_begin(size_t index, intptr_t start, size_t count, bool moving, size_t length);
