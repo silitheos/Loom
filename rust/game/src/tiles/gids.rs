@@ -2,6 +2,9 @@ use super::bits::{WORD, planes};
 use crate::MAX_CELLS;
 use loom_wire_bytes::{decode_base64, decode_base64_into};
 
+#[cfg(test)]
+mod tests;
+
 static PAIRS: [[u8; 2]; 4096] = pairs();
 
 const fn pairs() -> [[u8; 2]; 4096] {

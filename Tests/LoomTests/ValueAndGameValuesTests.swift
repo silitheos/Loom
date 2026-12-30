@@ -62,7 +62,7 @@ final class ValueAndGameValuesTests: XCTestCase {
         XCTAssertEqual(tiles.first?[3].asList?.count, 1)
         let layers = try map.list("layers") { try LoomRecordFields($0) }
         XCTAssertEqual(layers.count, 1)
-        XCTAssertEqual(LoomTilemap.canonicalGids(try XCTUnwrap(layers.first).text("gids"), count: 4), [1, 2, 0, 5])
+        XCTAssertEqual(try XCTUnwrap(layers.first).text("gids"), "AQEBAgEAAQU=")
         let objects = try map.list("objects") { try LoomRecordFields($0) }
         XCTAssertEqual(try LoomRecordFields(objects.first?["props"]).text("role"), "hero")
     }

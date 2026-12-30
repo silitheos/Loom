@@ -1,6 +1,4 @@
-import CLoomBridge
 import Foundation
-import LoomBridge
 import LoomSIMD
 
 public enum LoomTileCollision: UInt8, Equatable {
@@ -284,27 +282,6 @@ public struct LoomTilemap: Equatable {
             }
         }
         return (width, rows.count, gids)
-    }
-
-    public func encodedGids(layer: Int) -> String {
-        guard layers.indices.contains(layer) else { return "" }
-        let gids = layers[layer].gids
-        guard let text = try? loom_tile_gids_encode(gids, gids.count).bytes() else { return "" }
-        return String(decoding: text, as: UTF8.self)
-    }
-
-    public static func decodeGids(_ s: String, count: Int) -> [UInt32]? {
-        if let gids = canonicalGids(s, count: count) { return gids }
-        guard count > 0, count <= maxCells, s.utf8.count <= (count * 10 + 2) / 3 * 4 + 4 else { return nil }
-        guard let text = Data(base64Encoded: s)?.base64EncodedString(), text != s else { return nil }
-        return canonicalGids(text, count: count)
-    }
-
-    package static func canonicalGids(_ text: String, count: Int) -> [UInt32]? {
-        guard count > 0, count <= maxCells, !text.isEmpty else { return count == 0 && text.isEmpty ? [] : nil }
-        let bytes = Array(text.utf8)
-        var gids = [UInt32](repeating: 0, count: count)
-        return loom_tile_gids_decode(bytes, bytes.count, &gids, count) == LOOM_BRIDGE_DONE ? gids : nil
     }
 
     static func orientedSlope(_ collision: LoomTileCollision, gid: UInt32) -> LoomTileCollision {

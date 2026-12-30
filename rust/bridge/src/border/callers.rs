@@ -343,8 +343,9 @@ fn one_grid_asked_by_many_threads_answers_each_of_them() {
 }
 
 #[test]
-fn tile_gid_buffers_that_overlap_are_refused() {
+fn fill_refuses_overlapping_input_and_output() {
     let mut cells = [0u32; 8];
-    let gids = cells.as_mut_ptr();
-    assert_eq!(loom_tile_gids_decode(gids.cast::<u8>(), 4, gids, 8), REFUSED);
+    let output = cells.as_mut_ptr();
+    let state = fill(output.cast::<u8>(), 4, output, 8, |_, _| true);
+    assert_eq!(state, REFUSED);
 }
