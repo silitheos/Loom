@@ -2329,6 +2329,32 @@ fn drawn<R>(nodes: &str, trust: Trust, read: impl FnOnce(&loom_raster_3d::Scene)
 }
 
 #[test]
+fn a_mirrored_mesh_shows_its_outside() {
+    let shot = |mesh: &str| {
+        let nodes = format!(
+            "Light(.ambient, intensity: 0.3) Light(.directional, intensity: 1, direction: [-1, -2, -3])
+            Mesh(.box).size([8, 0.2, 8]).color(\"#ffffff\") {mesh}"
+        );
+        drawn(&nodes, Trust::App, |scene| {
+            loom_raster_3d::Renderer::default().draw(scene, 100, 100).unwrap().pixels.to_vec()
+        })
+    };
+    let node = r##"Mesh(.box).size([1, 2, 3]).color("#ff8040").position([0, 2, 0])"##;
+    let plain = shot(node);
+    for mesh in [
+        format!("{node}.scale([-1, 1, 1])"),
+        format!("{node}.scale([-1, -1, -1])"),
+        format!("{node}.scale([-1, 1, -1])"),
+        format!("Group {{ {node} }}.scale([1, 1, -1])"),
+        format!("Group {{ {node}.scale([-1, 1, 1]) }}.scale([-1, 1, 1])"),
+    ] {
+        let mirrored = shot(&mesh);
+        let wrong = plain.iter().zip(&mirrored).filter(|(a, b)| a.abs_diff(**b) > 2).count();
+        assert_eq!(wrong, 0, "{mesh}");
+    }
+}
+
+#[test]
 fn the_particles_nearest_to_the_camera_are_drawn_first_and_the_farthest_not_at_all() {
     let nodes = r#"Particles3D(count: 100, at: [0, 1, 400], area: 0.1, life: 60)
         for i in range(70) { Particles3D(count: 100, at: [0, 1, i - 69], area: 0.1, life: 60) }
