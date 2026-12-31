@@ -7,9 +7,13 @@ enum Resource {
     Geometry(u32),
     Model(u32),
 }
+fn is_mirrored([x, y, z, _]: super::Matrix) -> bool {
+    super::dot(super::cross(super::xyz(x), super::xyz(y)), super::xyz(z)) < 0.
+}
 pub(crate) struct Picture {
     pub scene: raster::Scene,
     meshes: HashMap<Resource, Vec<raster::Instance>>,
+    mirrored: HashMap<Resource, Vec<raster::Instance>>,
     trust: Trust,
     pub(crate) slots: Vec<usize>,
     pub(crate) order: Vec<u64>,
@@ -80,6 +84,7 @@ impl Picture {
         Self {
             scene,
             meshes: HashMap::new(),
+            mirrored: HashMap::new(),
             trust,
             slots: Vec::new(),
             order: Vec::new(),
@@ -116,6 +121,7 @@ impl Picture {
         self.replace(Resource::Geometry(id), (!parts.is_empty()).then_some(parts));
     }
     fn replace(&mut self, id: Resource, parts: Option<Vec<raster::Instance>>) {
+        self.mirrored.remove(&id);
         if let Some(parts) = parts {
             self.meshes.insert(id, parts);
         } else {
@@ -146,6 +152,9 @@ impl Picture {
             if owner != slot { break; }
             if let Some(shape) = shapes.get(part) {
                 item.mesh = shape.mesh.as_ref().unwrap_or(&asset.parts[part].mesh).clone();
+                if is_mirrored(item.transform) {
+                    item.mesh = item.mesh.mirrored();
+                }
             }
             if asset.weighted[part] && let Ok(mesh) = item.mesh.posed(skin.clone()) {
                 item.mesh = mesh;
@@ -288,10 +297,20 @@ impl Picture {
         let key = placed.and_then(|(id, _)| snapshot.key(id));
         let material = key.filter(|_| self.scene.view.linear).and_then(|key| self.gloss.get(&key));
         let gloss = material.and_then(|spec| spec.bind(&self.textures, self.scene.detail.time));
-        let templates = placed.filter(|_| material.is_none() || gloss.is_some())
-            .and_then(|_| binding.and_then(|r| self.meshes.get(&r)))
-            .map_or(&[][..], Vec::as_slice);
         let transform = placed.map_or(super::IDENTITY, |(_, p)| p.instance);
+        let templates = placed.filter(|_| material.is_none() || gloss.is_some())
+            .and(binding)
+            .and_then(|r| {
+                let parts = self.meshes.get(&r)?;
+                Some(if is_mirrored(transform) {
+                    self.mirrored.entry(r).or_insert_with(|| {
+                        parts.iter().map(|part| raster::Instance { mesh: part.mesh.mirrored(), ..part.clone() }).collect()
+                    })
+                } else {
+                    parts
+                })
+            })
+            .map_or(&[][..], Vec::as_slice);
         let look = key.and_then(|key| self.looks.get(&key));
         let filter = key.and_then(|key| self.filters.get(&key));
         let names = binding.filter(|_| filter.is_some()).and_then(|r| self.names.get(&r));

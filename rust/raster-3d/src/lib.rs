@@ -133,6 +133,18 @@ impl Mesh {
     pub fn indices(&self) -> &[u32] {
         &self.0.indices
     }
+    pub fn mirrored(&self) -> Self {
+        let mesh = &*self.0;
+        let data = MeshData {
+            id: metal::next_resource(),
+            bounds: mesh.bounds.clone(),
+            vertices: mesh.vertices.clone(),
+            indices: mesh.indices.as_chunks().0.iter().flat_map(|&[a, b, c]| [a, c, b]).collect(),
+            model: mesh.model.clone(),
+            ..*mesh
+        };
+        Self(Arc::new(data), self.1.clone())
+    }
     pub fn extent(&self) -> [[f32; 3]; 2] {
         self.0.bounds()
     }
