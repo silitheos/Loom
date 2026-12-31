@@ -511,3 +511,15 @@ fn testASideTakesItsTimeAndCurveFirstAndThenThoseOfItsView() {
         assert_eq!(timing(name, Some(own), 0.25).0, 0.25, "{name}");
     }
 }
+
+#[test]
+fn keyed_title_stops_at_its_fade_and_blur_deadline() {
+    let c = plain(Some(Curve::named("easeInOut", 0.2, 0.)), 0.2);
+    let side = read_side("fade+blur8/0.2");
+    let mut title = Moving::entering(side, c, 1.);
+    assert!(title.moves(1.19));
+    assert!(!title.moves(title.end()));
+    assert!(title.leaving(side, c, 2.5));
+    assert!(title.moves(2.69));
+    assert!(!title.moves(title.end()));
+}
