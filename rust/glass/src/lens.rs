@@ -649,6 +649,23 @@ impl SegmentedLens {
         self.schedule(at, Some(frame), Action::Press { target, spring });
     }
 
+    fn drag_center(&self, px: f64) -> Option<f64> {
+        if px > self.layout.control_size.width + 10.0 || px < -10.0 {
+            return None;
+        }
+        let selected = self.selected;
+        let tw = self.track_width;
+        let c = (px * 2.0).round() / 2.0 + self.drag_offset;
+        let lo = rect_ops::min_x(self.layout.lifted(self.layout.pressed_frame(0, selected)));
+        let hi = rect_ops::max_x(
+            self.layout
+                .lifted(self.layout.pressed_frame(self.layout.count() - 1, selected)),
+        );
+        let cmin = lo + tw / 2.0;
+        let cmax = swift_max(cmin, hi - tw / 2.0);
+        Some(swift_min(swift_max(c, cmin), cmax))
+    }
+
     pub fn mouse_dragged(&mut self, px: f64, py: f64, input: impl Into<InputTime>) {
         let t = self.begin_input(input).time;
         if !self.pressing {
@@ -670,7 +687,7 @@ impl SegmentedLens {
         let ts = t + self.latency.drag;
         let tw = self.track_width;
         self.schedule(ts, None, Action::ClonesGrouped);
-        if px > cw + 10.0 || px < -10.0 {
+        let Some(c) = self.drag_center(px) else {
             if !self.morphed {
                 self.morphed = true;
                 let end = if px > cw { self.layout.count() - 1 } else { 0 };
@@ -678,18 +695,9 @@ impl SegmentedLens {
                 self.schedule(ts, None, Action::Morph { target });
             }
             return;
-        }
+        };
         let was_morphed = self.morphed;
         self.morphed = false;
-        let mut c = (px * 2.0).round() / 2.0 + self.drag_offset;
-        let lo = rect_ops::min_x(self.layout.lifted(self.layout.pressed_frame(0, selected)));
-        let hi = rect_ops::max_x(
-            self.layout
-                .lifted(self.layout.pressed_frame(self.layout.count() - 1, selected)),
-        );
-        let cmin = lo + tw / 2.0;
-        let cmax = swift_max(cmin, hi - tw / 2.0);
-        c = swift_min(swift_max(c, cmin), cmax);
         let velocity = match self.last_drag {
             Some((lt, lc)) if t > lt => (c - lc) / (t - lt),
             _ => 0.0,
@@ -727,16 +735,7 @@ impl SegmentedLens {
         let was_dragging = self.dragging;
         let (selection, spring, frames, at);
         if self.dragging {
-            let c = self.last_drag.map_or(px, |(_, c)| c);
-            selection = if self.morphed {
-                if px > self.layout.control_size.width {
-                    self.layout.count() - 1
-                } else {
-                    0
-                }
-            } else {
-                self.layout.segment_at(c)
-            };
+            selection = self.layout.segment_at(self.drag_center(px).unwrap_or(px));
             spring = Spring::MOVE;
             frames = latency.release_after_drag_frames;
             at = self.transaction_time(t, frames, stall, latency.release_after_drag);

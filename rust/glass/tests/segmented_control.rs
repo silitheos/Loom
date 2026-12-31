@@ -286,6 +286,21 @@ fn a_release_right_after_a_drag_picks_the_segment_the_drag_reached() {
 }
 
 #[test]
+fn a_drag_picks_at_release_even_when_the_last_move_was_elsewhere() {
+    let l = three();
+    let [first, middle, last] = [0, 1, 2].map(|i| rect_ops::mid_x(l.pill_frames[i]));
+    let outside = l.control_size.width + 12.0;
+    for (drag, release, expected) in [(middle, last, 2), (outside, middle, 1), (middle, -12.0, 0)] {
+        let mut lens = SegmentedLens::new(l.clone(), 0);
+        lens.mouse_down(first, 0.0, 0.0);
+        lens.mouse_dragged(drag, 0.0, 0.2);
+        lens.mouse_up(release, 0.0, 0.3);
+        assert_eq!(lens.released_selection(), Some(expected));
+        assert_eq!(lens.state(3.0).rect, l.pill_frames[expected]);
+    }
+}
+
+#[test]
 fn a_drag_held_while_the_lens_grows_picks_the_segment_under_the_pointer() {
     let l = three();
     let x = rect_ops::max_x(l.pill_frames[1]) - 7.0;
