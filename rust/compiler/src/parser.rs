@@ -112,6 +112,14 @@ pub struct Parser {
     pub(crate) found_unclosed_brace: bool,
     collect_warnings: bool,
     warnings: Vec<CompileError>,
+    labels: BTreeMap<u64, ArgumentLabel>,
+}
+
+struct ArgumentLabel {
+    function: String,
+    index: usize,
+    label: String,
+    loc: Location,
 }
 
 fn is_named(name: &str) -> bool {
@@ -175,6 +183,7 @@ impl Parser {
             found_unclosed_brace: false,
             collect_warnings: false,
             warnings: Vec::new(),
+            labels: BTreeMap::new(),
         }
     }
 
@@ -338,6 +347,37 @@ impl Parser {
         }
     }
 
+    fn note_label(&mut self, function: &str, index: usize) {
+        if !self.collect_warnings || !self.is_symbol_at(":", 1) {
+            return;
+        }
+        let Some(label) = self.current_ident().map(str::to_owned) else { return };
+        let loc = self.loc();
+        self.labels.insert(loc.offset, ArgumentLabel { function: function.to_owned(), index, label, loc });
+    }
+
+    fn check_labels(&mut self, f: &FileAst) {
+        for ArgumentLabel { function, index, label, loc } in std::mem::take(&mut self.labels).into_values() {
+            let params = match f.functions.iter().find(|g| g.name == function) {
+                Some(pure) => &pure.params,
+                None => match f.action_functions.get(&function) {
+                    Some(action) => &action.params,
+                    None => continue,
+                },
+            };
+            if let Some(parameter) = params.get(index)
+                && *parameter != label
+            {
+                let mut warning = Self::error_at(
+                    format!("{function} takes its arguments by position, so {label}: gives the value of {parameter}"),
+                    loc,
+                );
+                warning.strict = true;
+                self.warnings.push(warning);
+            }
+        }
+    }
+
     fn take_label(&mut self) -> Option<String> {
         let label = if self.is_symbol_at(":", 1) { self.take_ident(0) } else { None };
         if label.is_some() {
@@ -370,6 +410,7 @@ impl Parser {
             f.functions.retain(|function| function_names.remove(&function.name));
             f.functions.reverse();
         }
+        self.check_labels(&f);
         f.spans = std::mem::take(&mut self.spans);
         Ok(f)
     }
@@ -1119,10 +1160,11 @@ impl Parser {
         Ok(self.finished_list(out))
     }
 
-    fn call_args(&mut self) -> Result<Vec<Expr>> {
+    fn call_args(&mut self, function: &str, receivers: usize) -> Result<Vec<Expr>> {
         self.expect("(")?;
         let mut args = Vec::new();
         while !self.is_symbol(")") {
+            self.note_label(function, args.len() + receivers);
             self.skip_label();
             args.push(self.expr()?);
             self.comma_or(")")?;
@@ -1148,7 +1190,7 @@ impl Parser {
         }
         if let Some(name) = self.current_ident().filter(|_| self.is_symbol_at("(", 1)).map(str::to_owned) {
             self.next();
-            let args = self.call_args()?;
+            let args = self.call_args(&name, 0)?;
             return Ok((name, args, timeout));
         }
         Err(self.error("expected a function call after await"))
@@ -1382,7 +1424,7 @@ impl Parser {
     fn mutation(&mut self, l: Location) -> Result<Stmt> {
         let name = self.ident()?;
         if self.is_symbol("(") {
-            let args = self.call_args()?;
+            let args = self.call_args(&name, 0)?;
             return Ok(Stmt::CallAction { name, args, loc: l });
         }
         let mut awaited = Vec::new();
@@ -1608,7 +1650,7 @@ impl Parser {
                     let call_location = self.loc();
                     self.next();
                     let mut args = vec![e];
-                    args.extend(self.call_args()?);
+                    args.extend(self.call_args(&f, 1)?);
                     e = Expr::Call(f, args, call_location);
                 } else {
                     self.next();
@@ -1798,6 +1840,7 @@ impl Parser {
         let mut args = Vec::new();
         let mut labels = Vec::new();
         while !self.is_symbol(")") {
+            self.note_label(&name, args.len());
             labels.push(self.take_label());
             args.push(self.expr()?);
             self.comma_or(")")?;
@@ -1996,6 +2039,7 @@ impl Parser {
                 }
                 self.warnings.append(&mut lexer.warnings);
                 self.warnings.append(&mut sub.warnings);
+                self.labels.append(&mut sub.labels);
                 self.environment_slots = sub.environment_slots;
                 code.clear();
                 in_code = false;

@@ -73,3 +73,40 @@ VStack {
         assert!(error.to_string().contains(message), "{error}");
     }
 }
+
+#[test]
+fn an_argument_label_that_names_another_parameter_is_reported() {
+    let libraries = Libraries::standard();
+    let found = |source: &str| {
+        let result = compile(source, &Options {
+            trust: Trust::App,
+            prelude: None,
+            libraries: &libraries,
+            resolver: None,
+            source_id: None,
+            lints: true,
+            pixels: false,
+        });
+        let compiled = result.unwrap_or_else(|e| panic!("{source}: {e}"));
+        let named = compiled.warnings.iter().filter(|w| w.message.contains("arguments by position"));
+        named.map(|w| (w.line, w.column, w.strict, w.message.clone())).collect::<Vec<_>>()
+    };
+    let swapped = |line, column, label: &str, parameter: &str| {
+        let message = format!("less takes its arguments by position, so {label}: gives the value of {parameter}");
+        (line, column, true, message)
+    };
+    let pure = "func less(a, b) = a - b\n";
+    assert_eq!(found(&format!("{pure}Text(str(less(b: 1, a: 2)))")), [swapped(2, 15, "b", "a"), swapped(2, 21, "a", "b")]);
+    assert_eq!(found(&format!("{pure}Text(\"n \\(less(1, c: 2))\")")), [swapped(2, 19, "c", "b")]);
+    let action = "state n = 0\nfunc less(a, b) {\n    n = a\n    n -= b\n}\nButton(\"x\") { less(b: 1, 2) }\nText(str(n))";
+    assert_eq!(found(action), [swapped(6, 20, "b", "a")]);
+    let inside = "func less(a, b) = a - b\nfunc half(n) {\n    let c = less(1, a: n)\n    return c / 2\n}\nText(str(half(4)))";
+    assert_eq!(found(inside), [swapped(3, 21, "a", "b")]);
+    let method = "func chunk(a, b) = a - b\n";
+    assert_eq!(found(&format!("{method}Text(str((2).chunk(b: 1)))")), []);
+    let wrong = "chunk takes its arguments by position, so a: gives the value of b";
+    assert_eq!(found(&format!("{method}Text(str((2).chunk(a: 1)))")), [(2, 20, true, wrong.to_owned())]);
+    for right in ["less(a: 1, b: 2)", "less(1, b: 2)", "less(1, 2)", "\"a,b\".split(on: \",\").count"] {
+        assert_eq!(found(&format!("{pure}Text(str({right}))")), [], "{right}");
+    }
+}
