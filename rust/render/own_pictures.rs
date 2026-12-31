@@ -14,6 +14,7 @@ const LARGEST_SIDE: f64 = 4096.;
 const LARGEST_AREA: f64 = 8_388_608.;
 const ABSENT: u8 = 1;
 const FAILED: u8 = 2;
+const KEPT: usize = 4;
 
 type Asked = (Placement, [f64; 2], f64, u32);
 
@@ -26,7 +27,7 @@ struct Painted {
 struct Own {
     source: PictureSource,
     files: RefCell<HashMap<PathBuf, Option<(still::DerivedImage, [f64; 2])>>>,
-    vectors: RefCell<HashMap<String, Painted>>,
+    vectors: RefCell<HashMap<String, Vec<Painted>>>,
 }
 
 impl Drop for Own {
@@ -34,7 +35,7 @@ impl Drop for Own {
         for (image, _) in self.files.get_mut().drain().filter_map(|(_, file)| file) {
             still::loom_image_close_derived(image);
         }
-        for (_, painted) in self.vectors.get_mut().drain() {
+        for painted in self.vectors.get_mut().drain().flat_map(|(_, painted)| painted) {
             still::loom_image_close_derived(painted.image);
         }
     }
@@ -77,13 +78,17 @@ impl Own {
 
     fn vector(&self, name: &str, source: &[u8], look: PictureLook, asked: Asked) -> Option<HostPicture> {
         let mut vectors = self.vectors.borrow_mut();
-        if vectors.get(name).is_none_or(|painted| painted.asked != asked) {
+        let kept = vectors.entry(name.to_owned()).or_default();
+        if let Some(at) = kept.iter().position(|painted| painted.asked == asked) {
+            kept[at..].rotate_left(1);
+        } else {
             let next = paint(source, look, asked)?;
-            if let Some(old) = vectors.insert(name.to_owned(), next) {
-                still::loom_image_close_derived(old.image);
+            if kept.len() == KEPT {
+                still::loom_image_close_derived(kept.remove(0).image);
             }
+            kept.push(next);
         }
-        let painted = vectors.get(name)?;
+        let painted = kept.last()?;
         let made = still::copied(painted.image.id)?;
         let [width, height] = painted.natural;
         let has_tint = look.tint.is_some() || look.plate.is_some();
@@ -178,4 +183,55 @@ fn placement(picture: &VectorPicture<'_>, look: PictureLook, whole: Frame) -> Ve
     (placed.sx, placed.tx) = turned(look.is_mirrored, inside.a, inside.tx, whole.width);
     (placed.sy, placed.ty) = turned(look.is_flipped, inside.d, inside.ty, whole.height);
     placed
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{FAILED, HostPicture, answer, set_own, still};
+    use loom_render::text::{NamedPicture, PictureLook};
+    use std::{cell::Cell, rc::Rc};
+
+    type Shown = Option<(usize, usize, Vec<u8>)>;
+
+    fn show(size: f64, scale: f64) -> (HostPicture, Shown) {
+        let image = answer("icon", "", [size; 2], scale, 0).unwrap();
+        let shown = still::image_rgba(image.id);
+        still::loom_image_close_derived(still::DerivedImage { id: image.id, ticket: image.ticket });
+        (image, shown)
+    }
+
+    fn icon() -> Rc<Cell<bool>> {
+        let svg = r##"<svg width="24" height="24"><path fill="#123456" d="M2 2H22V14H2Z"/></svg>"##;
+        let bytes: Rc<[u8]> = loom_svg::compile(svg, &loom_svg::Limits::APP).unwrap().vector.encoded().into();
+        let is_painted = Rc::new(Cell::new(false));
+        let done = is_painted.clone();
+        set_own(Some(Rc::new(move |_| {
+            let source = if done.get() { Rc::from([]) } else { bytes.clone() };
+            Some(NamedPicture::Vector(source, PictureLook::default()))
+        })));
+        is_painted
+    }
+
+    #[test]
+    fn an_icon_asked_at_several_sizes_keeps_each_picture() {
+        let is_painted = icon();
+        let all = || [(0., 1.), (16., 2.), (24., 2.)].map(|(size, scale)| show(size, scale).1);
+        let first = all();
+        assert_eq!(first.each_ref().map(|shown| shown.as_ref().map(|shown| shown.0)), [Some(24), Some(32), Some(48)]);
+        is_painted.set(true);
+        assert!(all() == first);
+        set_own(None);
+    }
+
+    #[test]
+    fn an_icon_keeps_only_its_latest_pictures() {
+        let is_painted = icon();
+        for size in 1..=100 {
+            assert!(show(f64::from(size), 1.).1.is_some());
+        }
+        is_painted.set(true);
+        let kept: Vec<_> = (1..=100).filter(|size| show(f64::from(*size), 1.).0.miss != FAILED).collect();
+        assert_eq!(kept, [97, 98, 99, 100]);
+        set_own(None);
+    }
 }
