@@ -390,6 +390,51 @@ fn only_changed_digits_roll_and_carries_keep_the_direction_of_the_whole_count() 
 }
 
 #[test]
+fn a_counter_rolls_by_its_own_last_value_when_rows_move_or_many_are_shown() {
+    use super::Presenter;
+    use crate::page::{Output, host::tests::hosted_document, motion_tests, step};
+    let (up, down) = (0.6, -0.6);
+    let crowd = |count: usize| format!(r#"for i in range(0, {count}) key i {{ Text(high ? "1015" : "1019").counter().frame(width: 60) }}"#);
+    let cases = [
+        ("still", r#"Text(high ? "1025" : "1019").counter().frame(width: 60); Text(high ? "1081" : "1090").counter().frame(width: 60)"#.to_owned(), vec![up, down]),
+        ("row above", r#"if high { Text("New") }; Text(high ? "1025" : "1019").counter().frame(width: 60); Text(high ? "1081" : "1090").counter().frame(width: 60)"#.to_owned(), vec![up, down]),
+        ("counter above", r#"if high { Text("1050").counter().frame(width: 60) }; Text(high ? "1025" : "1019").counter().frame(width: 60); Text(high ? "1081" : "1090").counter().frame(width: 60)"#.to_owned(), vec![up, down]),
+        ("moved to the top", r#"for i in high ? [2, 1] : [1, 2] key i { Text(i == 1 ? (high ? "1015" : "1019") : (high ? "1092" : "1090")).counter().frame(width: 60) }"#.to_owned(), vec![up, down]),
+        ("32 counters", crowd(32), vec![down; 32]),
+        ("33 counters", crowd(33), vec![down; 33]),
+        ("80 counters", crowd(80), vec![down; 80]),
+    ];
+    let mut wrong = Vec::new();
+    for (name, body, risen) in cases {
+        let document = motion_tests::test_document(&format!("state high = false\nZStack {{ {body} }}"));
+        let page = motion_tests::hosted(hosted_document(&document, 14));
+        let mut presenter = Presenter::default();
+        for (turn, high) in [false, true, false, true].into_iter().enumerate() {
+            let packet = motion_tests::packet(Some(high), None);
+            assert_eq!(step(page, Some(&packet), Output::Host).state, crate::DONE);
+            let tree = crate::page::with_display(page, |s, labels| {
+                presenter.collect_frame(s, 2., &mut None, Some(labels))
+            }).flatten().unwrap();
+            let mut rolls: Vec<(u64, f64)> = tree.nodes.iter().zip(&tree.places)
+                .filter_map(|((_, new), place)| Some((new.identity, transition(&presenter.previous.nodes[place.1?].1, new)?.args[1])))
+                .collect();
+            rolls.dedup();
+            let rolls: Vec<_> = rolls.into_iter().map(|roll| roll.1).collect();
+            let mut expected: Vec<_> = if turn == 0 { Vec::new() } else { risen.iter().map(|&way| if high { way } else { -way }).collect() };
+            if name == "moved to the top" && !high {
+                expected.reverse();
+            }
+            if rolls != expected {
+                wrong.push(format!("{name}, turn {turn}: {rolls:?} is not {expected:?}"));
+            }
+            presenter.previous = tree;
+        }
+        assert!(crate::free(page));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
 fn tabular_digits_preserve_each_subpixel_phase_and_the_trailing_edge() {
     use super::Presenter;
     use crate::page::{host::tests::hosted_document, motion_tests::test_document};
