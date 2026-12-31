@@ -79,7 +79,7 @@ impl PressFade {
     }
 
     pub fn is_running(&self, time: f64, instant: bool) -> bool {
-        !instant && time - self.start < self.duration()
+        !instant && self.from != self.to && time < self.start + self.duration()
     }
 
     pub fn opacity(&self, time: f64, instant: bool) -> f64 {

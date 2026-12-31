@@ -35,6 +35,16 @@ fn a_fade_goes_from_one_opacity_to_the_other_or_is_there_at_once() {
 }
 
 #[test]
+fn a_release_only_runs_while_the_opacity_changes() {
+    let up = PressFade { from: 0.8, to: 1.0, start: 20.0 };
+    assert!(up.is_running(20.19, false));
+    assert!(!up.is_running(up.start + up.duration(), false));
+    let unchanged = PressFade { from: 1.0, ..up };
+    assert!(!unchanged.is_running(up.start, false));
+    assert_eq!(unchanged.opacity(20.1, false), 1.0);
+}
+
+#[test]
 fn a_wave_grows_and_fades_after_its_end() {
     let mut wave = RippleWave { reach: 100.0, start: 1.0, end: None };
     assert!(wave.is_moving(1.0));
