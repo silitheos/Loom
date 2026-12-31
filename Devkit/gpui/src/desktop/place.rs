@@ -799,6 +799,24 @@ mod tests {
     }
 
     #[test]
+    fn the_minimum_fits_a_smaller_screen_at_the_unchanged_interface_scale() {
+        let (_, mut cx) = TestAppContext::single().add_window_view(|_, _| gpui::Empty);
+        let [large, small] = [bounds(0., 0., 1920., 1040.), bounds(0., 0., 960., 516.)];
+        tell(90, large);
+        limit(90, 380., 550.);
+        cx.update(|window, _| window.set_bounds(bounds(20., 20., 380., 550.), None));
+        cx.run_until_parked();
+        for (work, least) in [(small, extent(380., 516.)), (large, extent(380., 550.))] {
+            tell(90, work);
+            cx.update(|window, cx| scale(90, window, cx));
+            cx.run_until_parked();
+            assert_eq!(AREAS.with_borrow(|areas| areas[&90].scaled_minimum), Some(least));
+        }
+        closed(90);
+        wm::closed(90);
+    }
+
+    #[test]
     fn a_start_is_used_once_and_keeps_the_minimum() {
         TestAppContext::single().update(|cx| {
             loom_host_place_window(90, LoomWindowPlace { state: 1, x: 10., y: 20., width: 300., height: 200. });
