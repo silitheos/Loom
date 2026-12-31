@@ -168,7 +168,7 @@ impl FieldUnion {
     ) -> Option<Self> {
         let pixels = |r: Rect| {
             sdf::usable(&[r.x, r.y + r.height])
-                .then(|| sdf::pixel_size(r.width, r.height, scale))
+                .then(|| sdf::field_size(r.width, r.height, scale))
                 .flatten()
         };
         let (width, height) = pixels(rect).filter(|_| !members.is_empty())?;

@@ -702,6 +702,22 @@ fn program_of(glass: &Glass) -> Program {
 }
 
 #[test]
+fn a_group_wider_than_4096_pixels_still_draws() {
+    let frames = [Rect::new(90.0, 100.0, 40.0, 40.0), Rect::new(140.0, 100.0, 2280.0, 40.0)];
+    let mut glass = group_glass();
+    glass.shape = Shape::Group {
+        members: frames
+            .iter()
+            .map(|r| Member::Rounded(Element::new(*r, 20.0), [r.x, r.y, r.width, r.height]))
+            .collect(),
+        rect: [80.0, 90.0, 2350.0, 60.0],
+        smoothness: 8.0,
+        clamp: 52.0,
+    };
+    assert!(program_of(&glass).is_valid());
+}
+
+#[test]
 fn an_outline_blur_softens_the_group_field_and_takes_new_normals() {
     let steps_of = |bytes: &[u8], entry: Entry| {
         let needle: Vec<u8> = [Shader::Sdf as u32, entry as u32]

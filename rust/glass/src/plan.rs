@@ -5,8 +5,8 @@ use crate::sdf::{group_clamp, group_image_rect};
 use crate::{Point, Rect, Size, swift_max, swift_min};
 use std::sync::Arc;
 
-const MAX_SIDE: i64 = 8192;
-const MAX_PIXELS: i64 = 16_777_216;
+pub(crate) const MAX_SIDE: i64 = 8192;
+pub(crate) const MAX_PIXELS: i64 = 16_777_216;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Plan {

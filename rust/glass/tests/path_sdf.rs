@@ -244,6 +244,10 @@ fn field_sizes_and_work_are_bounded() {
         sdf::pixel_size(276.0, 266.0, 2.0).map(|size| size.0),
         Some(552)
     );
+    assert_eq!(sdf::field_size(8192.0, 2048.0, 1.0), Some((8192, 2048)));
+    for (width, height) in [(8193.0, 100.0), (100.0, 8193.0), (8192.0, 2049.0)] {
+        assert_eq!(sdf::field_size(width, height, 1.0), None);
+    }
     assert!(sdf::affordable(552, 532, 12));
     assert!(!sdf::affordable(4096, 4096, sdf::SEGMENT_LIMIT as i64));
 }

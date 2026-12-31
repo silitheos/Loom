@@ -931,7 +931,7 @@ impl Builder {
 
     fn path_field(&mut self, outline: &Outline, dark: bool, plan: &Plan) -> Option<Field> {
         let scale = plan.root.scale;
-        let (w, h) = sdf::pixel_size(outline.rect[2], outline.rect[3], scale)?;
+        let (w, h) = sdf::field_size(outline.rect[2], outline.rect[3], scale)?;
         let size = [w as i64, h as i64];
         let mut out = Pieces {
             textures: vec![Texture::new(size[0], size[1], Format::Rgba16Float)],

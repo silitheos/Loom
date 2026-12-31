@@ -1,4 +1,4 @@
-use crate::{Point, Rect, swift_max, swift_min};
+use crate::{Point, Rect, plan, swift_max, swift_min};
 
 pub const NORMAL_SIGMA_PIXELS: f64 = 3.2;
 pub const THRESHOLD: f32 = 0.5;
@@ -107,9 +107,15 @@ pub fn usable(values: &[f64]) -> bool {
 }
 
 pub fn pixel_size(width: f64, height: f64, scale: f64) -> Option<(usize, usize)> {
+    field_size(width, height, scale).filter(|&(w, h)| w <= 4096 && h <= 4096)
+}
+
+pub fn field_size(width: f64, height: f64, scale: f64) -> Option<(usize, usize)> {
     let w = (width * scale).round();
     let h = (height * scale).round();
-    (w > 2.0 && h > 2.0 && w <= 4096.0 && h <= 4096.0).then_some((w as usize, h as usize))
+    let side = plan::MAX_SIDE as f64;
+    (w > 2.0 && h > 2.0 && w <= side && h <= side && w * h <= plan::MAX_PIXELS as f64)
+        .then_some((w as usize, h as usize))
 }
 
 pub fn affordable(width: i64, height: i64, segments: i64) -> bool {
