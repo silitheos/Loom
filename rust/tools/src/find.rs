@@ -224,6 +224,7 @@ fn search(
                 .chain(plurals.iter().map(|(_, base)| *base))
                 .map(|k| format!("{k}\"")),
         );
+        let package_root = root.join("packages");
         let mut packages = BTreeMap::<PathBuf, Vec<usize>>::new();
         for (id, file) in files::screens(root, true) {
             let Some(source) = fs::read(&file)
@@ -273,7 +274,10 @@ fn search(
                     _ => None,
                 })
                 .collect();
-            if let Some(pkg) = file.ancestors().nth(3) {
+            if let Some(pkg) = file
+                .ancestors()
+                .find(|path| path.parent() == Some(package_root.as_path()))
+            {
                 packages
                     .entry(pkg.to_owned())
                     .or_default()
@@ -500,6 +504,34 @@ mod tests {
         assert_eq!(matching("é.CHAT", &strings, 4), items[..4]);
         assert_eq!(matching("É.Chat", &strings, 2), items[..2])
     }
+    #[test]
+    fn flat_sources_link_only_their_package_and_explicit_hosts() {
+        let root = std::env::temp_dir().join(format!("loom-find-flat-{}", std::process::id()));
+        let sources = root.join("packages/Calls/Sources");
+        let loom = sources.join("Loom");
+        fs::create_dir_all(&loom).unwrap();
+        fs::write(
+            loom.join("call.peer.loom"),
+            "import ui\nText(l10n(\"Call.Mute\"))\n",
+        )
+        .unwrap();
+        for path in ["packages/Calls/Sources", "packages/Gallery/Tests", "App"] {
+            let folder = root.join(path);
+            fs::create_dir_all(&folder).unwrap();
+            fs::write(
+                folder.join("Bridge.swift"),
+                r#"bridge.implementAction("ui.copy")"#,
+            )
+            .unwrap();
+        }
+        let strings = HashMap::from([("Call.Mute".into(), "Mute".into())]);
+        let (report, _) = find(&root, "Mute", &strings, &["App"], false).unwrap();
+        fs::remove_dir_all(root).unwrap();
+        assert!(report.contains("packages/Calls/Sources/Bridge.swift"));
+        assert!(report.contains("App/Bridge.swift"));
+        assert!(!report.contains("packages/Gallery/Tests/Bridge.swift"));
+    }
+
     #[test]
     fn find_links_hosts_libraries_and_plural_keys() {
         let root = std::env::temp_dir().join(format!("loom-find-{}", std::process::id()));
