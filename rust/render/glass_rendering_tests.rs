@@ -2032,4 +2032,5 @@ fn wide_glass_probe() {
         let drawn = stage.glass_bounds(0.);
         eprintln!("PROBE {label}: {drawn:?}");
     }
+    panic!("PROBE done");
 }
