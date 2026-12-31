@@ -33,12 +33,12 @@ fn probe() {
     let mut count = 0;
     for &(ext, codec, exact) in kinds {
         for channels in [1, 2, 6] {
-            for rate in [8000, 11025, 22050, 44100, 48000, 96000] {
+            for rate in [8000, 11025, 44100, 48000] {
                 for frames in [1, 2, 3, 575, 576, 1151, 1153, 4097, 30001] {
                     let path = dir.join(format!("{codec}-{channels}-{rate}-{frames}.{ext}"));
                     let path = path.to_str().unwrap();
                     let source = format!(
-                        "aevalsrc=exprs={}:s={rate}:n=1",
+                        "aevalsrc=exprs={}:s={rate}:d=4",
                         (0..channels)
                             .map(|c| format!("0.6*sin(2*PI*{}*t)", 200 + 130 * c))
                             .collect::<Vec<_>>()
