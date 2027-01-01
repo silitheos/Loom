@@ -53,7 +53,6 @@ public final class Painter {
     var selection: TextSelection?
     var selectionInk: ((Element) -> Ink?)?
     var mountEmoji: (([InlineEmoji.Item], Element, CGPoint, Ink?) -> [InlineEmoji.Picture?])?
-    var found: [ObjectIdentifier: [FoundMark]] = [:]
     private(set) var scrollPlanes: Set<RaisedPlane> = []
     var overMedia: [ObjectIdentifier: Element] = [:]
     var raisedPlane: ((Element) -> RaisedPlane?)?
