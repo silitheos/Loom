@@ -1,2 +1,0 @@
-Rect().fill(.red).frame(width: 31, height: 29).pressScale(1.03)
-    .onTap { emit("open") }.id("trigger")

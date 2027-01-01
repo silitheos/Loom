@@ -1,8 +1,0 @@
-state at = []
-state moves = 0
-VStack(spacing: 0) {
-    Rect().frame(width: 300, height: 100)
-    Rect().frame(width: 200, height: 100).background("#ff0000")
-        .onHover { moves += 1; at = [hovering, x, y] }
-        .id("pad")
-}

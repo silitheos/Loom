@@ -1,5 +1,0 @@
-# The page's own text wins over a composition in what a screen reader is told in Rust. In Swift the composition does.
-== typing-composition: the page changes the text during a composition
-> {"at": 5.4, "kind": "set", "state": "name", "to": "xyz"}
-  - reads.name "abni"
-  + reads.name "xyz"

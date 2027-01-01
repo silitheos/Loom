@@ -1,6 +1,0 @@
-[workspace]
-members = ["host", "platform"]
-resolver = "3"
-
-[patch.crates-io]
-wgpu-hal = { git = "https://github.com/TelegramMessenger/gpui", rev = "637033d3bc1c402c74b124a3f005e0ec35af20c2" }

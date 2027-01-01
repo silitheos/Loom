@@ -1,2 +1,0 @@
-state pin = ""
-VStack { TextField("PIN", text: $pin).limit(4).id("pin").frame(width: 200, height: 20) }

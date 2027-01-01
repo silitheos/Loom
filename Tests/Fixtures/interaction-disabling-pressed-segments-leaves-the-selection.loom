@@ -1,3 +1,0 @@
-state locked = false
-state tab = 0
-Segments(titles: ["First", "Second"], binding: $tab).disabled(locked).id("tabs")

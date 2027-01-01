@@ -1,2 +1,0 @@
-state content = ""
-ScrollView { Text(content).font(size: 16).frame(width: 280).selectable().id("body") }

@@ -1,2 +1,0 @@
-state n = 0
-Text("a").onHover { n = hovering ? 1 : 0 }

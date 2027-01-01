@@ -1,3 +1,0 @@
-state a = ""
-state b = ""
-VStack { Text("x"); TextField("first", text: $a); Button("Between") {}.id("between"); TextField("second", text: $b) }

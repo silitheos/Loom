@@ -1,2 +1,0 @@
-state seen = []
-Rect().frame(width: 400, height: 300).onDropHover { seen = seen + [[kinds, files, text]] }.onDrop { seen = seen + [[kinds, files, text]] }

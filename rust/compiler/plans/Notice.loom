@@ -1,3 +1,0 @@
-state message = ""
-
-Text(message).font(size: 12).foreground("#ff3b30")

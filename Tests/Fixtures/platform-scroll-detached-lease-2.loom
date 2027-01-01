@@ -1,3 +1,0 @@
-if showChild {
-    Text("Ordinary").frame(height: 18).fillWidth().id("ordinary")
-}
