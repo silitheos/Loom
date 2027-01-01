@@ -1303,3 +1303,12 @@ fn a_host_without_letters_still_reveals_the_text() {
     let mut reply = page.ask("findNext", &[Int(1)]).unwrap();
     assert_eq!((reply.bytes(1)[0], reply.count(), reply.count()), (1, 100, 70));
 }
+
+#[test]
+fn a_text_without_letters_is_told_as_missing_from_the_search() {
+    let page = TestPage::new(r#"VStack { Text("one needle") Text("two needle") }"#);
+    let (generation, omitted, texts) = page.shown(&[], &[typed("one needle"), Bool(false)]);
+    assert_eq!((omitted, texts), (UNREALIZED, vec![(0, "one needle".into())]));
+    assert_eq!(page.matches(generation, "needle").len(), 1);
+    assert!(page.ask("findGlyphs", &[Null, Int(1000), List(vec![Bool(false)])]).is_none());
+}
