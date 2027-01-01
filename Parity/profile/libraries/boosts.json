@@ -1,0 +1,127 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "boosts.mine",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: ready and the account's boost slots in server order, without slots boosting hidden chats. Each slot has slot, expires and cooldownUntil (seconds since 1970, nil when none); a used slot adds peerId, avatar and the raw name of the boosted chat (title, or user with firstName, lastName, phone and anonymous). Read once when it starts."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "boosts.apply",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "slots",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "slots"
+      ],
+      "summary" : "Moves these integer slots, all shown by mine() and none cooling down, to the chat peer. Resolves to true when the server applied them, false otherwise."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let updated = await boosts.boost(peerId, slot)"
+      ],
+      "kind" : "async",
+      "name" : "boosts.boost",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "slot",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "slot"
+      ],
+      "returnType" : "record?",
+      "summary" : "Applies one free boost slot to the channel or group peer and resolves to the updated boost status {level, count, floor, next, boosted, slots}, or nil when the request fails."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state data = nil from boosts.channel(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "boosts.channel",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: boost statistics of the channel or group peer, live: status (nil until loaded, otherwise level, boosts, current and next level thresholds, premiumValue and premiumTotal for the Premium audience), prepaid giveaways [{id, quantity, months or stars and boosts}], boosters in server order [{id, slug, date, expires, expiresAt, multiplier, giveaway, gift, unclaimed, peer (a peer record or nil), stars (Stars amount or nil)}], where the page prefers peer, then stars, then unassigned metadata, boosterCount, loadingMore, canLoadMore and channelId (the number of the chat in a t.me\/c link)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "boosts.loadMore(peerId)"
+      ],
+      "kind" : "action",
+      "name" : "boosts.loadMore",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer"
+      ],
+      "summary" : "Loads the next page of boosters into a running boosts.channel(peer); does nothing while a page loads or when none is left."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await boosts.applyGiftCode(code.slug)"
+      ],
+      "kind" : "async",
+      "name" : "boosts.applyGiftCode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "slug",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "slug"
+      ],
+      "summary" : "Activates the Premium gift code with this slug (a t.me\/giftcode link) for the current account. Fails with premiumActive when a Premium subscription blocks it, or generic. On success play ui.confetti() and say so yourself."
+    }
+  ],
+  "name" : "boosts",
+  "summary" : "Premium boost slots of the current account."
+}

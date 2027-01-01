@@ -1,0 +1,244 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.begin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "width",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "collapsed",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "minimum",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "width",
+        "collapsed",
+        "minimum"
+      ],
+      "summary" : "Starts editor subscriptions and reports the native page measurement and saved settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.remember",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "language",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "language"
+      ],
+      "summary" : "Persists the target language for input."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.tone",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Notifies the caller of a tone change."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.save",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "language",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "style",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "emoji",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "mode",
+        "language",
+        "style",
+        "emoji"
+      ],
+      "summary" : "Sets the chat default or clears it for an empty mode."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.request",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "source",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "language",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "style",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "prompt",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "emoji",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "revision",
+        "mode",
+        "source",
+        "language",
+        "style",
+        "prompt",
+        "emoji"
+      ],
+      "summary" : "Replaces the current request and returns translated or translationFailed for its revision."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.copyTranslation",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Copies a permitted rich translation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.translateEntireChat",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Starts chat translation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.apply",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "send",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "send"
+      ],
+      "summary" : "Applies the result to the draft or sends it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.openAboutCocoon",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the Cocoon sheet."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.editStyle",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Edits an owned style or creates one for an empty id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "translate.deleteStyle",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "forAll",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "forAll"
+      ],
+      "summary" : "Deletes an owned style or removes it from saved styles."
+    }
+  ],
+  "name" : "translate",
+  "summary" : "Message translation and AI text editor modal bound to the active message or composer draft. App-shipped screens only."
+}

@@ -1,0 +1,8 @@
+{
+  "binding" : "PremiumUI.PremiumBoardingSession",
+  "functions" : [
+
+  ],
+  "name" : "premiumOffer",
+  "summary" : "The source, offers and purchase of a Premium boarding."
+}

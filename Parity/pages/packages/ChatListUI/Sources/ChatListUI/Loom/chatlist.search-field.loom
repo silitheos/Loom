@@ -1,0 +1,83 @@
+meta background = "clear"
+meta acceptsFocus = false
+meta structuralAnimation = 0
+meta widthState = "width"
+meta heightState = "height"
+
+import ui
+import searchField from "telegram:searchfield"
+
+state width = 200
+state height = 30
+state words = nil
+state query = ""
+state open = false
+state typing = false
+state loading = false
+state motion = 0
+state placement = 1
+
+func searchHint() = words ?? l10n("SearchField.Search")
+
+func searchRole(placement) = placement == 3 || placement == 4 ? "box" : "header"
+
+func searchFacts() = [...searchField.facts(searchHint(), query, open, loading), "leftOriented": placement == 2, "background": placement == 2 ? "clear" : "card",
+                      "clearWhenFilled": placement == 3]
+
+func setOpen(value, animated) {
+    if value != open {
+        motion = animated ? 0.2 : 0
+        open = value
+        if !value { query = "" }
+        emit("searchState", animated)
+    }
+}
+
+func setQuery(value) {
+    if value != query {
+        query = value
+        emit("searchText")
+    }
+}
+
+func setTyping(focused, responder, animated) {
+    if responder != typing {
+        typing = responder
+        emit("searchResponder")
+    }
+    if focused || query == "" { setOpen(focused, animated) }
+}
+
+func cancelSearch() {
+    if query == "" { setOpen(false, true) } else { setQuery("") }
+}
+
+on searchOpen(value, animated) { setOpen(value, animated) }
+on searchQuery(value) { setQuery(value) }
+on searchCancel() { cancelSearch() }
+
+on searchPlacement(value, hint) {
+    placement = value
+    words = hint
+}
+
+on fieldKey(name) {
+    if name == "escape" { cancelSearch() } else { ui.pass() }
+}
+
+ZStack(alignment: .topLeading) {
+    let facts = searchFacts()
+    let trailing = searchField.trailing(width, height, facts)
+    ZStack {}.frame(width: width, height: height).accessibility(role: "none").cursor("iBeam").takesFocus(false).onTap { emit("searchFocus") }.belowNatives()
+    SearchFieldFrame(facts: facts, width: width, height: height, motion: motion, role: searchRole(placement)) {
+        slot editor(r) {
+            BareSearchInput(text: $query, insets: [2, 0], placeholder: searchHint()).frame(width: r[2], height: r[3]).offset(x: r[0], y: r[1] - 2).id("search")
+                .animation(duration: motion, curve: "easeOut")
+                .onChange { emit("searchText") }
+                .onFocus { setTyping(focused, responder ?? focused, animated) }
+        }
+    }
+    if trailing.spinner || trailing.clear {
+        SearchFieldEnd(trailing: trailing, motion: motion).onTap { cancelSearch() }.id("search-clear")
+    }
+}.frame(width: width, height: height)

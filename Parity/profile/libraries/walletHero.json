@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletHero",
+  "functions" : [
+
+  ],
+  "name" : "walletHero",
+  "summary" : "The spinning diamond of the wallet sheets."
+}

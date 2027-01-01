@@ -1,0 +1,141 @@
+title "Contacts.AddContact"
+meta accountInfoTitle = "NewContact.Title"
+meta presentation = "modal"
+meta button = "Modal.Create"
+meta buttonState = "button"
+meta closeButton = true
+meta returnKey = "primary"
+meta width = accountInfoLayout == 1 ? 364 : 300
+meta height = 300
+meta analytics = "contacts.add"
+
+import amounts from "telegram:amounts"
+import app
+import contacts
+import typedName from "telegram:typedName"
+import navigate
+import text
+import time
+import "telegram:refusals"
+import ui
+
+state firstName = ""
+state lastName = ""
+state phone = ""
+state note = ""
+state noteEntities = []
+state phoneError = ""
+state saving = false
+state saved = false
+state submitted = nil
+state unsaved = false from ui.unsaved(hasDraft())
+state button = ["loading": false]
+
+func hasDraft() = !saved && firstName + lastName + phone + trim(note) != ""
+func phoneInput(raw) {
+    let value = amounts.latinDigits(str(raw))
+    let characters = map(range(count(value)), index => substring(value, index, index + 1))
+    return join(filter(characters, character => contains("0123456789+ ", character)), "")
+}
+
+on input(id, raw, list) {
+    if saving {
+        if submitted != nil {
+            firstName = submitted.first
+            lastName = submitted.last
+            phone = submitted.phone
+            note = submitted.note
+        }
+        return
+    }
+    if id == "phone" {
+        phone = app.formatPhone(phoneInput(raw))
+        phoneError = ""
+    }
+    if id == "note" { noteEntities = list ?? [] }
+}
+
+on submit(id) { emit("primary") }
+on richEmoji(field, anchor) { ui.insertEmoji(field, anchor, true) }
+
+on primary() {
+    if !saving && !saved {
+        let name = typedName.person(firstName, lastName)
+        let missingName = name.first == ""
+        let missingPhone = text.digits(phone) == ""
+        let longNote = !typedName.noteFits(note)
+        if missingName { ui.shake("firstName") }
+        if missingPhone {
+            phoneError = "Contacts.PhoneNumber.Invalid"
+            ui.shake("phone")
+        }
+        if longNote { ui.shake("note") }
+        if missingName {
+            ui.focus("firstName")
+        } else if missingPhone {
+            ui.focus("phone")
+        } else if longNote {
+            ui.focus("note")
+        } else {
+            submitted = ["first": firstName, "last": lastName, "phone": phone, "note": note]
+            saving = true
+            button = ["loading": true]
+            let blankNote = trim(note) == ""
+            try {
+                let peerId = await race(contacts.import(["firstName": name.first, "lastName": name.last, "phone": phone, "note": blankNote ? "" : note, "noteEntities": blankNote ? [] : noteEntities]), time.sleep(saveReplyTimeout))
+                if peerId == true {
+                    saving = false
+                    button = ["loading": false]
+                    ui.info(refusal("timeout"))
+                } else if peerId != nil {
+                    saved = true
+                    navigate.chat(peerId)
+                    ui.done()
+                } else {
+                    saving = false
+                    button = ["loading": false]
+                    phoneError = "Contacts.PhoneNumber.NotRegistred"
+                }
+            } catch err {
+                if err != "cancelled" {
+                    saving = false
+                    button = ["loading": false]
+                    ui.info(l10n("UnknownError"))
+                }
+            }
+        }
+    }
+}
+
+func desktop() = accountInfoLayout == 1
+func nameKind() = desktop() ? "person" : "input"
+
+FormPage(sections: [
+    ["rows": [
+        ["kind": nameKind(), "id": "firstName", "value": $firstName, "placeholder": l10n("Contacts.FirstName.Placeholder"), "limit": typedName.personLimit()],
+        ["kind": nameKind(), "id": "lastName", "value": $lastName, "placeholder": l10n("Contacts.LastName.Placeholder"), "limit": typedName.personLimit()],
+        ["kind": nameKind(), "id": "phone", "value": $phone, "placeholder": l10n("Contacts.PhoneNumber.Placeholder"), "limit": 30]]],
+    ["id": "phoneError", "gap": 0, "hidden": phoneError == ""],
+    ["trailing": 0, "rows": [["kind": "note", "id": "note"]]]
+]) {
+    slot row(r) {
+        if r.kind != "person" {
+            RichInputRow(text: $note, id: r.id, entities: noteEntities, placeholder: l10n("AddContact.AddNotesPlaceholder"), limit: typedName.noteLimit(), counter: true, emoji: true)
+        } else if r.id == "firstName" {
+            ZStack(alignment: .topLeading) {
+                InputRow(text: $firstName, id: r.id, placeholder: r.placeholder ?? "", limit: r.limit ?? 0).padding(leading: 73)
+                SettingsSectionIcon(image: "account-name", name: "").padding(leading: 21, top: 44).id("nameIcon")
+            }.fillWidth()
+        } else if r.id == "lastName" {
+            InputRow(text: $lastName, id: r.id, placeholder: r.placeholder ?? "", limit: r.limit ?? 0).padding(leading: 73)
+        } else {
+            ZStack(alignment: .topLeading) {
+                InputRow(text: $phone, id: r.id, placeholder: r.placeholder ?? "", limit: r.limit ?? 0).padding(leading: 73)
+                SettingsSectionIcon(image: "account-phone", name: "").padding(leading: 21, top: 44).id("phoneIcon")
+            }.fillWidth()
+        }
+    }
+    slot section(s) {
+        InputError(text: l10n(phoneError)).padding(leading: desktop() ? 73 : headerInset, top: 2, bottom: 2, trailing: 6)
+    }
+}

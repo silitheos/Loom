@@ -1,0 +1,205 @@
+test "name fields fit the identity card at narrow width" {
+    scenario("narrow")
+    set(firstName: "", lastName: "")
+    expect(contains([0, 16, 20], element("info").frame.x))
+    expect(element("phone").frame.y - element("info").frame.y - element("info").frame.height >= 8 && element("phone").frame.y - element("info").frame.y - element("info").frame.height <= 20)
+    expect(element("info").frame.width == 300 - 2 * element("info").frame.x)
+    expect(element("firstName").frame.x == element("info").frame.x + 89)
+    expect(element("firstName").frame.y == element("info").frame.y + 6)
+    expect(element("firstName").frame.width == element("info").frame.width - 100)
+    expect(element("firstName").frame.height == 33)
+    expect(element("lastName").frame.x == element("info").frame.x + 89)
+    expect(element("lastName").frame.y == element("info").frame.y + 44)
+    expect(element("lastName").frame.width == element("info").frame.width - 100)
+    expect(element("lastName").frame.height == 33)
+}
+
+test "a last name alone is enough and spaces around a name go" {
+    set(firstName: " ", lastName: " Kovalenko ")
+    handle("primary")
+    expectCall("contacts.add", args: [peerId, "Kovalenko", "", phoneNumber(), note, false, noteEntities], count: 1)
+}
+
+test "name fields fit the identity card at default width" {
+    scenario("default")
+    expect(contains([0, 16, 20], element("info").frame.x))
+    expect(element("phone").frame.y - element("info").frame.y - element("info").frame.height >= 8 && element("phone").frame.y - element("info").frame.y - element("info").frame.height <= 20)
+    expect(element("info").frame.width == 400 - 2 * element("info").frame.x)
+    expect(element("firstName").frame.x == element("info").frame.x + 89)
+    expect(element("firstName").frame.y == element("info").frame.y + 6)
+    expect(element("firstName").frame.width == element("info").frame.width - 100)
+    expect(element("firstName").frame.height == 33)
+    expect(element("lastName").frame.x == element("info").frame.x + 89)
+    expect(element("lastName").frame.y == element("info").frame.y + 44)
+    expect(element("lastName").frame.width == element("info").frame.width - 100)
+    expect(element("lastName").frame.height == 33)
+}
+
+test "name fields fit the identity card at wide width" {
+    scenario("wide")
+    expect(contains([0, 16, 20], element("info").frame.x))
+    expect(element("phone").frame.y - element("info").frame.y - element("info").frame.height >= 8 && element("phone").frame.y - element("info").frame.y - element("info").frame.height <= 20)
+    expect(element("info").frame.width == 937 - 2 * element("info").frame.x)
+    expect(element("firstName").frame.x == element("info").frame.x + 89)
+    expect(element("firstName").frame.y == element("info").frame.y + 6)
+    expect(element("firstName").frame.width == element("info").frame.width - 100)
+    expect(element("firstName").frame.height == 33)
+    expect(element("lastName").frame.x == element("info").frame.x + 89)
+    expect(element("lastName").frame.y == element("info").frame.y + 44)
+    expect(element("lastName").frame.width == element("info").frame.width - 100)
+    expect(element("lastName").frame.height == 33)
+}
+
+test "a missing candidate has no editable fields or submission" {
+    scenario("missing")
+    expect(!element("phone").exists && !element("firstName").exists)
+    handle("primary")
+    expectCall("contacts.add", count: 0)
+}
+
+test "empty phone is hidden and missing names begin as empty strings" {
+    scenario("blank")
+    expect(state("firstName") == "" && state("lastName") == "")
+    expect(element("phone").text == "phone number Hidden")
+    expect(element("phoneHelp").exists && !element("sharePhone").exists)
+    handle("primary")
+    expectCall("ui.shake", args: ["firstName"])
+    expectCall("contacts.add", count: 0)
+}
+
+test "hidden phone keeps the same sharing row and empty save argument" {
+    scenario("private")
+    expect(state("firstName") == "Ada" && state("lastName") == "")
+    expect(element("phone").text == "phone number Hidden")
+    expect(element("phoneHelp").exists && element("sharePhone").exists)
+    tap("sharePhone")
+    handle("primary")
+    expectCall("contacts.add", args: ["33", "Ada", "", "", "", true, []])
+}
+
+test "visible phone uses its formatted display and raw save argument" {
+    scenario("visible")
+    expect(state("firstName") == "Ada" && state("lastName") == "Lovelace")
+    expect(element("phone").text == "phone number +1 415-555-2671")
+    expect(!element("phoneHelp").exists && element("sharePhone").exists)
+    tap("sharePhone")
+    handle("primary")
+    expectCall("contacts.add", args: ["34", "Ada", "Lovelace", "14155552671", "", true, []])
+}
+
+test "unknown phone and long right-to-left contact details pass through" {
+    scenario("rtl")
+    expect(state("firstName") == "ليلى" && state("lastName") == "LongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongName")
+    expect(element("phone").text == "phone number unknown")
+    expect(!element("phoneHelp").exists && !element("sharePhone").exists)
+    handle("primary")
+    expectCall("contacts.add", args: ["35", "ليلى", "LongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongNameLongName", "unknown", "", false, []])
+}
+
+test "saving spins the Done button, ignores a second submit and closes with the success check" {
+    scenario("visible")
+    handle("primary")
+    handle("primary")
+    expectCall("contacts.add", count: 1)
+    expect(state("button").loading == true)
+    expectCall("ui.success", args: [2])
+    expectCall("ui.done", count: 1)
+}
+
+test "a failed save gives the Done button back and shows the error" {
+    scenario("saveFails")
+    handle("primary")
+    expectCall("contacts.add", count: 1)
+    expect(state("button").loading == false && state("saving") == false)
+    expectCall("ui.info", count: 1)
+    expectCall("ui.done", count: 0)
+}
+
+test "a changed name or a note counts as unsaved, also while it is being saved" {
+    set(person: ["id": "7", "kind": "user", "firstName": "Nora", "lastName": "Quinn"], initialized: false, note: "")
+    handle("change", args: ["person"])
+    expect(firstName == "Nora" && !hasDraft())
+    set(person: ["id": "7", "kind": "user", "firstName": "Anna", "lastName": "Quinn"])
+    handle("change", args: ["person"])
+    expect(!hasDraft())
+    set(note: "Met at the fair")
+    expect(hasDraft())
+    set(note: "", firstName: firstName + "x")
+    expect(hasDraft())
+    set(saving: true)
+    expect(hasDraft())
+}
+
+test "a pending add keeps the name and note being saved" {
+    scenario("saving")
+    expect(saving)
+    type("lastName", "Later")
+    expect(lastName == "Lovelace")
+    type("firstName", "Later")
+    expect(firstName == "Ada")
+    type("note", "Late note")
+    expect(firstName == "Ada" && lastName == "Lovelace" && note == "")
+}
+
+test "sharing a phone number alone counts as a draft while the choice is available" {
+    scenario("private")
+    expect(!hasDraft())
+    tap("sharePhone")
+    expect(hasDraft())
+    expectCall("ui.unsaved", args: [true])
+    tap("sharePhone")
+    expect(!hasDraft())
+    tap("sharePhone")
+    set(chat: ["needPhoneException": false])
+    expect(!hasDraft())
+    expect(!element("sharePhone").exists)
+}
+
+test "the explanations always name the person" {
+    scenario("private")
+    expect(element("phoneHelp").text == "Phone number will be **visible** once Ada adds you as a contact.")
+    set(firstName: "")
+    expect(element("phoneHelp").text == "Phone number will be **visible** once Ada adds you as a contact.")
+    expect(element("sharePhoneHelp").text == "You can make your phone visible to Ada.")
+    set(firstName: " ", lastName: "Lovelace")
+    expect(element("sharePhoneHelp").text == "You can make your phone visible to Lovelace.")
+}
+
+
+test "the known contact draft recovers at the save deadline" {
+    scenario("saveDeadline")
+    set(peerId: "30", firstName: "Ada", lastName: "Byron", note: "Keep this")
+    handle("primary")
+    advance(29999)
+    expect(saving && button.loading)
+    expectCall("ui.info", count: 0)
+    advance(1)
+    expect(!saving && !button.loading && lastName == "Byron" && note == "Keep this")
+    expectCall("ui.info", count: 1)
+    expectCall("ui.done", count: 0)
+    handle("primary")
+    advance(0)
+    expectCall("contacts.add", args: ["30", "Ada", "Byron", "", "Keep this", false, []], count: 2)
+    expectCall("ui.done", count: 1)
+    advance(15000)
+    expectCall("ui.info", count: 1)
+    expectCall("ui.done", count: 1)
+}
+
+test "a note of only spaces and empty lines is not saved with the contact" {
+    set(firstName: "Anna", lastName: "", note: "  \n ", noteEntities: [])
+    handle("primary")
+    expectCall("contacts.add", args: [peerId, "Anna", "", phoneNumber(), "", false, []], count: 1)
+}
+
+test "a long note shows how many characters are left" {
+    set(note: "")
+    expect(!element("note.counter").exists)
+    set(note: "note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note ")
+    expect(element("note.counter").exists)
+}
+
+test "the note's emoji button opens the picker at itself" {
+    tap("note.emoji")
+    expectCall("ui.insertEmoji", args: ["note", "note.emoji", true], count: 1)
+}

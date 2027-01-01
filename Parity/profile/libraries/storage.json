@@ -1,0 +1,76 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "examples" : [
+        "state data = nil from storage.exceptions()"
+      ],
+      "kind" : "source",
+      "name" : "storage.exceptions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: {ready, items}: every chat with its own Keep Media period in the account's settings, without hidden chats, as named peer records (id, avatar, title or user) with kind (user for users and bots, group for basic groups and supergroups, channel, or \"\") and timeout (seconds; 2147483647 is forever). Follows every change."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storage.setExceptionTimeout",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "seconds"
+      ],
+      "summary" : "Sets the Keep Media period of the listed chat with this id (86400, 604800, 2678400 or 2147483647 seconds); ids that aren't exceptions are ignored."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storage.removeExceptions",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Removes the exceptions of these chat ids. Ask first with ui.confirm when removing several."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storage.addExceptions",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Keep media forever in the chats chosen with ui.pickChats, new exceptions first."
+    }
+  ],
+  "name" : "storage",
+  "summary" : "Account storage settings: the Keep Media exceptions (Storage Usage > Keep Media > a category)."
+}

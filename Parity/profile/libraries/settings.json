@@ -1,0 +1,80 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "examples" : [
+        "state rtf = false from settings.get(\"app.copy_formatting\")"
+      ],
+      "kind" : "source",
+      "name" : "settings.get",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "returnType" : "any",
+      "summary" : "Source: the current value of the preference with this key (a bool, int, double or string) and every later change, whoever makes it; nil for a key outside the allow-list. Screens reading the same key share one subscription."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "settings.set(\"app.copy_formatting\", !rtf)"
+      ],
+      "kind" : "action",
+      "name" : "settings.set",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "value"
+      ],
+      "summary" : "Changes the preference with this key to value. Keys outside the allow-list, and values of the wrong type or outside the key's range or choices, are refused and change nothing."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let saved = await settings.set(\"app.copy_formatting\", true)"
+      ],
+      "kind" : "async",
+      "name" : "settings.set",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "value"
+      ],
+      "returnType" : "bool",
+      "summary" : "Changes the preference with this key to value and resolves to true; fails with the reason for a key outside the allow-list or a value of the wrong type or outside the key's range or choices."
+    }
+  ],
+  "name" : "settings",
+  "summary" : "App preferences by key, for screens with no Swift of their own. Only the keys of the allow-list (docs\/loom\/screens\/app-data.md) can be read or changed; other keys read as nil and refuse writes."
+}

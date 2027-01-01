@@ -1,0 +1,244 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "media.transferStatus",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "keys",
+          "nullable" : false,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "keys"
+      ],
+      "summary" : "Live transfers for visible resources keyed by id. An empty session has no transfers. Each has kind (local, remote, fetching, paused), progress and changedAt (monotonic seconds, nil on first delivery)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "media.profile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Live profile media tabs, availability, counts, selection permissions and page readiness. Follows the peer, topic, saved messages and story contexts of the session."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "media.setMainTab",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "tab",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "tab"
+      ],
+      "summary" : "Set the main profile tab to media, files, links, music, voice, gifs, posts or gifts."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "media.shared",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Live paged shared media for a profile, including search, selection, and transfer progress."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "media.sensitivity",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Current content preferences for this account (enabled, canAdjust)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "media.page",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "provider",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "provider"
+      ],
+      "summary" : "Pages history, search, or the older or newer side of the shared photo grid."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "media.fetch",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "id"
+      ],
+      "summary" : "Starts a download for a message in this list."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "media.cancel",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "deleteUnsent",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "id",
+        "deleteUnsent"
+      ],
+      "summary" : "Cancels the active transfer and optionally discards an unsent message."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "media.enableSensitive",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Enables sensitive content after confirmation in the photo grid."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "media.save",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "quality",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "id",
+        "quality"
+      ],
+      "summary" : "Saves the attachment in the selected quality and reports downloaded, downloading or an empty result."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "media.audio",
+      "optional" : 1,
+      "parameters" : [
+        "observing"
+      ],
+      "summary" : "Observes the shared audio player and returns its message id, inline track id, playing state, resource and phase. An explicit false disables observation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "media.playOrPause",
+      "optional" : 0,
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Plays or pauses the message id (a message key) in the shared audio player when the player's queue holds it. Otherwise replies `on audioNotQueued(id)`, so the screen starts its own playback (for example its preview action)."
+    }
+  ],
+  "name" : "media",
+  "summary" : "Message media shown in lists: thumbnails and the shared audio player. Thumbnail image names (\"media:<key>\") come in the records of the sources that list messages; the key of a message is \"<peerId>_<namespace>_<id>\"."
+}

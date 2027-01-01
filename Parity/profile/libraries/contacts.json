@@ -1,0 +1,155 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "examples" : [
+        "await contacts.add(peerId, firstName, lastName, phone, note, sharePhone, noteEntities)"
+      ],
+      "kind" : "async",
+      "name" : "contacts.add",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "firstName",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "lastName",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "phone",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "note",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "sharePhone",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "noteEntities",
+          "nullable" : true,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "firstName",
+        "lastName",
+        "phone",
+        "note",
+        "sharePhone",
+        "noteEntities"
+      ],
+      "returnType" : "any",
+      "summary" : "Adds the known user with this packed decimal id to the account's contacts with the names, phone (empty when the user's phone is hidden) and a private note with its rich-text entities as RichInputRow reports them (optional). sharePhone shares the account's phone number with that user (offer it when peers.chat(id).needPhoneException is true). Resolves to nil once saved; fails with \"invalid\" (malformed arguments or both names empty), \"hidden\" (a peer in a hidden chat) or \"failed\". Closing the screen cancels it. Backed by TelegramEngine contacts.addContactInteractively; TDLib addContact."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "contacts.frequent",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Visible recent user contacts with presence in server order."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "contacts.birthdays",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Contact birthday dates without years and the current local month and day."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "contacts.directory",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "returnType" : "record",
+      "summary" : "Live visible peer records with contact badges, presence, snapshot time and server time difference. Pauses while disabled."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "contacts.firstVisible",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Resolve the first id still present in the visible contact list."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state contacts = [] from contacts.list()"
+      ],
+      "kind" : "source",
+      "name" : "contacts.list",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Source: the account's Telegram contacts as a list of peer records (see account.me), each with presence, in no particular order; sort and filter in the document."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let peerId = await contacts.import([\"firstName\": first, \"lastName\": last, \"phone\": phone, \"note\": \"\", \"noteEntities\": []])"
+      ],
+      "kind" : "async",
+      "name" : "contacts.import",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "request"
+      ],
+      "returnType" : "any",
+      "summary" : "Imports a contact by phone number from request {firstName, lastName, phone, note, noteEntities}: phone must be non-empty and at least one name given. Resolves to the new contact's packed decimal peer id as a string, or nil when no Telegram user has that number; fails with \"invalid\" or \"failed\". Closing the screen cancels it. TDLib importContacts."
+    }
+  ],
+  "name" : "contacts",
+  "summary" : "Adding people to the current account's Telegram contacts: a known Telegram user, or anyone by phone number."
+}

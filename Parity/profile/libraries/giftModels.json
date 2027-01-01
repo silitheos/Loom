@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.GiftModelBuilder",
+  "functions" : [
+
+  ],
+  "name" : "giftModels",
+  "summary" : "The models, backdrops and symbols a gift can have."
+}

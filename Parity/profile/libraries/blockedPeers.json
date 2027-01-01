@@ -1,0 +1,60 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "blockedPeers.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: a record with loading (a page is loading), canLoadMore, total (how many are blocked, without hidden chats, nil until known), ids (resolved blocked peer ids as strings in server order, respecting Hidden Chats), and peers (raw names and avatar keys). Updates as pages load and peers are unblocked."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "blockedPeers.loadMore",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Loads the next page of blocked peers when there is one."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "blockedPeers.block",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Blocks a visible peer with this id. Ask first with ui.ask using plain text. Fails with \"failed\" when the server refuses; the document shows the error."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "blockedPeers.unblock",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Unblocks the peer with this id. Fails with \"failed\" when the server refuses; the document shows the error."
+    }
+  ],
+  "name" : "blockedPeers",
+  "summary" : "The users and chats the current account has blocked, as Privacy and Security lists them."
+}

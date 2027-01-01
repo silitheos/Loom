@@ -1,0 +1,833 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.viewer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Playback, gestures, navigation, tooltips and focused story of the open viewer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.viewerMessage",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "request"
+      ],
+      "summary" : "Redeems the viewer’s single-use request to check whether the linked message exists."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.viewerPeer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "request"
+      ],
+      "summary" : "Redeems the viewer’s single-use request to load the avatar menu profile."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.viewerLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "request"
+      ],
+      "summary" : "Redeems the viewer’s single-use request to copy the public link."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.viewerDelete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "request"
+      ],
+      "summary" : "Redeems the viewer’s single-use request to delete the confirmed story."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.viewerPin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "request"
+      ],
+      "summary" : "Redeems the viewer’s single-use request to toggle posting to the profile."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.viewerReact",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "request"
+      ],
+      "summary" : "Redeems the viewer’s single-use request to set or clear the reaction."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.viewerStealth",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "request"
+      ],
+      "summary" : "Redeems the viewer’s single-use request to activate stealth mode."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.viewerArchive",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "request"
+      ],
+      "summary" : "Redeems the viewer’s single-use request to archive or restore the peer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.viewerOpenPost",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "request"
+      ],
+      "summary" : "Redeems the viewer’s single-use request to record opening the linked channel post."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.composer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Live camera, media, timeline, draft, and caption state of the active story editor."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.mentionPeers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "query",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "query"
+      ],
+      "summary" : "Visible recent peers for an empty query or local matches with id, username, and user flag. Nil suspends searching."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.mediaPending",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "The running story or album change, nil when idle: a record with action (pin, archive or delete for stories; album when a story is added to or removed from an album from its menu; addStories or addToAlbum when stories picked for an album are saved from the panel, the empty album or the chip menu; deleteAlbum or reorderAlbums), story (the story id for a single-story command, else nil) and album (the album id for an album change, else nil)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.mediaPanel",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the bottom panel state: selection (selected story ids), archived (the archive list), onStage (the page is in a window), access (the user manages this peer's stories), selectedCollection (the picked album id, or -1 for All), itemCount (loaded story count, or nil), pinnedIds (the ids pinned to the top of the main list, in order), pinLimit (stories_pinned_to_top_count_max), isChannel (the peer is a channel), ink and tint (optional profile text and background colours)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.mediaSetPinned",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "[int]"
+        },
+        {
+          "name" : "deselect",
+          "nullable" : false,
+          "type" : "[int]"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "ids",
+        "deselect"
+      ],
+      "summary" : "Saves ids as the stories pinned to the top, in order, behind the modal progress, when no other story change runs. deselect (ids of selected stories, or []) leaves the selection afterwards, ending selection when nothing stays selected. Runs on <event>() when it succeeds and the page did not leave since."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.mediaArchiveSelected",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Moves the selected stories to the archive, or back to the profile from the archive, behind the modal progress, leaves them from the selection and runs on <event>() when it succeeds and the page did not leave since."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.mediaPrepareDeleteStories",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "[int]"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "When the page accepts story changes, runs on <event>(ids, token) so the screen can ask with ui.confirm; otherwise does nothing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.mediaDeleteStories",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "[int]"
+        },
+        {
+          "name" : "token",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "ids",
+        "token"
+      ],
+      "summary" : "Deletes the story ids behind the modal progress when token from prepareDeleteStories is still current (the page did not leave since), shows the success check, leaves them from the selection and ends selection when nothing stays selected."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.mediaPrepareDelete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "When no other album change runs and the page is shown, runs on <event>(id, token) so the screen can ask with ui.confirm; otherwise does nothing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.mediaDeleteAlbum",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "token",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "token"
+      ],
+      "summary" : "Deletes the album when token from prepareDelete is still current (the page did not leave since); stories.mediapending reports deleteAlbum with the album id while it runs."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.mediaReorderAlbums",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "from",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "to",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "from",
+        "to"
+      ],
+      "summary" : "Moves the album with the id from to the place of the album with the id to and saves the order; stories.mediapending reports reorderAlbums with the moved album's id while it saves."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.mediaGrid",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the story grid of the picked list (the profile tab or the standalone page): standalone, transparent (no background: embedded in a profile or tinted by its theme), albums (host the album chip strip as Media(\"storyMedia:albums\")), isMy (the user's own stories or the archive), archive (the archive list), album (an album other than All is picked), isChannel, pinnedIds (the ids pinned to the top of the main list, in order), pinLimit (stories_pinned_to_top_count_max), selecting, selected (a record of selected story ids), block and left (the grid's width and leading offset), tileWidth and tileHeight (one cell; the column count follows the width as legacy: at least 100 pt per column for the count, then 90 pt), radius (the card corner radius, 0 in plain themes), the colours ink, gray, accent, fill and accentText (the profile theme's, or tokens), and rows. A row is id, width and height (its clip rect), tl, tr, bl and br (its clip corner radii) and items; an item is id, storyId, art (the thumbnail image, \"\" for unsupported media), seconds (a video's whole seconds, or nil) and streamable (videos), live (a live photo), views (the seen count, or \"\"), own (a story of the user's account), audience (the privacy base: everyone, contacts, closeFriends or nobody, or nil), pinned (pinned to the top of the picked list), tl, tr, bl and br (its image corner radii), date, spokenDuration and seenCount (VoiceOver)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.mediaStoryAction",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "action",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "action",
+        "id"
+      ],
+      "summary" : "Archives or deletes one story, resolved against the current page."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.mediaLoadMore",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Loads the next page of the picked list."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.postPreferences",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Loads a record with preferences (the saved sender, selected audience, peer id lists, forwardingDisabled and pin, or nil) and storyAudience (the edited story’s base audience and peer ids, or nil)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.postingAccount",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Watches the personal account, available posting identities (id, title, avatar, kind user, group or channel, and subscriber count), close friend ids and permitted names, hidden peer ids, blocked peer ids and story caption limit."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.audienceNames",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "audiences",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "audiences"
+      ],
+      "summary" : "Watches the compact display names of the peer ids in the audience record, keyed by packed peer id."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.albums",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer"
+      ],
+      "summary" : "Watches the posting peer's public story albums as id\/title records. An empty peer id disables the source."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.savePostPreferences",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "privacy",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "privacy"
+      ],
+      "summary" : "Stores the posting preferences for the next story. Editing an existing story leaves these preferences alone."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.checkSender",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer"
+      ],
+      "summary" : "Checks whether the peer can post a story. Replies to event with the peer id and available, boost or the reason of a refusal."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "stories.showSenderBoost",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer"
+      ],
+      "summary" : "Loads the posting channel’s boost status and presents boost information when available."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "stories.friendsAudience",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Refreshes Close Friends before saving. Resolves to peer ids or fails if the refresh fails. Closing the screen cancels it."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "stories.blockedAudience",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Loads every page of the story block list. Shows no progress. Resolves to the full peer id list, or fails when loading did not finish. Closing the screen cancels it."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "stories.saveAudience",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "list",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "list",
+        "ids"
+      ],
+      "summary" : "Replaces the friends or blocked list with the given ids. Shows no progress. Resolves when saved, or fails when the save fails. Closing the screen cancels it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.post",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "privacy",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "caption",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "period",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "albums",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "privacy",
+        "caption",
+        "entities",
+        "period",
+        "albums"
+      ],
+      "summary" : "Edits, uploads or reposts the story using the chosen audience and posting options. Replies to event with a result code and, for the remaining-posts limit, the remaining count."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.cancelPost",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels pending pickers and story preparation when the screen closes. Uploads already queued continue independently."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.viewerStats",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "The active story’s audience, expiration and interaction counts with account premium status and server time."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.viewers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "sort",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "mode",
+        "sort",
+        "query"
+      ],
+      "summary" : "Ordered visible viewers, reactions, forwards and reposts. Includes live contact and block flags, total and loaded counts, and pending while the server has not answered. Use everyone or contacts, and recent, reactions, reposts or default order."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.loadViewers",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Page the current interaction list and refresh visible story statistics."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.updateViewer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "action",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "action"
+      ],
+      "summary" : "Recheck membership and permissions before show, hide, delete contact, block or unblock. Sends the accepted action and display name to the event."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.searchItems",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Live hashtag or venue story results for an active search. Returns ordered items with creator, views, media and privacy information, loading, cache state and totalCount."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.loadSearchItems",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Requests the next page of the story search or retries a failed page."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stories.albumItems",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Watches the open album and paged profile stories for a picker source. Includes list and album loading state, media items, albumIds and albumTotal."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.loadAlbumItems",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Loads the next profile page for the picker."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.retryAlbumItems",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Retries cached or incomplete pages."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stories.selectAlbumItems",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "add",
+          "nullable" : false,
+          "type" : "[string]"
+        },
+        {
+          "name" : "remove",
+          "nullable" : false,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "add",
+        "remove"
+      ],
+      "summary" : "Validates the two sets against the latest stories and submits them once. Sends done or wait to event."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state stealth = nil from stories.stealthMode()"
+      ],
+      "kind" : "source",
+      "name" : "stories.stealthMode",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the account’s Stealth Mode timers as {activeUntil, cooldownUntil, timeDifference}: activeUntil and cooldownUntil are server Unix times (nil when not set), timeDifference the seconds to add to the local clock to get server time. TDLib updateStoryStealthMode."
+    }
+  ],
+  "name" : "stories",
+  "summary" : "Stories and albums of the current account. App-shipped screens only."
+}

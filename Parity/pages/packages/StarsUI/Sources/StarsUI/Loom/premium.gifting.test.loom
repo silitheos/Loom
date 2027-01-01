@@ -1,0 +1,65 @@
+test "a missing invoice gives the Gift title back and shows the toast" {
+    scenario("error")
+    expectCall("gifts.buyPremium", count: 1)
+    expect(state("buying") == false)
+    expect(state("button").loading == false)
+    expect(state("button").enabled == true)
+    expectCall("ui.toast", count: 1)
+}
+
+test "a paid gift turns the pill into Close" {
+    scenario("done")
+    expectCall("gifts.buyPremium", count: 1)
+    expect(state("gifted") == true)
+    expect(state("button").loading == false)
+    expect(state("button").title == "Premium.Gift.Sent.Close")
+}
+
+test "gift names distinguish the two Sams" {
+    set(catalog: [...catalog, "recipients": [["id": "1", "user": ["firstName": "Sam", "lastName": "Wu"]], ["id": "2", "user": ["firstName": "Sam", "lastName": "Ng"]]]])
+    expect(names() == "Sam Wu, Sam Ng")
+}
+
+test "Escape closes an opened feature before the window" {
+    set(openedPerk: "stories")
+    key("escape")
+    expect(openedPerk == "" && !element("perk-sheet").exists)
+    expectCall("ui.publish", args: ["perkClosed"], count: 1)
+    expectCall("ui.pass", count: 0)
+    key("escape")
+    expectCall("ui.pass", count: 1)
+}
+
+test "Return closes an opened feature and buys nothing" {
+    set(openedPerk: "stories")
+    key("return")
+    expect(openedPerk == "" && !element("perk-sheet").exists)
+    expectCall("ui.publish", args: ["perkClosed"], count: 1)
+    expectCall("ui.pass", count: 0)
+    expectCall("gifts.buyPremium", count: 0)
+    key("return")
+    expectCall("ui.pass", count: 1)
+}
+
+test "a gift whose payment is still on its way stays busy and is not bought twice" {
+    scenario("unanswered")
+    handle("checkoutShown")
+    expect(!button.loading && !button.enabled)
+    advance(1000)
+    expect(button.loading && !button.enabled)
+    handle("change", args: ["catalog"])
+    handle("primary")
+    expect(button.loading && !button.enabled)
+    expectCall("gifts.buyPremium", count: 1)
+    expectCall("ui.toast", count: 0)
+}
+
+test "closing the pending checkout keeps Premium busy until a late success" {
+    scenario("unanswered")
+    handle("checkoutShown")
+    handle("checkoutPending")
+    handle("primary")
+    expectCall("gifts.buyPremium", count: 1)
+    handle("purchaseResult", args: ["paid"])
+    expect(gifted && !buying && !button.loading)
+}

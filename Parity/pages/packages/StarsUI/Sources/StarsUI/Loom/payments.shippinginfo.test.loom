@@ -1,0 +1,90 @@
+test "typing writes each bound field" {
+    scenario("full")
+    type("city", "Dubai")
+    type("name", "Jane")
+    expect(state("city") == "CupertinoDubai")
+    expect(state("name") == "John AppleseedJane")
+}
+
+test "the country row opens the picker" {
+    scenario("full")
+    tap("country")
+    expectCall("ui.pickValue", count: 1)
+}
+
+test "save info toggles" {
+    scenario("full")
+    tap("saveInfo")
+    expect(state("saveInfo") == false)
+}
+
+test "done sends the form once it is complete" {
+    scenario("full")
+    handle("primary")
+    expect(state("request").info.city == "Cupertino")
+    expect(state("request").saveInfo == true)
+}
+
+test "a missing field shakes it" {
+    scenario("address")
+    handle("primary")
+    expectCall("ui.shake", args: ["address1"], count: 1)
+}
+
+test "a refused postcode gives the Done title back, shows the alert and shakes the field" {
+    scenario("error")
+    expectCall("payments.validate", count: 1)
+    expect(state("button").loading == false)
+    expect(state("canClose") == true)
+    expect(state("request") == nil)
+    expectCall("ui.info", args: ["Please enter a valid postcode."], count: 1)
+    expectCall("ui.shake", args: ["postcode"], count: 1)
+}
+
+test "a validated form closes with the spinner still in Done" {
+    scenario("done")
+    expectCall("payments.validate", count: 1)
+    expectCall("ui.done", args: [1], count: 1)
+    expect(state("button").loading == true)
+    expect(state("finished") == true)
+}
+
+test "a changed address counts as unsaved until it is put back" {
+    set(initial: ["requested": ["address": true, "name": true, "email": false, "phone": false], "address": ["streetLine1": "1 Main Street", "city": "Cupertino"], "name": "Nora Quinn", "field": "address"])
+    handle("change", args: ["initial"])
+    expect(city == "Cupertino" && !hasDraft())
+    type("city", "Dubai")
+    expect(hasDraft())
+    set(city: "Cupertino")
+    expect(!hasDraft())
+}
+
+test "the countries follow the alphabet of the language" {
+    scenario("full")
+    set(countries: [["id": "ZW", "title": "Simbabwe"], ["id": "AT", "title": "Österreich"]], country: "AT")
+    expect(contains(element("country").text, "Österreich"))
+    tap("country")
+    expectCall("ui.pickValue", args: ["countryPicked", "Country", "AT", [["id": "AT", "title": "Österreich"], ["id": "ZW", "title": "Simbabwe"]]], count: 1)
+}
+
+test "a required name of only spaces shakes the field and is not sent" {
+    scenario("full")
+    set(name: "   ")
+    handle("primary")
+    expectCall("ui.shake", args: ["name"], count: 1)
+    expectCall("payments.validate", count: 0)
+}
+
+test "a street and a city of only spaces are not accepted, and spaces around a field are not sent" {
+    scenario("full")
+    set(address1: "   ")
+    handle("primary")
+    expectCall("ui.shake", args: ["address1"], count: 1)
+    set(address1: " 1 Infinite Loop ", city: "    ")
+    handle("primary")
+    expectCall("ui.shake", args: ["city"], count: 1)
+    expectCall("payments.validate", count: 0)
+    set(city: " Cupertino ")
+    handle("primary")
+    expect(state("request").info.address1 == "1 Infinite Loop" && state("request").info.city == "Cupertino")
+}

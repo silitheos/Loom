@@ -1,0 +1,17 @@
+{
+  "binding" : "ImageCanvasUI.ImageCanvasHost",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "imageCanvas.perform",
+      "optional" : 0,
+      "parameters" : [
+        "command"
+      ],
+      "summary" : "Sends a crop, drawing, cutout, clipboard or export command to the attached image canvas."
+    }
+  ],
+  "name" : "imageCanvas",
+  "summary" : "The photo editor's canvas behind avatar.editimage. Its host holds the photo, the pasted layers and the exports."
+}

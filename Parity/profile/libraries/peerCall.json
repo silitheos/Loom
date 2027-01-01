@@ -1,0 +1,110 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerCall.mute",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Toggle microphone mute."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerCall.screencast",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Toggle screen sharing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerCall.accept",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Answer this call."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerCall.redial",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Call this peer again."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerCall.end",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "End or decline the call."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerCall.camera",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Set camera transmission."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerCall.invite",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "title"
+      ],
+      "summary" : "Open the participant picker."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerCall.settings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Open call settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerCall.cameraSettings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Open system camera permissions."
+    }
+  ],
+  "name" : "peerCall",
+  "summary" : "Commands for the current one-to-one call window."
+}

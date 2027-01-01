@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletPrompt",
+  "functions" : [
+
+  ],
+  "name" : "walletPrompt",
+  "summary" : "The passcode prompt that authorizes a wallet operation."
+}

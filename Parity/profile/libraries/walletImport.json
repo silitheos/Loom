@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletPhraseInput",
+  "functions" : [
+
+  ],
+  "name" : "walletImport",
+  "summary" : "The recovery words being typed."
+}

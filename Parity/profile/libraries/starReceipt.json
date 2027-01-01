@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.StarReceipt",
+  "functions" : [
+
+  ],
+  "name" : "starReceipt",
+  "summary" : "The transaction a receipt shows."
+}

@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletTransferAuthorization",
+  "functions" : [
+
+  ],
+  "name" : "walletReview",
+  "summary" : "The transfer or transaction being reviewed."
+}

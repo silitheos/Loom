@@ -1,0 +1,841 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "loomdev.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Provides the workspace record: templates, registered projects, the current project (key, kind, name, ordered file paths, active file, manifest, grants, denied permissions and run settings), runner phases, bundled screens and their override status, demo pages and download state, library entries and search revision, diagnostics in runner order, log and journal in chronological order, native editor preview, timestamped notices, assistant view revision and Dictator companion state. toast (outcome and value) and flash (file and failure) say what happened and when; notice is text or, after a failed save, such a file and failure. The document words them."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.newProject",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "name"
+      ],
+      "summary" : "Creates a project from the template kind with the display name, in the workspace's Projects folder, and opens it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.openProject",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Opens the project with this key (its folder path) and its plugin.json."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.linkFolder",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Asks for a folder with a plugin.json and adds it to the list as a linked project."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.duplicate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Copies the project into a new folder with a new plugin id and opens the copy."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.rename",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "name",
+        "undoTitle"
+      ],
+      "summary" : "Sets the project's display name in plugin.json. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.delete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "undoTitle"
+      ],
+      "summary" : "Uninstalls the project's development plugin, then moves its folder to the Trash (a linked folder is only removed from the list). The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.reveal",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Shows the project's folder in Finder."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.export",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "fileName",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "fileName"
+      ],
+      "summary" : "Builds a source-only .loomplugin package of the project and asks where to save it, suggesting fileName."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.install",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Installs or updates the project as a development plugin without opening its entries."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.uninstall",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Removes the project's development plugin and its data from the app."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.openFile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "path",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "path"
+      ],
+      "summary" : "Shows a project file in the editor; unsaved edits of the previous file are saved first."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.save",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Writes the editor's text to the open file; a running project reloads."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.undo",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Undoes the last project change: a manifest edit, a new, renamed, duplicated or deleted file, a new, renamed or deleted project, an access-level or permission change, or an assistant edit. The editor reloads and a running project reinstalls."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.renameFile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "path",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "path",
+        "name",
+        "undoTitle"
+      ],
+      "summary" : "Renames a project file within its folder to name as given; undoable. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.duplicateFile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "path",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "path"
+      ],
+      "summary" : "Copies a project file next to itself as <name>_copy and opens it; undoable."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.addDocument",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name"
+      ],
+      "summary" : "Adds documents\/<name>.loom with a starter screen and opens it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.removeFile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "path",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "path",
+        "undoTitle"
+      ],
+      "summary" : "Deletes a project file other than plugin.json. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.run",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Saves, checks, installs or updates the open project as a development plugin at the chosen access level, opens its panel, page or overlay, and reloads it after every saved change."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.stop",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Turns the running development plugin off, closes its panels and stops reloading."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.setAccess",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "level",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "level",
+        "undoTitle"
+      ],
+      "summary" : "Chooses how the project runs: \"full\" grants every declared permission without the consent sheet, \"user\" installs it like an ordinary add-on with the consent sheet. Saved per project. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.setGrant",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "permission",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "allowed",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "permission",
+        "allowed",
+        "undoTitle"
+      ],
+      "summary" : "Turns one declared permission off or back on for the project's runs, to test denial paths. Saved per project. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.setManifestField",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "field",
+        "value",
+        "undoTitle"
+      ],
+      "summary" : "Sets \"name\", \"version\" or \"author\" in plugin.json to value as given. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.togglePermission",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "permission",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "permission",
+        "undoTitle"
+      ],
+      "summary" : "Adds a permission from the catalog to plugin.json, or removes it. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.toggleRequired",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "permission",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "permission",
+        "undoTitle"
+      ],
+      "summary" : "Makes a declared permission required or optional. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.addEntry",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "point",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "point",
+        "undoTitle"
+      ],
+      "summary" : "Adds an extension entry for the point to plugin.json. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.removeEntry",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "undoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "undoTitle"
+      ],
+      "summary" : "Removes the extension entry with this id from plugin.json. The undoTitle names the step in the undo menu and toast."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.revealDiagnostic",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "index"
+      ],
+      "summary" : "Opens the file of the diagnostic at this index and moves the caret to its line and column."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.openScreen",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens one of Telegram's bundled screens as a project of the screen kind: its file is the screen's override (an unapplied draft, else the applied override, else the bundled source); Run checks it against the bundled screen's contract and applies it live."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.revert",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Screen kind: removes the screen's override and its draft, so the bundled screen shows again."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.discardDraft",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Screen kind: drops the change that was not applied and goes back to the applied version."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.openDemo",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens a downloaded Loom demo page read-only as a project of the demo kind; Run shows its live preview."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.downloadDemos",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Downloads or updates the Loom demos from github.com\/TelegramMessenger\/Loom-demo (the user pressed Download); progress and the pages arrive in demos."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.duplicateDemo",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Demo kind: copies the open demo, with its modules, into a new add-on project and opens it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.searchLibrary",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "filter",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query",
+        "filter"
+      ],
+      "summary" : "Fills library with the views, modifiers, prelude components, library functions and stdlib entries available to the open file at its trust, matching query; filter is all, views, modifiers, prelude, libraries or stdlib."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.insertLibrary",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Inserts the library entry's snippet at the editor's caret, adding the import its library needs."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.searchDocs",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query"
+      ],
+      "summary" : "Fills docs with the documentation sections that match query as given (empty clears them), best first: the Loom language, Telegram's prelude components, the design guide, the screen libraries and telegram.* for add-ons. Each item has id, title, kind and a short excerpt."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.readDoc",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Fills doc with one documentation section from docs: its id, title and text."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.setPreviewState",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name",
+        "value"
+      ],
+      "summary" : "Sets a state slot of the live preview from a Loom literal (true, 3, \"text\", [1, 2]), as the State scope edits it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.clearEvents",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Empties the preview's event list."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.reviewPermissions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the permission sheet for a preview that waits for the user to allow what its code uses."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.restartPreview",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Runs the preview again from its initial state."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.fetchScreens",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Loads the screen sources when this build ships without them (asking before it downloads the build's baseline), then lists them in screens."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.setToolsEnabled",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Turns the Allow AI Tools setting on or off: on keeps the local bridge for paired AI tools running while Telegram runs, open or closed workspace; off stops it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.removeTool",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name"
+      ],
+      "summary" : "Revokes a paired local developer tool."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.copyToolSetup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "client",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "client"
+      ],
+      "summary" : "Copies the line that connects an AI tool to Telegram over MCP: client is \"claudeCode\", \"codex\" or \"json\" (an mcpServers entry for other tools)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.addToClaude",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Adds Telegram as an MCP server to Claude Desktop's configuration, keeping its other servers."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.clearLog",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Empties the run log."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loomdev.dictator",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "action",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "action"
+      ],
+      "summary" : "Gets Dictator ready for the AI Assistant sidebar: \"install\" downloads and installs it (progress arrives in assistant.task), \"open\" opens the installed app so it can connect, \"settings\" shows the Dictator page from Settings over the workspace."
+    }
+  ],
+  "name" : "loomdev",
+  "summary" : "The Loom Developer workspace: add-on projects in development folders, their files, running them in the app as development plugins, the errors, the log and the access journal, and the AI Assistant sidebar. Only the bundled workspace screen may call it."
+}

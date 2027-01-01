@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.PaidReactionTarget",
+  "functions" : [
+
+  ],
+  "name" : "paidReaction",
+  "summary" : "The message or live story a paid reaction goes to."
+}

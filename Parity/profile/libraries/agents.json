@@ -1,0 +1,127 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "agents.providers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "reload",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "reload"
+      ],
+      "summary" : "Watches unconnected providers in server order. Returns status and items with id, name, vendor, keyUrl and iconEmojiId. Increase reload to retry."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "agents.configuration",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "reload",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "reload"
+      ],
+      "summary" : "Watches the connected provider and its model and effort settings. Increase reload to refresh."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "agents.models",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "providerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "offset",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "providerId",
+        "query",
+        "offset",
+        "revision"
+      ],
+      "summary" : "Loads one model page with a revision, models, opaque nextOffset or an error. Change the query or revision to cancel and restart."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "agents.configure",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "providerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "providerId",
+        "kind",
+        "id"
+      ],
+      "summary" : "Saves a model or effort for the active provider and returns its confirmed configuration."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "agents.connect",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "providerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "providerId",
+        "key"
+      ],
+      "summary" : "Connects an available provider. Returns its name or fails with invalidKey, unavailable or failed."
+    }
+  ],
+  "name" : "agents",
+  "summary" : "Account AI providers, connections and model settings."
+}

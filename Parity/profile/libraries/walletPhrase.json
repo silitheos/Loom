@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletWords",
+  "functions" : [
+
+  ],
+  "name" : "walletPhrase",
+  "summary" : "The recovery words a sheet reveals."
+}

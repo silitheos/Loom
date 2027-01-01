@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.GiftOrder",
+  "functions" : [
+
+  ],
+  "name" : "giftOrder",
+  "summary" : "The gift being sent and its recipient."
+}

@@ -1,0 +1,88 @@
+test "turning topics off clears the display flags" {
+    expect(element("toggle").exists)
+    expect(element("sidebar").exists)
+    tap("toggle")
+    expectCall("peers.setForum", args: ["42", false, false, false], count: 1)
+}
+
+test "choosing a display mode saves it with topics on" {
+    tap("list")
+    expectCall("peers.setForum", args: ["42", true, false, false], count: 1)
+}
+
+test "display choices are hidden while topics are off" {
+    scenario("off")
+    expect(element("toggle").exists)
+    expect(!element("tabs").exists)
+}
+
+test "turning topics on starts with tabs" {
+    scenario("off")
+    tap("toggle")
+    expectCall("peers.setForum", args: ["42", true, true, false], count: 1)
+}
+
+test "a group with topics keeps its saved display mode" {
+    scenario("list")
+    expect(settings().mode == "list")
+}
+
+test "turning topics off and on again keeps the chosen display mode" {
+    scenario("sidebar")
+    tap("toggle")
+    expectCall("peers.setForum", args: ["42", false, false, false], count: 1)
+    set(data: ["ready": true, "channel": ["isForum": false, "displayForumAsSidebar": false, "displayForumAsTabs": false]])
+    tap("toggle")
+    expectCall("peers.setForum", args: ["42", true, true, true], count: 1)
+}
+
+test "nothing is shown before the first read" {
+    scenario("loading")
+    expect(!element("toggle").exists)
+}
+
+test "a migrated group reuses the upgrade and publishes its new id" {
+    scenario("migrated")
+    tap("toggle")
+    expectCall("peers.upgradeGroup", count: 0)
+    expectCall("peers.setForum", args: ["84", true, true, false])
+    expectCall("ui.publish", args: ["84"])
+}
+
+test "navigation receives the upgraded group after a failed forum save" {
+    scenario("saveFailsAfterUpgrade")
+    tap("toggle")
+    advance(0)
+    expectCall("peers.setForum", args: ["84", true, true, false], count: 1)
+    expectCall("ui.publish", count: 0)
+    advance(500)
+    expect(busy == "" && pending == nil && peerId == "84")
+    expectCall("ui.info", count: 1)
+    expectCall("ui.publish", args: ["84"], count: 1)
+}
+
+test "tapping the already active display mode does not send a redundant save" {
+    expect(settings().mode == "tabs")
+    tap("tabs")
+    expectCall("peers.setForum", count: 0)
+    expect(busy == "")
+}
+
+test "topics without an answer give the controls back after 30 seconds" {
+    scenario("silent")
+    tap("toggle")
+    advance(30000)
+    expect(busy == "" && pending == nil)
+    expectCall("ui.info", args: ["Please check your internet connection and try again."], count: 1)
+    tap("toggle")
+    expectCall("peers.setForum", count: 2)
+}
+
+test "an upgrade without an answer gives the controls back and does not go on" {
+    scenario("silentUpgrade")
+    handle("save", args: ["toggle", true, "tabs"])
+    advance(30000)
+    expect(busy == "" && peerId == "42")
+    expectCall("ui.info", args: ["Please check your internet connection and try again."], count: 1)
+    expectCall("peers.setForum", count: 0)
+}

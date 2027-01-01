@@ -1,0 +1,198 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "shareExtension.accounts",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: active Telegram accounts for the share extension switcher. Publishes a record with primary (account record id string) and accounts (list of records with id, title and avatar)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "shareExtension.folders",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: chat list filter tabs for the active account. Publishes a list of records with id and title in their stored order. All Chats has neither."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "shareExtension.items",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int64"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "mode",
+        "id",
+        "query"
+      ],
+      "summary" : "Source: rows for one share extension mode: chats (the root list of folder id, 0 for All Chats), search (recents or results for query), community (child chats of peer id), forum or monoforum (topics of peer id). Publishes ready, loading, the request (mode, id, query), title (display title of peer id), saved (Saved Messages peer record or nil), rows (list of eligible peer and topic records) and communityChildren (record mapping community peer id strings to arrays of child peer id strings)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shareExtension.trackSearchSelection",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "int64"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Records peerId as selected while search is focused so it is promoted near the top of the root list when search closes."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shareExtension.selectionChanged",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerIds",
+          "nullable" : false,
+          "type" : "[int64]"
+        },
+        {
+          "name" : "threadIds",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "peerIds",
+        "threadIds"
+      ],
+      "summary" : "Synchronizes the currently selected peer id strings and forum peer-to-thread id map with the share extension host."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shareExtension.send",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerIds",
+          "nullable" : false,
+          "type" : "[int64]"
+        },
+        {
+          "name" : "threadIds",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "comment",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerIds",
+        "threadIds",
+        "comment"
+      ],
+      "summary" : "Performs the share extension upload to peerIds with threadIds, sending comment first to each peer when it is not empty."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shareExtension.insertNewline",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Inserts a line break at the caret of the focused text field, for a Return the document does not use."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shareExtension.cancel",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels the share extension request."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shareExtension.switchAccount",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "accountId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "accountId"
+      ],
+      "summary" : "Switches the share extension to the account identified by accountId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shareExtension.scrollTop",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Scrolls the recipient list back to the top when switching chat folders."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shareExtension.clearSearchField",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "animated",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "animated"
+      ],
+      "summary" : "Cancels search focus and clears the native search field."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shareExtension.ready",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Signals that the initial share extension recipient list has loaded so the controller can mark itself ready."
+    }
+  ],
+  "name" : "shareExtension",
+  "summary" : "macOS Share Extension recipient picker: active accounts, chat folders, peers, search results, community chats, forum topics, selection tracking and sending."
+}

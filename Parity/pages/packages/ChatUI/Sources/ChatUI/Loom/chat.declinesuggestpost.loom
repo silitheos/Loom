@@ -1,0 +1,34 @@
+title "DeclineSuggestPost.Title"
+meta presentation = "modal"
+meta button = "DeclineSuggestPost.Action.Reject"
+meta closeButton = true
+meta width = 340
+meta height = 300
+meta analytics = "chat.suggested_post.rejection"
+
+import ui
+
+state comment = ""
+state finished = false
+state unsaved = false from ui.unsaved(hasDraft())
+
+func hasDraft() = !finished && trim(comment) != ""
+
+on primary() {
+    let text = trim(comment)
+    if !finished {
+        if utf16(text) > 255 {
+            ui.shake("comment")
+        } else {
+            finished = true
+            ui.done(text)
+        }
+    }
+}
+
+on submit(id) { emit("primary") }
+
+FormPage(sections: [
+    ["footer": l10n("DeclineSuggestPost.Description"), "rows": [
+        ["kind": "input", "id": "comment", "value": $comment, "placeholder": l10n("DeclineSuggestPost.Placeholder.Comment"), "limit": 255, "counter": true, "multiline": true]]]
+])

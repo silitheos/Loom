@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletCollectible",
+  "functions" : [
+
+  ],
+  "name" : "walletCollectible",
+  "summary" : "The username or collectible a details sheet shows."
+}

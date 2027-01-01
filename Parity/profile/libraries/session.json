@@ -1,0 +1,96 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "session.details",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Live device, app, location, creation and activity timestamps and acceptance flags for the session. canPreviewLocation is false when this computer can't look up a place by its name."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "session.review",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "accept",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "accept"
+      ],
+      "sensitive" : "signIn",
+      "summary" : "Confirms or ends the pending new login while its decimal review id is current. The review stays until a login to end is gone. Fails with freshReset or error."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "session.setAcceptance",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "setting",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "accepts",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "setting",
+        "accepts"
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Updates secret chat or call acceptance on a device, this one included."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "session.terminate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Revokes the other session after confirmation. Fails with freshReset or error."
+    }
+  ],
+  "name" : "session",
+  "summary" : "Active session details by opaque session id."
+}

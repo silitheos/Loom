@@ -1,0 +1,128 @@
+{
+  "binding" : "EntertainmentUI.PickerMediaSession",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifs.saved",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "live",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "live"
+      ],
+      "summary" : "Live saved GIF items in account order. Pass false to suspend the subscription."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifs.restriction",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "revision"
+      ],
+      "summary" : "Current conversation: ban (untilDate and personal, or nil) and canSchedule, true where a message can be scheduled. Refresh on a conversation change."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifs.search",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "cursor",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "generation",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "delay",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "key",
+        "query",
+        "cursor",
+        "generation",
+        "delay"
+      ],
+      "summary" : "Request one GIF page, replacing the pending request for key. Replies to event with key, query, cursor, generation, items and next cursor. Empty query returns trending results."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifs.cancelSearch",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Cancel the pending search for key, or every search for an empty key."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifs.setSaved",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "saved",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "saved"
+      ],
+      "summary" : "Save or remove an animation from this session by its file ID."
+    }
+  ],
+  "name" : "gifs",
+  "summary" : "Saved animations and paged inline GIF searches. File IDs belong to the active media session."
+}

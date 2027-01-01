@@ -1,0 +1,2548 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.activateRow",
+      "optional" : 0,
+      "parameters" : [
+        "id",
+        "target"
+      ],
+      "summary" : "Activate a visible list row or its menu, story, preview, miniApp, community or topic target."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.rowMenuChoice",
+      "optional" : 0,
+      "parameters" : [
+        "id",
+        "hover"
+      ],
+      "summary" : "Hover or select a choice in the current row menu."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.dropOnRow",
+      "optional" : 0,
+      "parameters" : [
+        "id",
+        "files",
+        "pasteboard"
+      ],
+      "summary" : "Deliver a native file drop to a row in this viewport."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.rowContent",
+      "optional" : 0,
+      "parameters" : [
+        "id",
+        "token",
+        "viewportWidth"
+      ],
+      "summary" : "Resolve a deferred row for its current revision and available width."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.trackGiftMode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "analytics",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "analytics"
+      ],
+      "summary" : "Records the gift modal's current mode in analytics when its screen identifier changes."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.dismissGift",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Handles the modal's top-left close button: switches back to quickLook from previewWear, or runs `on <event>()` when the modal should close."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.acceptGiftDetail",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "money",
+      "summary" : "Runs the modal's primary bottom button action for the quickLook, preview and craftSuccess modes (closing preview or owned quickLook, moving to the next gift's upgrade, buying a resale or on-chain gift, accepting an on-chain gift, or opening the crafting window for another gift after craft success). The upgrade, giftUpgrade and previewWear modes use upgrade and wear instead. Runs `on <event>()` when the modal should close."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.returnTransfer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "fly",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "fly"
+      ],
+      "sensitive" : "money",
+      "summary" : "Finishes the return to the wallet announced by on transferReturns(): when fly is true (false under Reduce Motion) the amount diamond flies to the new history row, then the sheet closes. Runs once per announcement."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.playMedia",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "key"
+      ],
+      "summary" : "Starts the authorized attached player or toggles a visible audio resource in a bound transfer session."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.stopMedia",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Stops the attached player and signals completion."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.releaseMedia",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Releases the attached player and its protected surfaces."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.dissolveMedia",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "element",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "excluding",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "element",
+        "excluding"
+      ],
+      "summary" : "Dissolves the named element without the excluded control or protected video."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.dismissTransfer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Closes the transfer modal after the send form handles dismissal."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.prepareTransfer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Tells the screen the registered transfer flies to that its diamond is about to leave. Runs once per registration; the document skips it with Reduce Motion."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.launchTransfer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "fly",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "fly"
+      ],
+      "sensitive" : "money",
+      "summary" : "Hands the diamond to the flight of the transfer announced by on transferRegistered() when fly is true (false under Reduce Motion) and closes the form. Runs once per registration."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "app.collectibleTiles",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Collectible grid tiles by address: whether the gift backdrop cell, liquid glass with its tint, photo and fallback animation show, the raw sticker stage (stage: canEdit, dragging, editing, pending, placed, styled, sent and carried flights with their anchor) and whether its colors may go on the card (canStyle), from which the document derives taken, canPick and the menu, the raw style colors, the content filter and the artwork revision that names its images."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.hideCollectibles",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "addresses",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "addresses"
+      ],
+      "sensitive" : "money",
+      "summary" : "Tells the wallet card which collectibles the screen hides because they were just sent, so their stickers leave the card too."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.showWalletCard",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "balance",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "balance"
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows this balance (nanograms as text, nil while unknown) on the card, with its fiat value, the account name and the address."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.refreshWalletMedia",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Tells the collectible grid and a flying transfer diamond that another tab shows."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.transferPlace",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Where the transfer diamond of this transaction is now: flying over the window, shown (its row is on the screen) or empty."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.endTransfer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Stops and releases the transfer diamond of this transaction."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.walletNotice",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind"
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows this kind of wallet.notice on the main window, where it outlives the sheet."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "app.secretWords",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Publishes ready, mode (importWallet, enterRecoveryPhrase, enableBackup or verify), wallet phase (empty, wallet, failed, creating or restoring), hasActiveOperation, isImporting, pending (true while the submitted operation runs), authorizationPrompt (true while the wallet passcode prompt is shown; Continue's spinner pauses then), didCompleteVerification and hasPasteboardText. words contains one status per secret field (empty, whitespace, mnemonic or unknown). verificationIndices are zero-based phrase positions and mismatchedIndices are zero-based field positions. Optional suggestions carries the field index and chip count (chips); 0 chips means the word is not in the mnemonic list. Recovery words stay in secret fields walletImport.word.<index> and suggestion labels in secret texts walletImport.suggestion.<index>."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.wordCount",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "count",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "count"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Switches non-verification phrase entry between 12 and 24 word fields, keeping entered words up to count and clearing suggestions, then replies `on wordsResized()`."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.editWord",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "index"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Processes an edit of the secret word field at zero-based index (it reads the text from the field, never from an argument): lowercases the text, writes the normalized word back to the field, distributes multi-word pastes as pasteIntoWord does, applies a trailing digit (1-3) when suggestions are open for that field and refreshes mnemonic suggestions. Replies `on wordFilled(index)` when a digit, space or comma completed the word."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.applySuggestion",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "position",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "index",
+        "position"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Fills the word field at zero-based index with the suggestion shown at 1-based position in the chips, clears suggestions and any mismatch highlight on that field, and replies `on wordFilled(index)`."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.pasteWords",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Reads the system clipboard and distributes a recovery phrase from the first word field as pasteIntoWord does. A single word goes into the first field with its suggestions and replies `on wordPasted()`, as does text without words. Without text it only hides the Paste pill."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.submitWords",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Submits the entered words for the mode (imports a wallet, restores signing access, enables encrypted backup or verifies the requested phrase words) when they are complete and nothing else runs. Replies `on completed(shouldClose)`, `on verificationFailed()` after publishing mismatchedIndices, `on importFailed(failure)` with code (invalidPhrase, phraseChanged, storage, wrongPhrase with the current wallet address, or other with an optional title and text) or `on backupFailed(failure)`, the record wallet.backup.failure.loom explains."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.wordSuggestions",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "index"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Publishes the mnemonic suggestions for the word field at zero-based index, or none when the index is -1, the field is empty or its word is complete."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.clearWords",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "count",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "count"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Empties every word field, its mismatch and the suggestions. A count of 12 or 24 also sets the number of fields; 0 keeps it."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.clipboardIsPhrase",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "True when the clipboard text splits into more than one recovery word (numbering, bullets, quotes, commas and whitespace removed), so a paste into a word field is distributed across the fields instead of pasted as one word (legacy walletRecoveryPasteFilter). The host reads the clipboard itself: the text never reaches the document."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.pasteIntoWord",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "index"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Distributes the recovery phrase on the clipboard over the word fields starting at zero-based index and replies `on wordsInserted(from, to)` (to is exclusive), or `on wordCountInvalid(count)` after emptying the field when a phrase has neither 12 nor 24 words."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.wordClipboard",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Re-checks whether the system clipboard currently holds text and updates hasPasteboardText in walletImport.state."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.cancelWords",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Ends any wallet authorization flow in progress and discards any prepared recovery-phrase import."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.walletAnswer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "accepted",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "choice",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "accepted",
+        "choice"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Continues the wallet operation that asked through on question(id, name, details): id is the question's number, accepted is true when the user confirmed, choice is the state of its checkbox or the picked follow-up. An answer to an older question is ignored."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.placeCollectible",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "color",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "delay",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "color",
+        "event",
+        "delay"
+      ],
+      "summary" : "Applies or removes the gift's wallet card colour (color true) or adds\/removes the gift sticker on the wallet card (color false), morphing from the gift artwork when possible and otherwise delay seconds after the reply. Replies on <event>() so the modal can close with ui.done."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.giftAttributeMenu",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "items",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "items"
+      ],
+      "summary" : "Shows the filter menu at the active chip with model and symbol thumbnails and backdrop swatches. Uses the document's menu labels and checked states, and replies to event with the picked item id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.acceptGift",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id"
+      ],
+      "summary" : "Validates the owned or newly purchased gift against the caller's crafting rules and replies to event with accepted and id. The screen can finish with that id to deliver the gift to the caller. A marketplace opened without a picker accepts purchases."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.qrMatrix",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "payload",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "payload"
+      ],
+      "returnType" : "record?",
+      "summary" : "QR modules at correction level Q with size, rows and backing scale. Returns nil for unsupported input."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.openOnramp",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Consume the prepared onramp navigation for this screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "app.playbackState",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Live media availability and asset revision, or playback phase, current time, duration and pause timestamp from a named playback slot on this screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.replayMedia",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Replay the current animation in a named playback slot on this screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.openWallet",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the account wallet."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.walletSend",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Presents the wallet transfer form for the bound peer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.walletReceive",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Presents the QR code of the bound wallet address."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.contactSave",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "firstName",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "lastName",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "note",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "firstName",
+        "lastName",
+        "note",
+        "entities"
+      ],
+      "summary" : "Saves the bound contact's names and private note, leaving nil values unchanged; reports saved() or failed()."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.contactPhoto",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "suggest",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "suggest"
+      ],
+      "summary" : "Picks a photo to suggest to the bound contact, or to set as its personal photo."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.contactPhotoReset",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Asks before removing the bound contact's personal photo."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.contactBirthday",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the calendar that suggests a birthday to the bound contact."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.contactDelete",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Asks before deleting the bound contact; reports deleted() once confirmed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.paymentInfo",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "field"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the bound order's shipping and contact editor."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.paymentShipping",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows validated shipping choices and reports shippingSelected(index)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.paymentMethod",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Presents the payment method picker or provider and reports offerSave for a new web token."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.paymentPassword",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "description",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "description"
+      ],
+      "sensitive" : "money",
+      "summary" : "Presents the secure payment password prompt."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.paymentVerification",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the provider verification URL held by the current payment."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.walletTransfer",
+      "optional" : 0,
+      "parameters" : [
+        "summary"
+      ],
+      "sensitive" : "money",
+      "summary" : "Displays a computed transfer summary on the bound card."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.walletTransferDetails",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows details of the bound transfer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.diamondTap",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "x",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "x"
+      ],
+      "summary" : "Taps the interactive diamond at x points from its left edge: the diamond spins toward the tapped side (a click 20 to 180 pt from its centre)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "app.passlocked",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "security",
+      "summary" : "Whether this application is currently locked by its passcode."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "app.secretTexts",
+      "optional" : 0,
+      "parameters" : [
+        "hidden"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Bind native secret labels while subscribed, keep the display awake and send hidden when the application hides. Only the count enters the document."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.verifySecretTexts",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Open the native verification challenge for the displayed secrets, if provided."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.previewChatTheme",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "bubbled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "bubbled"
+      ],
+      "summary" : "Previews the selected theme and bubble style in the open chat without saving either. Use none to preview the app's default theme."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.setCaptionPlaceholder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text"
+      ],
+      "summary" : "Updates the placeholder shown by the native caption editor."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.setAttachmentMode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "mode"
+      ],
+      "summary" : "Switches attachment sending mode to \"media\" (compressed), \"file\" (uncompressed) or \"archive\" (ZIP archive), recomputing collage and spoiler eligibility, scrolling to the top and recording the analytics step."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.groupAttachments",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "grouped",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "grouped"
+      ],
+      "summary" : "Enables or disables grouped album collage mode, saves the choice in FastSettings and records the analytics step."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.setAttachmentSpoiler",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "hidden",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "hidden"
+      ],
+      "summary" : "Set spoiler visibility for one draft attachment, or for all attachments when id is nil."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.positionCaption",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "above",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "above"
+      ],
+      "summary" : "Place the caption above or below the draft media."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.holdAttachmentDrop",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Called when a file drag enters the modal: remembers the chat's deferred send state, so a drop after the chat moved on adds nothing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.chooseAttachments",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Picks files to add to the current attachment draft, if it is still active when the picker returns."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.addDroppedFiles",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "files",
+          "nullable" : false,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "files"
+      ],
+      "summary" : "Adds the dropped file paths as attachments (analytics route addDrop) when the drag held since holdDrop is still current and the modal still takes media."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.attachmentHeight",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "width",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "row",
+        "width"
+      ],
+      "summary" : "Returns the intrinsic height of the attachment surface at the requested width."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.moveAttachment",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "from",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "to",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "from",
+        "to"
+      ],
+      "summary" : "Moves an album attachment to the position of another attachment."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.replaceAttachment",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "row"
+      ],
+      "summary" : "Picks a replacement for the current attachment if the draft is still active."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.editAttachment",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "row"
+      ],
+      "summary" : "Opens the attachment editor."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.paintAttachment",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "row"
+      ],
+      "summary" : "Opens the attachment drawing tools."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.deleteAttachment",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "row"
+      ],
+      "summary" : "Removes one attachment from the pending send."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.priceAttachments",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the paid media price modal when unpaid, or clears the current Stars price and records the analytics step."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.editVideoCover",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the image picker and crop editor to upload or replace the custom video cover for a single video attachment."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.removeVideoCover",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Removes the custom video cover from the single video attachment and records the analytics step."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.editFirstAttachment",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the photo or video editor for the first attachment when it is editable."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.reorderAttachments",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "from",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "to",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "from",
+        "to"
+      ],
+      "summary" : "Moves the attachment at zero-based index from to index to in the preview list and records the reorder analytics step."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.openEmojiPicker",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "anchor"
+      ],
+      "summary" : "Opens the emoji and custom emoji picker popover anchored to element id anchor, inserting picked emoji into the caption editor."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.cancelMediaRender",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels an in-progress animated sticker image edit render, clears any queued send and returns to editing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.openSendMenu",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "items",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "showEffects",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "effectsTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "anchor",
+        "items",
+        "showEffects",
+        "effectsTitle"
+      ],
+      "summary" : "Presents the supplied menu items on the anchor and mounts the message-effects panel, titled effectsTitle, when showEffects is true. Returns the chosen item id to event."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.flyMessageEffect",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id"
+      ],
+      "summary" : "Plays the selected sticker from its picker origin to the composer and reports arrival."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.clearMessageEffect",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Removes the current message effect from the pending message."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.captionReturn",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Handles Return pressed outside the caption: when the Send-with setting accepts the key (Return or Cmd+Return), the preview is ready and no text is being composed, replies `on <event>(via)` with \"cmdEnter\" or \"enter\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.closeSentDraft",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Closes the preview after a successful send without morphing back to the attach button."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.confirmDraftDiscard",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ok",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "title",
+        "text",
+        "ok"
+      ],
+      "summary" : "Shows the discard alert with the supplied title, text and confirm button, recording the openConfirmation step. Discard runs `on <event>()`; Cancel records cancelConfirmation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.confirmSendPayment",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ok",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "checkbox",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "text",
+        "ok",
+        "checkbox"
+      ],
+      "summary" : "Shows the paid-message confirmation that send asked for with \"confirmPayment\", with the supplied title, text, pay button and always-pay checkbox, recording the openConfirmation step. Paying sends (or opens the Stars purchase when the balance is short); Cancel records cancelConfirmation. Does nothing when no confirmation is pending."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.shakeCaption",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "selectAll",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "selectAll"
+      ],
+      "summary" : "Shakes the native caption editor, selecting all text first when selectAll is true."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.openCaptionLimitPremium",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "length",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "length"
+      ],
+      "summary" : "Opens Telegram's Premium caption length limit sheet for a caption of UTF-16 length length using this preview's analytics context."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.boostToUnrestrict",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Triggers the group boost-to-unrestrict flow after the user confirms the boost prompt."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.trackMediaStep",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "step",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "step"
+      ],
+      "summary" : "Records a media journey analytics step (such as \"openConfirmation\") or submission-blocked reason (\"blocked:preparation\", \"blocked:captionLimit\", \"blocked:slowMode\")."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.closeAttachmentDraft",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Finalizes teardown before closing without sending: closes pending actions, discards or cancels unsent media journey analytics and restores any saved chat draft."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "app.cardSurface",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Live artwork, layout and presentation from the hosted card renderer."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "app.cardBadge",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Animated badge and clock for a hosted card."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.setCardLink",
+      "optional" : 0,
+      "parameters" : [
+        "url",
+        "price",
+        "remaining",
+        "exempt"
+      ],
+      "summary" : "Updates the encoded URL and optional badge deadline."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.animateCard",
+      "optional" : 0,
+      "parameters" : [
+        "transition"
+      ],
+      "summary" : "Starts the requested card transition."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.exportCard",
+      "optional" : 0,
+      "parameters" : [
+        "destination"
+      ],
+      "summary" : "Shares, saves or copies the rendered image."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.panCard",
+      "optional" : 0,
+      "parameters" : [
+        "dx",
+        "dy",
+        "ended"
+      ],
+      "summary" : "Passes a drag sample to the hosted artwork."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.openStickerSet",
+      "optional" : 0,
+      "parameters" : [
+        "packId"
+      ],
+      "summary" : "Opens the sticker pack preview of this pack (in a chat only)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "app.authorizationPrompt",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "True while the native authorization prompt is presented over the operation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.submitSecret",
+      "optional" : 0,
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Submit the bound secret field to its native verifier. Sends status and optional cooldown seconds. The secret stays native."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.cancelSecret",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Cancel the pending challenge bound to this field."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.clearSecret",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Clear the secret field bound to this challenge."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.authenticateBiometrics",
+      "optional" : 0,
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Verify the bound challenge with biometrics when supported. Sends status and cooldown seconds."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.whenActive",
+      "optional" : 0,
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Send the event once the application is active and the calling window is key."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.rowData",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "revision"
+      ],
+      "summary" : "Reads the active list's prepared row for an exact key and revision. Missing and retired rows return nil."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.wordTokens",
+      "optional" : 0,
+      "parameters" : [
+        "text"
+      ],
+      "summary" : "Uses the system locale and word tokenizer to fold diacritics and lowercase text. Returns each normalized word as UTF-16 units."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.importSkin",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Choose a skin file."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.manageSkin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "action",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "action",
+        "id",
+        "name"
+      ],
+      "summary" : "Create a local skin from a template, or edit, export, rename or delete a user skin."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.chooseSkin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Apply an installed design."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "app.skinCatalog",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Installed designs, selection and import state: selected (the applied design), busy, refused (nil, or the id and the app's message for a skin it would not open; the chosen skin stays selected and is tried again on the next launch), skipped and items, each with id, name, official, author, version and preview (day and night records of colors, palette and wallpaper with rotation, plus bubbleRadius)."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.now",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "The current time in seconds since 1970, for cooldowns and timestamps an action records."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.pickQuickReaction",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "anchor"
+      ],
+      "summary" : "Opens the quick reaction picker under the specified element and sends reactionPicked(emoji, fileId) to the screen."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "app.exportTheme(name)"
+      ],
+      "kind" : "action",
+      "name" : "app.exportTheme",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name"
+      ],
+      "summary" : "Offers to save the current app palette as a .palette file under this theme name and reveals the saved file in Finder."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "app.analyticsScreen(\"settings.privacy.login_email.code\")"
+      ],
+      "kind" : "action",
+      "name" : "app.analyticsScreen",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Reports that the calling screen now shows the analytics screen id (an AnalyticsScreen raw value), as a step of a modal that changes what it shows; nothing for an unknown id or the id the screen already reports. The first id comes from meta analytics."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.levelHaptic",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Give level-change feedback at a slider threshold."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "app.openSystemSettings(\"notifications\")"
+      ],
+      "kind" : "action",
+      "name" : "app.openSystemSettings",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "pane",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "pane"
+      ],
+      "summary" : "Opens a page of the system's settings: notifications, microphone, camera, speechRecognition, sharing (screen recording), accessibility, inputMonitoring or storage. Nothing happens where the system has no such page."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.presentModal",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "screen",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "state",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "closed",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "screen",
+        "state",
+        "anchor",
+        "closed"
+      ],
+      "summary" : "Presents a registered modal from an optional element. An optional event receives the result or nil when it closes."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.closeModal",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "noMorph",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "noMorph"
+      ],
+      "summary" : "Finishes a modal, skipping the return morph when its source has changed."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "app.previewLocation",
+      "optional" : 0,
+      "parameters" : [
+        "address"
+      ],
+      "summary" : "Resolves an address and presents its location preview. Returns false if no location was found."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let street = await app.geocode(lat, lon)"
+      ],
+      "kind" : "async",
+      "name" : "app.geocode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "lat",
+          "nullable" : true,
+          "type" : "number"
+        },
+        {
+          "name" : "lon",
+          "nullable" : true,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "lat",
+        "lon"
+      ],
+      "summary" : "Looks up the street address of a map point with the system geocoder and resolves to the address, or \"\" when none is found or a coordinate is nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "if await app.copyImage(\"qr:logo:\" + link, 768, 768) { ui.toast(l10n(\"Context.Alert.Copied\")) }"
+      ],
+      "kind" : "async",
+      "name" : "app.copyImage",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "width",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "height",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "name",
+        "width",
+        "height"
+      ],
+      "returnType" : "bool",
+      "summary" : "Renders the image name (any name the account's image pipeline resolves, such as qr:<logo|empty>:<text>) at width x height pixels and copies it to the clipboard as an image. Resolves to true when the clipboard accepted it."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "app.saveImage(\"qr:logo:\" + link, 768, 768, \"qr-code.png\")"
+      ],
+      "kind" : "action",
+      "name" : "app.saveImage",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "width",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "height",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "fileName",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name",
+        "width",
+        "height",
+        "fileName"
+      ],
+      "summary" : "Renders the image name at width x height pixels as a PNG and opens the save panel with fileName suggested."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "app.shareImage(\"qr:logo:\" + link, 768, 768, link)"
+      ],
+      "kind" : "action",
+      "name" : "app.shareImage",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "width",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "height",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name",
+        "width",
+        "height",
+        "text"
+      ],
+      "summary" : "Renders the image name at width x height pixels as a PNG and opens Telegram's share picker with the image and text (a link), over the calling screen's window. The calling screen may close right after."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state theme = nil from app.theme()"
+      ],
+      "kind" : "source",
+      "name" : "app.theme",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the current appearance as {dark, monochrome, name, accent, bubbles, plainBackground, fontSize, fontFamily, liquidGlassEnabled, filter}: dark is true for a dark palette, monochrome is true for a monochrome parent palette, name the palette name, accent the accent colour as #rrggbb, bubbles true when chats show bubbles, plainBackground true for plain chat backgrounds, fontSize the chat text size in points, fontFamily the selected family and liquidGlassEnabled the active glass setting, filter the content filter the app applies to media and raw colours as {saturation (0...1), tint (0xRRGGBB or nil)}."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state locale = nil from app.locale()"
+      ],
+      "kind" : "source",
+      "name" : "app.locale",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the interface language as {language, baseLanguage, rtl, region, uses24h, decimalSeparator, groupingSeparator}: language is the language pack code (en, ru, ...), baseLanguage the official language a custom pack is based on (empty otherwise), region the Mac's region code, uses24h true when the Mac shows 24-hour times, decimalSeparator and groupingSeparator the Mac's number separators (. and , when unset), for amounts the document formats itself."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state features = nil from app.features()"
+      ],
+      "kind" : "source",
+      "name" : "app.features",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: which optional parts of the app this build and account show, as {assistantTab, plugins, loomDeveloper, forceTouch, grammarCheck, accountWindows, battery}: assistantTab is true while the AI assistant tab replaces Contacts in the sidebar (updates live), plugins when the plugin manager is available, loomDeveloper when the Loom Developer window is (every build but the App Store one), forceTouch on a Mac, where a trackpad can report a Force Touch click, grammarCheck on a Mac, where text fields can check grammar, accountWindows on a Mac, where another account can open in a window of its own, battery on a computer that runs on one. Works without a signed-in account."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state info = nil from app.info()"
+      ],
+      "kind" : "source",
+      "name" : "app.info",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the app itself as {name, version, build, channel, liquidGlass, arch}: name is the app name, version the marketing version (13.6), build the build number, channel Stable, Beta, Alpha or AppStore, liquidGlass true when this Mac can show Liquid Glass, arch the CPU architecture the app runs as (arm64, or x86_64 on Intel and under Rosetta, where wallet diamonds draw as square Lottie frames). Works without a signed-in account."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state update = nil from app.update()"
+      ],
+      "kind" : "source",
+      "name" : "app.update",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the app updater behind Settings > Updates and the Check for Updates menu item as {status, error, downloadedBytes, totalBytes, version, text}: status is checking, failed, downloading, uptodate, unarchiving, ready or installing, error the failure text, downloadedBytes and totalBytes integers, version the newest version's title (empty when none) and text its changelog. The critical flag marks urgent releases and store marks an App Store availability check."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.checkUpdate",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Restarts the update check from the beginning."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.downloadUpdate",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Downloads the available update."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.installUpdate",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Installs the downloaded update and relaunches the app."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state shortcuts = nil from app.shortcuts()"
+      ],
+      "kind" : "source",
+      "name" : "app.shortcuts",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the app's keyboard shortcuts as {overrides, custom, commands}: overrides lists the user's changed actions as [{id, key}] (an empty key means the action has no shortcut; actions without an override use their catalog defaults), custom the user's shortcuts for commands as [{command, key}], both sorted by id, and commands the commands that can get a custom shortcut, the catalog's and those registered while the app runs, as [{id, title (a string key), section, scope}]. A combination is written ctrl+opt+shift+cmd+Key with KeyboardKey names (cmd+K, shift+cmd+UpArrow). Updates after every change."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.setShortcuts",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "overrides",
+          "nullable" : false,
+          "type" : "[any]"
+        },
+        {
+          "name" : "custom",
+          "nullable" : false,
+          "type" : "[any]"
+        }
+      ],
+      "parameters" : [
+        "overrides",
+        "custom"
+      ],
+      "summary" : "Stores the user's shortcuts, in the shape app.shortcuts provides, and applies them at once to every window and the main menu. Entries for unknown or fixed actions, reserved combinations and combinations without Command, Control or Option are dropped; app.shortcuts then sends what was stored."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "app.formatPhone(\"+\" + me.phone)"
+      ],
+      "kind" : "pure",
+      "name" : "app.formatPhone",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "number",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "number"
+      ],
+      "returnType" : "string",
+      "summary" : "Formats a phone number with its country's grouping, as profiles show it (\"+14155550100\" is \"+1 415 555 0100\"): the current account's server country patterns first, then the generic formatter; pass the number with its + prefix. An empty input stays empty."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "app.fullDate(deadline)"
+      ],
+      "kind" : "pure",
+      "name" : "app.fullDate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "seconds"
+      ],
+      "returnType" : "string",
+      "summary" : "A Unix time in seconds as Telegram's localized full date with the system's short time, as legacy screens write deadlines and dates (\"Dec 15, 2026 at 3:00 PM\" in English). Empty for 0, a negative or a malformed value."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.dateMoment",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "formatsTime",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "seconds",
+        "formatsTime"
+      ],
+      "returnType" : "record",
+      "summary" : "Describes a Unix timestamp in the local time zone as {start, title, today, hours, minutes, seconds, time}. Pass false for formatsTime to omit the formatted time string."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "app.listDate(request.date)"
+      ],
+      "kind" : "pure",
+      "name" : "app.listDate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "seconds"
+      ],
+      "returnType" : "string",
+      "summary" : "A Unix time in seconds as the chat list writes message dates: the time today, the short weekday within the last week, the numeric date otherwise (\"10:42\", \"Tue\", \"12.12.26\" depending on the region). Empty for 0, a negative or a malformed value."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state countries = [] from app.countries()"
+      ],
+      "kind" : "source",
+      "name" : "app.countries",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Source: Telegram's country list in provider order, refreshed with the interface language, as records {id, name, localizedName, hidden, flag, countryCodes}: id is the ISO code, localizedName nil when the server sent none, flag the emoji flag (empty for hidden entries), countryCodes a list of {code, patterns, prefixes} (calling code without +, grouping patterns with X digits, number prefixes). Needs an account. TDLib getCountries."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "app.formatDistance(venue.meters)"
+      ],
+      "kind" : "pure",
+      "name" : "app.formatDistance",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "meters",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "meters"
+      ],
+      "returnType" : "string",
+      "summary" : "A distance in metres spelled out in the Mac's measurement system and a natural unit, as the app writes distances everywhere (MKDistanceFormatter, full style): 3215 is \"3.2 kilometers\" in metric regions and \"2 miles\" in the US. Empty for a negative, non-finite or malformed value."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.installUpdateWithNotes",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Publishes release notes to active accounts before installing the update, or opens the App Store for a store build."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.grams",
+      "optional" : 0,
+      "parameters" : [
+        "nanograms"
+      ],
+      "returnType" : "string",
+      "summary" : "Format a Gram amount at full precision with local separators."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.fiat",
+      "optional" : 0,
+      "parameters" : [
+        "value",
+        "symbol",
+        "precision"
+      ],
+      "returnType" : "string",
+      "summary" : "Format a fiat amount using the wallet currency rules."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.isLetter",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "character",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "character"
+      ],
+      "returnType" : "bool",
+      "summary" : "Whether the first character is a Unicode letter."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.localizedOrder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "titles",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "lettersFirst",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "titles",
+        "lettersFirst"
+      ],
+      "returnType" : "list",
+      "summary" : "Stable indices for localised natural ordering, optionally grouping titles with letters first."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.chatListMenu",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "screen",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "screen",
+        "event"
+      ],
+      "summary" : "Record a chat list menu event for the supplied screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.linkRuns",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text"
+      ],
+      "returnType" : "list",
+      "summary" : "Splits a string into text runs with optional resolved Telegram links."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.urlDecode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Decodes percent escapes in a URL string, returning nil when missing or malformed."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.urlDetect",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Returns the external link recognized by the app detector when it covers the full entry, or nil."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.urlNormalize",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Lowercases the scheme and host while preserving path and query case when the URL parses."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "app.urlAuthority",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Returns scheme presence (hasScheme), hostname (host) and username (user) parsed via URLComponents."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.clipboardURL",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Reads plain text from the clipboard once and sends it to event if it is a single link, or nil otherwise."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "app.activate",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Brings the Telegram app to the front."
+    }
+  ],
+  "name" : "app",
+  "summary" : "Facts about the running app that screens may show (the theme, the interface language, the version), and app-wide formatting."
+}

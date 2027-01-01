@@ -1,0 +1,34 @@
+{
+  "binding" : "SettingsUI.SessionsPage",
+  "functions" : [
+    {
+      "access" : "user",
+      "kind" : "source",
+      "name" : "device.systemName",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the system model name of this Mac, which other sessions show when no custom name is set."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "device.rename",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name"
+      ],
+      "summary" : "Saves the name other sessions show for this device (spaces collapsed, cut to the limit); an empty name goes back to the system name. The session list refreshes once the screen has closed."
+    }
+  ],
+  "name" : "device",
+  "summary" : "This device as the account's other sessions see it."
+}

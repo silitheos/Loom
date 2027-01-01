@@ -1,0 +1,16 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "toast.invoke",
+      "optional" : 0,
+      "parameters" : [
+        "value"
+      ],
+      "summary" : "Runs the caller's callback with value: a markdown link target, \"action\" for the trailing button, or \"\" for a click on the toast body."
+    }
+  ],
+  "name" : "toast",
+  "summary" : "The app's Loom toast (alerts.toast): the short notice that ui.toast, ui.alert and LoomAppUI.toast show over a window. App-shipped screens only."
+}

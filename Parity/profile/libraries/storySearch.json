@@ -1,0 +1,17 @@
+{
+  "binding" : "StoriesUI.StorySearch",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storySearch.open",
+      "optional" : 0,
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens a found story in the viewer."
+    }
+  ],
+  "name" : "storySearch",
+  "summary" : "The story search behind stories.search_results. Its host holds the search list and the venue lookup."
+}

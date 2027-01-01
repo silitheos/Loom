@@ -1,0 +1,26 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "widgetHiddenSpace.hideChats",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the chat picker that moves chats into the hidden space."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "widgetHiddenSpace.leave",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Leaves the hidden space."
+    }
+  ],
+  "name" : "widgetHiddenSpace",
+  "summary" : "The Hidden Chats card the empty-chat widgets lead with while a hidden space is open. Implemented by the app for every screen; App-shipped screens only."
+}

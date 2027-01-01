@@ -1,0 +1,222 @@
+test "Pinned gifts leave out the status gift, gifts without a picture and doubles, and stop at twelve" {
+    handle("select", args: [[["id": "9223372036854775807", "slug": "status", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "9223372036854775806", "slug": "other", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "2", "slug": "unpinned", "pinned": false, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "3", "slug": "unrenderable", "pinned": true, "source": nil, "tint": "#abcdef", "light": [1, 1, 1]], ["id": "5", "slug": "other", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "20", "slug": "gift0", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "21", "slug": "gift1", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "22", "slug": "gift2", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "23", "slug": "gift3", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "24", "slug": "gift4", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "25", "slug": "gift5", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "26", "slug": "gift6", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "27", "slug": "gift7", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "28", "slug": "gift8", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "29", "slug": "gift9", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "30", "slug": "gift10", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "31", "slug": "gift11", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]], ["id": "32", "slug": "gift12", "pinned": true, "source": "frames:x", "tint": "#abcdef", "light": [1, 1, 1]]], "9223372036854775807"])
+    expect(count(gifts) == 12 && gifts[0].id == "other" && gifts[1].id == "gift0" && gifts[11].id == "gift10")
+}
+
+test "Gifts spring in, are held, thrown and fall back into formation as in the simulation of the phone app" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "2", "slug": "b", "pinned": true, "source": "frames:b", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "3", "slug": "c", "pinned": true, "source": "frames:c", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "4", "slug": "d", "pinned": true, "source": "frames:d", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    set(facts: ["area": ["x": 0, "y": 0, "w": 440, "h": 600], "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "width": 424, "colored": false])
+    set(world: seated(newWorld(0), ["a", "b", "c", "d"], 0.35))
+    set(world: run(world, space(facts), 0.35, 60, 1 / 60))
+    expect(abs(world.sats[0].x - (87.598)) < 0.001 && abs(world.sats[0].y - (34.521)) < 0.001 && abs(world.sats[0].z - (100.9)) < 0.06 && abs(world.sats[0].r - (29.591)) < 0.001)
+    expect(abs(world.sats[1].x - (-93.857)) < 0.001 && abs(world.sats[1].y - (-16.469)) < 0.001 && abs(world.sats[1].z - (11.6)) < 0.06 && abs(world.sats[1].r - (28.744)) < 0.001)
+    expect(abs(world.sats[2].x - (85.383)) < 0.001 && abs(world.sats[2].y - (-50.138)) < 0.001 && abs(world.sats[2].z - (-145.5)) < 0.06 && abs(world.sats[2].r - (14.923)) < 0.001)
+    expect(abs(world.sats[3].x - (-87.598)) < 0.001 && abs(world.sats[3].y - (-34.521)) < 0.001 && abs(world.sats[3].z - (-100.9)) < 0.06 && abs(world.sats[3].r - (18.37)) < 0.001)
+    set(world: [...world, "touch": ["id": "a", "ox": world.sats[0].x, "oy": world.sats[0].y, "dx": 40, "dy": -30], "sats": [[...world.sats[0], "speed": 0, "live": resting(world.sats[0])], world.sats[1], world.sats[2], world.sats[3]]])
+    set(world: run(world, space(facts), 0.35, 30, 1 / 60))
+    expect(abs(world.sats[0].x - (127.612)) < 0.001 && abs(world.sats[0].y - (4.51)) < 0.001 && abs(world.sats[0].z - (100.9)) < 0.06 && abs(world.sats[0].r - (71.474)) < 0.001)
+    expect(abs(world.sats[1].x - (-93.202)) < 0.001 && abs(world.sats[1].y - (-23.004)) < 0.001 && abs(world.sats[1].z - (0.4)) < 0.06 && abs(world.sats[1].r - (27.685)) < 0.001)
+    expect(abs(world.sats[2].x - (115.835)) < 0.001 && abs(world.sats[2].y - (-39.242)) < 0.001 && abs(world.sats[2].z - (-126.6)) < 0.06 && abs(world.sats[2].r - (15.61)) < 0.001)
+    expect(abs(world.sats[3].x - (-68.123)) < 0.001 && abs(world.sats[3].y - (-43.403)) < 0.001 && abs(world.sats[3].z - (-111.9)) < 0.06 && abs(world.sats[3].r - (17.745)) < 0.001)
+    expect(abs(world.sats[0].live.grow - 0.9868) < 0.001 && abs(world.sats[0].live.px + 3.659) < 0.01 && abs(world.sats[0].live.py - 2.758) < 0.01)
+    set(world: [...world, "touch": nil, "sats": [thrown(world.sats[0], -600, 200, true), world.sats[1], world.sats[2], world.sats[3]]])
+    set(world: run(world, space(facts), 0.35, 90, 1 / 60))
+    expect(abs(world.sats[0].x - (71.905)) < 0.001 && abs(world.sats[0].y - (-62.216)) < 0.001 && abs(world.sats[0].z - (-100.0)) < 0.06 && abs(world.sats[0].r - (18.374)) < 0.001)
+    expect(abs(world.sats[1].x - (-82.633)) < 0.001 && abs(world.sats[1].y - (-38.505)) < 0.001 && abs(world.sats[1].z - (-30.1)) < 0.06 && abs(world.sats[1].r - (24.833)) < 0.001)
+    expect(abs(world.sats[2].x - (173.207)) < 0.001 && abs(world.sats[2].y - (5.732)) < 0.001 && abs(world.sats[2].z - (-30.7)) < 0.06 && abs(world.sats[2].r - (19.111)) < 0.001)
+    expect(abs(world.sats[3].x - (4.958)) < 0.001 && abs(world.sats[3].y - (-61.907)) < 0.001 && abs(world.sats[3].z - (-123.2)) < 0.06 && abs(world.sats[3].r - (17.085)) < 0.001)
+    set(world: run(world, space(facts), 0.35, 100, 1 / 60))
+    set(world: run(world, space(facts), 0.35, 100, 1 / 60))
+    set(world: run(world, space(facts), 0.35, 100, 1 / 60))
+    expect(abs(world.sats[0].x - (-6.26)) < 0.001 && abs(world.sats[0].y - (62.068)) < 0.001 && abs(world.sats[0].z - (123.1)) < 0.06 && abs(world.sats[0].r - (30.748)) < 0.001)
+    expect(abs(world.sats[1].x - (17.19)) < 0.001 && abs(world.sats[1].y - (-45.094)) < 0.001 && abs(world.sats[1].z - (-83.0)) < 0.06 && abs(world.sats[1].r - (19.965)) < 0.001)
+    expect(abs(world.sats[2].x - (-140.178)) < 0.001 && abs(world.sats[2].y - (27.079)) < 0.001 && abs(world.sats[2].z - (102.9)) < 0.06 && abs(world.sats[2].r - (24.028)) < 0.001)
+    expect(abs(world.sats[3].x - (136.131)) < 0.001 && abs(world.sats[3].y - (-22.405)) < 0.001 && abs(world.sats[3].z - (3.2)) < 0.06 && abs(world.sats[3].r - (24.099)) < 0.001)
+    expect(world.sats[0].live == nil && !moving(world))
+}
+
+test "A thrown gift knocks another one away and dents both" {
+    expect(abs(knock(["x": 0, "y": 0, "z": 0, "r": 20, "live": ["launched": true, "ux": 100, "uy": 0]], ["x": 30, "y": 0, "z": 0, "r": 20, "live": nil])[0] + 0.5 * (260 * 14 + 4000)) < 0.001 && knock(["x": 0, "y": 0, "z": 0, "r": 20, "live": ["launched": true, "ux": 100, "uy": 0]], ["x": 30, "y": 0, "z": 0, "r": 20, "live": nil])[2] == 0.3 && knock(["x": 0, "y": 0, "z": 0, "r": 20, "live": ["launched": true, "ux": 100, "uy": 0]], ["x": 30, "y": 0, "z": 0, "r": 20, "live": nil])[3] == 0)
+    expect(knock(["x": 0, "y": 0, "z": 0, "r": 20, "live": nil], ["x": 30, "y": 0, "z": 0, "r": 20, "live": nil])[2] == 0)
+}
+
+test "A settled orbit becomes one endless track that ends where it began" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "2", "slug": "b", "pinned": true, "source": "frames:b", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "3", "slug": "c", "pinned": true, "source": "frames:c", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "4", "slug": "d", "pinned": true, "source": "frames:d", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "5", "slug": "e", "pinned": true, "source": "frames:e", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "6", "slug": "f", "pinned": true, "source": "frames:f", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(!track.loop && count(track.gifts) == 6 && count(track.gifts[0].poses) == 133)
+    set(world: run(world, space(facts), 0.35, 120, 1 / 60))
+    set(marks: [[...world, "at": 0]])
+    handle("carryOn")
+    expect(track.loop && turn == nil && abs(track.gifts[0].duration - 17.952) < 0.001 && count(track.gifts[0].poses) == 129)
+    expect(abs(track.gifts[1].poses[0][0] - track.gifts[1].poses[128][0]) < 0.0001 && abs(track.gifts[1].poses[0][1] - track.gifts[1].poses[128][1]) < 0.0001 && abs(track.gifts[1].poses[0][2] - track.gifts[1].poses[128][2]) < 0.0001)
+    expect(track.gifts[0].ahead && track.gifts[0].behind && count(track.gifts[0].front) == 129 && track.gifts[0].rows == 65 && track.gifts[0].insideX != [] && track.gifts[0].inside == [])
+    expect(rim.loop && rim.count == 6 && rim.rows == 65 && count(rim.lights) == 1560)
+    expect(element("giftOrbit:a").exists && element("giftOrbit:back:a").exists && element("giftOrbit:sticker:a").exists)
+}
+
+test "Gifts show only while attached, expanded, laid out and not waiting for the opening" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(track != nil && shows(facts) && live())
+    handle("place", args: [["shown": false, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(track == nil && rim == nil && !live())
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(track != nil)
+    handle("place", args: [["shown": true, "scheduled": true, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(track == nil)
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 0, "y": 0, "w": 0, "h": 0], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(track == nil)
+    handle("place", args: [["shown": true, "scheduled": false, "awake": false, "page": nil, "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(track == nil)
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": false, "page": ["span": 100], "scrolled": true, "scrolling": true, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(track != nil && asleep && turn == nil && !live())
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(!asleep && turn != nil && live())
+}
+
+test "A press takes a gift, a drag carries it and a throw lets it go" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "2", "slug": "b", "pinned": true, "source": "frames:b", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    set(marks: [[...ahead(world, space(facts), 0.35, 1), "at": 0]])
+    handle("carryOn")
+    handle("pointer", args: ["front", track.gifts[0].poses[0][0], track.gifts[0].poses[0][1], "press", 1])
+    expect(touch.id == "a" && played == "a" && plays == 1 && grasp.sat.id == "a" && track.gifts[0].order == 100)
+    handle("pointer", args: ["front", track.gifts[0].poses[0][0] + 20, track.gifts[0].poses[0][1], "drag", 1.02])
+    expect(pointer.dragged && touch.dx > 15 && touch.dy < 5 && count(track.gifts[0].poses) == 37)
+    handle("pointer", args: ["front", 400, 100, "release", 1.04])
+    expect(touch == nil && pointer == nil && grasp == nil && world.sats[0].live.launched && opened == nil)
+}
+
+test "A tap opens the gift, a press beside the gifts turns the rings" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "2", "slug": "b", "pinned": true, "source": "frames:b", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    set(marks: [[...ahead(world, space(facts), 0.35, 1), "at": 0]])
+    handle("carryOn")
+    handle("pointer", args: ["front", track.gifts[0].poses[0][0], track.gifts[0].poses[0][1], "press", 1])
+    handle("pointer", args: ["front", track.gifts[0].poses[0][0], track.gifts[0].poses[0][1], "release", 1.1])
+    expect(opened == "a" && world.sats[0].live.landing && world.sats[0].live.uy == 240)
+    expectEvent("open", count: 1)
+    handle("takes", args: ["back", 60, 20])
+    expect(takes)
+    handle("takes", args: ["front", 60, 20])
+    expect(!takes)
+    handle("takes", args: ["back", 220, 100])
+    expect(!takes)
+    handle("pointer", args: ["back", 60, 20, "press", 2])
+    expect(touch != nil && touch.id == nil && world.sats[0].speed == 0)
+    handle("pointer", args: ["back", 160, 20, "drag", 2.02])
+    handle("pointer", args: ["back", 200, 20, "release", 2.04])
+    expect(world.direction == -1 && world.sats[0].speed == -8 && world.sats[1].speed == -8)
+}
+
+test "The release point counts for the speed and old movement expires" {
+    expect(count(dragSamples([["x": 0, "y": 0, "time": 0], ["x": 20, "y": 10, "time": 0.06]], 40, 20, 0.08)) == 3)
+    expect(dragSamples([["x": 0, "y": 0, "time": 0], ["x": 40, "y": 20, "time": 0.08]], 40, 20, 0.21)[0].time == 0.21)
+}
+
+test "Scrolling lets a held gift go and stops the pointer" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    set(marks: [[...ahead(world, space(facts), 0.35, 1), "at": 0]])
+    handle("carryOn")
+    handle("pointer", args: ["front", track.gifts[0].poses[0][0], track.gifts[0].poses[0][1], "press", 1])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": true, "scrolling": true, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(touch == nil && pointer == nil && !live())
+    handle("takes", args: ["front", track.gifts[0].poses[0][0], track.gifts[0].poses[0][1]])
+    expect(!takes)
+}
+
+test "An open gift stops the orbit and is hidden until the sheet lands on it" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "2", "slug": "b", "pinned": true, "source": "frames:b", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    set(marks: [[...ahead(world, space(facts), 0.35, 1), "at": 0]])
+    handle("carryOn")
+    handle("morph", args: ["a"])
+    expect(morphFrame != nil && abs(morphFrame.w - 2 * track.gifts[0].poses[0][2]) < 1 && morphFrame.w == morphFrame.h)
+    handle("morph", args: ["z"])
+    expect(morphFrame == nil)
+    handle("hold", args: ["a", true])
+    expect(concealedNow("a") && cruise() == 0 && world.sats[1].speed == 0)
+    handle("morph", args: ["b"])
+    expect(morphFrame == nil)
+    handle("land", args: ["b"])
+    expect(!landing)
+    handle("land", args: ["a"])
+    expect(landing && !concealedNow("a") && landed == "giftOrbit:a" && count(track.gifts[0].poses) == 1)
+    handle("hold", args: ["a", false])
+    expect(concealed == nil && held == nil && world.sats[1].speed == 0.35 && count(track.gifts[0].poses) > 1)
+}
+
+test "Reduce Motion: no cruise, still pictures and one pose for the shader" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    set(reduced: true)
+    handle("carryOn")
+    expect(cruise() == 0 && stickerMode("a") == ":still:keep" && track.gifts[0].rows == 2 && rim.rows == 2 && !rim.moves)
+}
+
+test "The opening flies the gifts out of the middle of the photo" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": true, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    handle("animateIn")
+    expect(intro != nil)
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(track.gifts[0].poses[0][0] == 220 && track.gifts[0].poses[0][1] == 100)
+    expect(abs(track.gifts[0].poses[30][0] - 220) > 60)
+    set(intro: 0)
+    expect(abs(arrived(0.15) - 0.6846431874274608) < 0.000001 && arrived(0.3) == 1)
+}
+
+test "Plain gifts stand on six places around the photo and open where they are seen" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "2", "slug": "b", "pinned": true, "source": "frames:b", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "3", "slug": "c", "pinned": true, "source": "frames:c", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "4", "slug": "d", "pinned": true, "source": "frames:d", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "5", "slug": "e", "pinned": true, "source": "frames:e", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "6", "slug": "f", "pinned": true, "source": "frames:f", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "7", "slug": "g", "pinned": true, "source": "frames:g", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 171, "y": 26, "w": 88, "h": 88], "area": ["x": 0, "y": 0, "w": 431, "h": 250], "width": 431, "colored": false, "plain": true, "glass": true]])
+    expect(track == nil && rim == nil && count(plainGifts()) == 6 && count(slots) == 6 && element("giftOrbit:a").exists)
+    set(slots: [0, 1, 2, 3, 4, 5])
+    expect(abs(plainGifts()[0].x - 90.5) < 0.001 && plainGifts()[0].y == 56 && plainGifts()[3].x == 314 && plainGifts()[5].y == 100)
+    handle("takes", args: ["front", 90, 56])
+    expect(takes)
+    handle("takes", args: ["back", 90, 56])
+    expect(!takes)
+    handle("pointer", args: ["front", 90, 56, "press", 1])
+    handle("pointer", args: ["front", 300, 200, "release", 1.1])
+    expect(opened == nil)
+    handle("pointer", args: ["front", 90, 56, "press", 2])
+    handle("pointer", args: ["front", 91, 56, "release", 2.1])
+    expect(opened == "a")
+}
+
+test "The photo swallows the near gifts first, on paths that stay while the gifts orbit" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": true]])
+    expect(count(swallow) == 6 && swallow[0].at[0] == 0 && swallow[1].at[0] > swallow[0].at[0] && swallow[0].scale[0] == 1 && swallow[0].scale[16] == 0 && swallow[0].x[16] == 220)
+    expect(swallowWave(facts.avatar, 220, 100) == 0 && swallowWave(facts.avatar, 380, 100) == 5 && swallowWave(facts.avatar, 308, 100) == 2)
+}
+
+test "The top edge of the page holds gifts softly and the pull of the liquid is bounded" {
+    expect(displayY(0, 0, ["h": 600], 40) == 40 && displayY(100, 0, ["h": 600], 40) == 100 && displayY(40, 0, ["h": 600], 40) == 42)
+    expect(abs(liquidPull(20, -240, 34, 52).y - (-18.63540387098269)) < 0.000001)
+}
+
+test "Without a graphics card a bubble keeps its look, stretches with its pull and moves its glints" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": false, "plain": false, "glass": false]])
+    expect(bubbleSpec([...track.gifts[0], "copy": ""], look).fill.stops == [0, 0.57, 0.82, 1] && bubbleSpec([...track.gifts[0], "copy": ""], look).stickerSize == 32)
+    expect(count(bubbleSpec([...track.gifts[0], "copy": ""], look).rear) == 4 && count(bubbleSpec([...track.gifts[0], "copy": ""], look).front) == 8)
+    expect(count(bubbleSpec([...track.gifts[0], "copy": ""], look).motion.bends) == track.gifts[0].rows)
+    expect(bubbleBend([0, 0, 30, 0, 0, 0, 0, 0])[0] == 1 && abs(bubbleBend([0, 0, 30, 0, 0, 0, 0, 0])[1]) < 0.000001 && abs(bubbleBend([0, 0, 30, 0, 16.5, 0, 0, 0])[0] - 1.28) < 0.000001)
+    expect(element("giftOrbit:bubble:a").exists)
+}
+
+test "Music swells the gifts, the photo and the light behind them, and lets them rest afterwards" {
+    handle("select", args: [[["id": "1", "slug": "a", "pinned": true, "source": "frames:a", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]], ["id": "2", "slug": "b", "pinned": true, "source": "frames:b", "icon": 0, "tint": "#5588bb", "light": [0.3, 0.5, 0.7]]], nil])
+    handle("place", args: [["shown": true, "scheduled": false, "awake": true, "page": ["span": 100], "scrolled": false, "scrolling": false, "avatar": ["x": 160, "y": 40, "w": 120, "h": 120], "area": ["x": 0, "y": -40, "w": 440, "h": 600], "width": 424, "colored": true, "plain": false, "glass": true]])
+    handle("hear", args: [["playing": true, "since": 0, "rate": 30, "rows": [[0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6], [0.9, 0.5, 0.6]], "hits": [[0, 1]]]])
+    expect(song.playing && !track.loop && tones != nil && club.count == 2 && club.rows == 37 && count(club.lights) == 37 * 11 && count(rim.beats.values) == 73)
+    expect(tones.rows[72][0] > 0.7 && track.gifts[0].poses[72][9] > 0.3 && track.gifts[0].poses[72][10] > 1)
+    expect(abs(ripple(0, 0.1) - pow(2.718281828459045, -0.1 / 0.32) * sin(1.3)) < 0.000001)
+    handle("shine")
+    expect(night >= 0)
+    handle("hear", args: [["playing": false]])
+    expect(song.playing != true)
+}

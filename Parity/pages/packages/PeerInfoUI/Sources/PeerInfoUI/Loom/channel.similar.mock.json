@@ -1,0 +1,78 @@
+{
+  "libraries": {
+    "peers.recommendedChannels": {
+      "value": {
+        "channels": [
+          {
+            "id": "101",
+            "avatar": null,
+            "title": "Mountain Weather",
+            "subscribers": 12400,
+            "nameMarks": {}
+          },
+          {
+            "id": "102",
+            "avatar": null,
+            "title": "Coastal Forecasts",
+            "subscribers": 8210,
+            "nameMarks": {}
+          }
+        ]
+      }
+    }
+  },
+  "scenarios": {
+    "themed": {
+      "libraries": {
+        "peers.recommendedChannels": {
+          "value": {
+            "channels": [
+              {
+                "id": "101",
+                "avatar": null,
+                "title": "Mountain Weather",
+                "subscribers": 12400,
+                "nameMarks": {}
+              }
+            ]
+          }
+        }
+      },
+      "state": {
+        "plainList": false,
+        "premium": false,
+        "premiumLimit": 50,
+        "hasProfileTheme": true
+      }
+    },
+    "themedplain": {
+      "libraries": {
+        "peers.recommendedChannels": {
+          "value": {
+            "channels": [
+              {
+                "id": "101",
+                "avatar": null,
+                "title": "Mountain Weather",
+                "subscribers": 12400,
+                "nameMarks": {}
+              }
+            ]
+          }
+        }
+      },
+      "state": {
+        "plainList": true,
+        "premium": false,
+        "premiumLimit": 50,
+        "hasProfileTheme": true
+      }
+    }
+  },
+  "state": {
+    "plainList": false,
+    "premium": false,
+    "premiumLimit": 50,
+    "hasProfileTheme": false
+  }
+}

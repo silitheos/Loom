@@ -1,0 +1,136 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "loginWidget.accounts",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "sensitive" : "signIn",
+      "summary" : "Returns the available Telegram accounts once, as {preferred, items}. Preferred is the account ID suggested by the request, falling back to the presenting account. Each item has a string id, name, phone (the account's raw phone digits, empty when unknown) and avatar image key."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "loginWidget.emoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "codes",
+          "nullable" : true,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "codes"
+      ],
+      "returnType" : "record",
+      "sensitive" : "signIn",
+      "summary" : "Looks up animated emoji matching the offered verification codes. Returns a record keyed by code with the media name of each animation; the document places it where the 13 pt emoji glyph sits in its text box."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "loginWidget.refresh",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "accountId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "accountId"
+      ],
+      "returnType" : "record",
+      "sensitive" : "signIn",
+      "summary" : "Refreshes the bound URL or message-button login prompt for the chosen Telegram account and resolves to the updated prompt record, or fails with \"failed\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "loginWidget.verify",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "accountId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "code",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "accountId",
+        "code"
+      ],
+      "returnType" : "bool",
+      "sensitive" : "signIn",
+      "summary" : "Verifies the match code for the bound URL login on the chosen Telegram account and resolves to whether it matched."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "loginWidget.accept",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "accountId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "write",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "phone",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "code",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "accountId",
+        "write",
+        "phone",
+        "code"
+      ],
+      "returnType" : "record",
+      "sensitive" : "signIn",
+      "summary" : "Accepts the bound login request for the chosen Telegram account and resolves to {status, url} (accepted with optional redirect URL, failed, or ignored)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "loginWidget.decline",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "accountId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "accountId"
+      ],
+      "sensitive" : "signIn",
+      "summary" : "Tells Telegram that the selected account declined this URL login. Message-button login requests do not have a URL to decline."
+    }
+  ],
+  "name" : "loginWidget",
+  "summary" : "Authorizes the website login or app login request that opened this modal, using a Telegram account selected by the user."
+}

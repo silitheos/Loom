@@ -1,0 +1,195 @@
+title "ChannelMessages.Title"
+meta done = "Navigation.Done"
+meta doneState = "bar"
+meta analytics = "peer_info.direct_messages"
+meta ready = "ready"
+meta priority = "medium"
+
+import "telegram:refusals"
+import account
+import peers
+import chats
+import ui
+import format
+import amounts from "telegram:amounts"
+
+state attempt = 0
+state started = 0
+state pendingSaves = 0
+state editRevision = 0
+state peerId = nil
+state data = nil from peers.peer(peerId)
+state monoforum = nil from peers.peer(data?.monoforumId ?? "")
+state ready = false
+state maximum = nil from account.config("stars_paid_message_amount_max")
+state commissionRate = nil from account.config("stars_paid_message_commission_permille")
+state defaultPrice = nil from account.config("stars_paid_messages_channel_amount_default")
+state withdrawRate = nil from account.config("stars_usd_withdraw_rate_x1000")
+state prefix = nil from account.config("me_url_prefix")
+state editedEnabled = nil
+state restoredSwitch = false
+state editedStars = nil
+state customPrice = nil
+state bar = ["loading": false]
+state unsaved = false from ui.unsaved(hasDraft())
+
+func maximumStars() = max(1, maximum ?? 10000)
+func loaded() = data != nil && (data.directMessages != true || monoforum != nil)
+func enabled() = editedEnabled ?? (data?.directMessages == true)
+let groupedCharges = accountInfoLayout == 1
+func savedPrice() = clamp(customPrice ?? (data?.directMessages == true ? monoforum?.paidMessageStars ?? 0 : defaultPrice ?? 10), 0, maximumStars())
+func stars() = editedStars ?? savedPrice()
+func hasDraft() = enabled() != (data?.directMessages == true)
+    || (enabled() && editedStars != nil && editedStars != (monoforum?.paidMessageStars ?? 0))
+func directAddress() = (data?.username ?? "") == "" ? "" : data.username + "?direct"
+func directLink() = directAddress() == "" ? "" : (prefix == nil || prefix == "" ? "https://t.me/" : str(prefix)) + directAddress()
+func chargeIndex(amount) = amount < 100 ? amount : amount < 1000 ? 100 + (amount - 100) / 10 : 190 + (amount - 1000) / 100
+func chargeStep(index) = index < 100 ? index : index < 190 ? 100 + (index - 100) * 10 : 1000 + (index - 190) * 100
+func extraIndex() {
+    let position = chargeIndex(savedPrice())
+    return savedPrice() < maximumStars() && position != floor(position) ? ceil(position) : -1
+}
+func sliderIndex(amount, extra) {
+    let position = chargeIndex(amount)
+    return extra > 0 && position >= extra ? ceil(position) + 1 : ceil(position)
+}
+func sliderPrice(index, extra) = index == extra && extra > 0 ? savedPrice() : min(maximumStars(), chargeStep(extra > 0 && index > extra ? index - 1 : index))
+on change(name) {
+    if name == "data" && restoredSwitch && data != nil {
+        editedEnabled = nil
+        restoredSwitch = false
+    }
+    if loaded() { ready = true }
+}
+func setCharge(amount) {
+    editRevision += 1
+    let restored = pendingSaves == 0 && data?.directMessages == true && amount == (monoforum?.paidMessageStars ?? 0)
+    editedStars = restored ? nil : amount
+    if restored { customPrice = nil }
+}
+on sliderChange(id, index) {
+    if !bar.loading && groupedCharges && enabled() && id == "price" { setCharge(sliderPrice(round(index), extraIndex())) }
+}
+on editPrice() {
+    if groupedCharges && enabled() { ui.modal("settings.privacy.messages.price", ["maximum": maximumStars(), "commission": commissionRate ?? 850], "priceSelected") }
+}
+on priceSelected(amount) {
+    if !bar.loading && amount != nil && amount > 0 && amount <= maximumStars() {
+        customPrice = amount
+        setCharge(amount)
+    }
+}
+on linkMenu() {
+    if enabled() && directLink() != "" { ui.menu("linkAction", [["id": "qr", "title": l10n("ManageLinks.Context.QrCode"), "icon": ""]]) }
+}
+on linkAction(id) {
+    if id == "qr" && enabled() && directLink() != "" { ui.modal("invite.qr", ["link": directLink(), "isChannel": true], "qrClosed") }
+}
+on qrClosed(value) {}
+on copyLink() { if enabled() && directLink() != "" { ui.copy(directLink(), l10n("Share.Link.Copied")) } }
+on shareLink() { if enabled() && directLink() != "" { ui.share(directLink()) } }
+
+func price() = stars() == 0 ? l10n("ChannelMessages.Paid.Free") : amounts.starsLabel(stars())
+func shareCents(commission) = round(stars() * (withdrawRate ?? 1300) / 1000 * (commission / 100))
+func info() {
+    let commission = (commissionRate ?? 850) / 10
+    let share = "\(commission)%"
+    let cents = shareCents(commission)
+    return groupedCharges ? (stars() == 0 ? nil : l10n("ChannelMessages.ChannelShare", share, amounts.dollars(cents / 100)))
+        : stars() > 0 ? l10n("ChannelMessages.Paid.Info", share, amounts.starsInDollars(stars() * (commission / 100), withdrawRate)) : l10n("ChannelMessages.Paid.Info.Zero", share)
+}
+
+on update(id, value) {
+    if !bar.loading && id == "price" {
+        setCharge(floor(value * maximumStars()))
+    }
+}
+
+on done() {
+    if editedEnabled == nil && editedStars == nil {
+        ui.done()
+    } else if loaded() && !bar.loading {
+        bar = ["loading": true]
+        attempt += 1
+        let mine = attempt
+        started = mine
+        let sent = editRevision
+        pendingSaves += 1
+        let limit = after(saveReplyTimeout / 1000) {
+            attempt += 1
+            bar = ["loading": false]
+            ui.info(refusal("timeout"))
+        }
+        try {
+            await chats.setDirectMessages(peerId, enabled(), stars())
+            pendingSaves -= 1
+            limit.cancel()
+            if started == mine && editRevision == sent { ui.done() }
+        } catch _ {
+            pendingSaves -= 1
+            limit.cancel()
+            if mine == attempt {
+                bar = ["loading": false]
+                ui.info(l10n("UnknownError"))
+            }
+        }
+    }
+}
+
+on toggle(id) {
+    if !bar.loading {
+        editRevision += 1
+        editedEnabled = !enabled()
+        restoredSwitch = pendingSaves == 0 && editedEnabled == (data?.directMessages == true)
+    }
+}
+
+component ChannelChargeSlider() {
+    let extra = extraIndex()
+    VStack(spacing: 6) {
+        ZStack {
+            HStack {
+                Label(text: "0", role: .primary, tone: .secondary)
+                Spacer()
+                Label(text: format.number(maximumStars()), role: .primary, tone: .secondary)
+            }.fillWidth()
+            RowValue(text: price()).onTap { emit("editPrice") }.id("editPrice").accessibility(l10n("VoiceOver.Common.SetPrice"), role: "button", value: price())
+        }.fillWidth()
+        LineSlider(id: "price", value: sliderIndex(stars(), extra), min: 0, max: max(1, sliderIndex(maximumStars(), extra)), step: 1, label: l10n("ChannelMessages.PriceTitle"), spoken: price())
+            .frame(height: 15).fillWidth().id("price")
+    }.padding(leading: 24, trailing: 24, bottom: 16).fillWidth()
+}
+
+component DirectLink() {
+    VStack(spacing: 12) {
+        InputCard(variant: .link) {
+            Label(text: replace(directLink(), "https://", ""), role: .primary).lineLimit(1).textAlign(.center).fillWidth()
+            MoreActionsButton().accessibility(l10n("VoiceOver.Common.More")).id("linkMore").tapOnPress().onTap { emit("linkMenu") }
+        }.onMenu { emit("linkMenu") }.id("directLink").accessibility(l10n("VoiceOver.Common.Link"), value: directLink()).onTap { emit("copyLink") }
+        HStack(spacing: 10) {
+            ActionButton(title: l10n("GroupCall.InviteLinks.CopyLink"), variant: .solid).id("copyLink").onTap { emit("copyLink") }
+            ActionButton(title: l10n("GroupCall.InviteLinks.ShareLink"), variant: .solid).id("shareLink").onTap { emit("shareLink") }
+        }.fillWidth()
+    }.padding(leading: 24, trailing: 24, bottom: 16).fillWidth()
+}
+
+SettingsPage(ready: loaded(), sections: [
+    ["id": "header", "gap": groupedCharges ? 7 : sectionGap],
+    ["rows": [["kind": "switch", "id": "toggle", "title": l10n(groupedCharges ? "ChannelMessages.Allow" : "ChannelMessages.Text"), "on": enabled()]]],
+    ["header": l10n(groupedCharges ? "ChannelMessages.PriceTitle" : "ChannelMessages.Paid.Header"), "footer": info(), "hidden": !enabled(), "trailing": 0, "rows": [["kind": "price", "id": "price"]]],
+    ["id": "link", "header": l10n("ChannelMessages.LinkTitle"), "hidden": !groupedCharges || !enabled() || directLink() == ""]
+]) {
+    slot row(r) {
+        if groupedCharges { ChannelChargeSlider() }
+        else { PreciseSliderRow(value: stars() / maximumStars(), id: r.id, markers: ["0", format.number(maximumStars())], showValue: price(), label: l10n("ChannelMessages.PriceTitle")) }
+    }
+    slot section(s) {
+        if s.id == "link" { DirectLink() }
+        else {
+            StickerHeaderContent(source: "frames:app.direct_messages:loop", size: groupedCharges ? 74 : 120, bottom: groupedCharges ? 22 : 8) {
+                Label(text: l10n("ChannelMessages.Header"), role: groupedCharges ? "secondary" : "rowValue").textAlign(.center).padding(top: groupedCharges ? 21 : 10, bottom: groupedCharges ? 0 : 2).fillWidth()
+            }
+        }
+    }
+    Spacer().frame(height: sectionGap)
+}.busy(bar.loading)

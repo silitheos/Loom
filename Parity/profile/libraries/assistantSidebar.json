@@ -1,0 +1,165 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "assistantSidebar.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Publishes the current conversation id, conversations (with title, project, main and temporary flags the document searches), project names, agents, tasks, automations, hooks and group support for this account."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "assistantSidebar.animating",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: a record keyed by the avatar key of every sidebar row whose animated emoji avatar is playing, each with the value true."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "assistantSidebar.playAvatar",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "avatar",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "avatar"
+      ],
+      "summary" : "Starts the one-time animated emoji avatar of the sidebar row with this avatar key unless it is already playing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "assistantSidebar.saveLayout",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "collapsed",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "order",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "collapsed",
+        "order"
+      ],
+      "summary" : "Saves collapsed section and project keys and the ordered section names as the user's assistant sidebar preferences."
+    },
+    {
+      "access" : "public",
+      "kind" : "pure",
+      "name" : "assistantSidebar.symbol",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "size",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "maxWidth",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "color",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name",
+        "size",
+        "maxWidth",
+        "color"
+      ],
+      "summary" : "Returns the image name and native width and height of a sidebar SF Symbol at the given point size and theme color, shrinking oversized glyphs to maxWidth when positive. A missing symbol has zero width and height."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "assistantSidebar.dragSection",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "section",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "dy",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "ended",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "visible",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "section",
+        "dy",
+        "ended",
+        "visible"
+      ],
+      "summary" : "Measures the dragged header, pointer displacement, visible header positions and list end. Sends the measurements to sectionDrag while moving, then the section key and last measurements to sectionDrop."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "assistantSidebar.request",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "operation",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "item",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "operation",
+        "item",
+        "value"
+      ],
+      "summary" : "Performs a sidebar operation on the supplied item id or project name. Operations are newChat, temporary, openChat, openAgent, shortcuts, askName, addProject, removeProject, rename, renameGroup, move, pin, chatList, agentChatList, profile, agentProfile, newGroup, editAgent, agentRemovalInfo, deleteAgent, deleteChat, deleteGroup, deleteRecents, showTask, stopTask, retryTask, removeTask, clearTasks, showAutomation, pauseAutomation, removeAutomation, showHook, pauseHook and removeHook. For shortcuts, pass the id of its anchor element or omit it to use the sidebar Shortcuts row. Confirm deletions first. askName replies to nameEntered, addProject to projectAdded, agentRemovalInfo to removalInfo, and request errors to sidebarError."
+    }
+  ],
+  "name" : "assistantSidebar",
+  "summary" : "The assistant sidebar for this account, including its conversations, projects, custom agents, groups, automations, background tasks and hooks."
+}

@@ -1,0 +1,35 @@
+import ui
+import app
+import stickers
+import "./peer.info.card.loom"
+
+meta analytics = "peer_info"
+meta background = "clear"
+meta structuralAnimation = 0
+meta accessibilityLinkFrames = true
+
+state agentIcons = [:]
+state pressedValue = nil
+state phoneVisible = false
+state appLocale = nil from app.locale()
+state data = ["rows": [], "width": 0, "resizeDuration": 0]
+state defaultChannelStatus = nil from stickers.inlineEmoji(personalChannelStatusFile(data.rows), true)
+state rowPending = nil
+
+on togglePhone() { phoneVisible = !phoneVisible }
+on willDisappear() { phoneVisible = false }
+on link(url) { ui.publish(["openLink", url]) }
+on rowPress(index, kind, card) {
+    let work = await ui.request(["rowPress", index, kind, card])
+    if work != nil {
+        let shown = after(work.link ? 0.1 : pendingDelay) { rowPending = ["card": card, "index": index, "work": work.id] }
+        await ui.request(["rowWait", work.id])
+        shown.cancel()
+        if rowPending != nil && rowPending.work == work.id { rowPending = nil }
+    }
+}
+
+VStack(spacing: 0, justify: .start) {
+    let rows = infoRows([...data, "language": appLocale.language])
+    InfoCardRows(pressedValue: $pressedValue, data: [...data, "phoneVisible": phoneVisible, "reduceStatusMotion": env.reduceMotion, "defaultChannelStatus": defaultChannelStatus], rows: rows, agentIcons: agentIcons, pending: rowPending)
+}.fillWidth()

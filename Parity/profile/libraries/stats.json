@@ -1,0 +1,111 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "examples" : [
+        "state data = nil from stats.channel(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "stats.channel",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: statistics of the channel peer, live, as {ready, loading} while loading, then {ready, loading, overview, charts, posts}. The overview holds followers, viewsPerPost, viewsPerStory, sharesPerPost, sharesPerStory, reactionsPerPost and reactionsPerStory as {current, previous} and enabledNotifications as {value, total}; charts are keyed by graph id as Loom chart records (failed is true for server errors only, interaction charts zoomable); posts are the recent posts and stories with interactions [{id, title (nil for stories), date, views, statsViews, shares, likes, image (a media name, empty without one), live}]."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state data = nil from stats.post(postId)"
+      ],
+      "kind" : "source",
+      "name" : "stats.post",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: statistics of a channel post or story by its stats id (message:peer:namespace:id or story:peer:id), live: {ready: false, forwards: []} until the public forwards have loaded once, then {ready, views, publicShares, totalShares, loadingMore, canLoadMore, charts: [{id, chart, delta}] (interactions and reactions, state unavailable for timeout or empty for no graph), forwards: [{id, peer, title, avatar, date, kind (message or story), live, views, shares, reactions}]}. A forward can come again on a later page."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stats.loadMoreForwards",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Load the next page of public forwards while subscribed to stats.post(id)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let detail = await stats.chartDetail(chart.source, x)"
+      ],
+      "kind" : "async",
+      "name" : "stats.chartDetail",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "source",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "x",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "source",
+        "x"
+      ],
+      "summary" : "Loads the zoomed chart for the day at x (seconds since 1970) of a zoomable chart whose current source is source, showing the progress toast while it loads. Resolves to a chart record with id, source and zoomed true; fails with unavailable when the chart is gone or not zoomable, failed when loading fails."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state data = nil from stats.group(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "stats.group",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "A group's statistics, live: {dates: nil} while loading, then {dates: {minDate, maxDate}, overview ({current, previous} for members, messages, viewers and posters), charts (keyed by graph id: {id, source, state: skeleton, chart, error or empty, and for charts kind, series, x, currency, rate, zoomable, zoomed}), posters, admins and inviters (server order, each {id} with its counts)}. On-demand charts load while the screen watches. Nil for a hidden chat."
+    }
+  ],
+  "name" : "stats",
+  "summary" : "Telegram statistics of chats the account can see: overview metrics, charts as records the stats chart components draw, and top lists."
+}

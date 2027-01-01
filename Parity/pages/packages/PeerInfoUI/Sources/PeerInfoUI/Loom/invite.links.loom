@@ -1,0 +1,296 @@
+title "ManageLinks.TitleNew"
+meta analytics = "peer_info.invite_links"
+meta ready = "data"
+meta widthState = "width"
+meta navigationTitleState = "navTitle"
+meta navigationStatusState = "navStatus"
+meta host = "PeerInfoUI.InvitePage"
+requires account, peerId
+
+import account
+import invite from "./invite.shared.loom"
+import peers
+import time
+import ui
+import removals from "telegram:removals"
+
+state peerId = ""
+state adminId = ""
+state isChannel = false
+state data = ["ready": false] from peers.inviteLinks(peerId, adminId)
+state listTimedOut = false from ui.after(listLoadDelay())
+state urlPrefix = nil from account.config("me_url_prefix")
+state navTitle = ""
+state navStatus = nil
+state width = 600
+state now = 0 from time.now(1000, hasCountdown())
+state busy = ""
+state deleteRequest = nil
+
+func publicURL() = !data.isAdmin && data.username != nil && data.username != "" ? (urlPrefix ?? "https://t.me/") + data.username : nil
+func activeLinks() = data.active == nil ? nil : filter(data.active, link => link != nil && link.url != nil && (data.primary == nil || link.url != data.primary.url))
+func listLoadDelay() = data.active == nil ? 20 : 0
+func linksUnavailable() = listTimedOut && data.active == nil
+func missingPrimaryLink() = data.primary == nil && publicURL() == nil
+func revokedLinks() = sortBy(filter(data.revoked ?? [], link => link != nil && link.url != nil), link => -(link.date ?? 0))
+func linkStart(link) = link.start ?? link.date ?? 0
+func isPaid(link) = link.price != nil
+func canLoadMore() = data.moreActive == true || data.moreRevoked == true
+func adminTitle() = data.admin != nil ? invite.peerTitle(data.admin) : nil
+func adminIsBot() = data.admin != nil && data.admin.bot
+func displayURL(url) = indexOf(url, "://") >= 0 ? substring(url, indexOf(url, "://") + 3) : url
+func exhausted(link) = invite.exhausted(link.joined, link.limit)
+func expired(link) = invite.ended(link, now)
+func hasCountdown() {
+    let second = floor(now)
+    return data.ready && ((data.primary.expires != nil && !data.primary.revoked && !exhausted(data.primary) && data.primary.expires > second)
+        || any(activeLinks() ?? [], link => link.expires != nil && !link.revoked && !exhausted(link) && link.expires > second))
+}
+func usable(link) = link != nil && !link.revoked && !expired(link)
+func rowID(link) = link.revoked ? "revoked:\(link.url)" : "active:\(link.url)"
+func selected(url) = url == data.primary.url ? data.primary : find((activeLinks() ?? []) + revokedLinks(), link => link.url == url)
+func menuItem(url, action, key, icon) = ["id": ["url": url, "action": action], "title": l10n(key), "icon": icon]
+
+func usage(link) = invite.usage(link, now)
+
+on change(name) {
+    if name == "data" && data.isAdmin {
+        navTitle = adminTitle() ?? l10n("ManageLinks.TitleNew")
+        navStatus = l10n("ManageLinks.TitleCount_other", data.totalCount)
+    }
+}
+
+on scrollEnd() {
+    if canLoadMore() { peers.moreInviteLinks(peerId, adminId) }
+}
+
+on linkCopy(url) {
+    if url != nil && url != "" {
+        ui.copy(url, l10n("Share.Link.Copied"))
+    }
+}
+
+on created(url) {
+    if url != nil && url != "" { ui.copy(url, l10n("InviteLink.Create.Copied")) }
+}
+
+on saved(result) {
+    if result == true { ui.success(1.5) }
+}
+
+on linkShare(url) { ui.share(url) }
+
+on linkUsage(url) { ui.modal("invite.details", ["peerId": peerId, "link": url, "isChannel": data.isChannel], "detailsClosed", ["source": "primaryUsage"]) }
+
+on linkOpen(url, id) { ui.modal("invite.details", ["peerId": peerId, "link": url, "isChannel": data.isChannel], "detailsClosed", ["source": id]) }
+
+on linkMenu(url) {
+    let link = selected(url)
+    var items = []
+    if link == nil {
+        if url == publicURL() && url != nil {
+            items = [menuItem(url, "copy", "ManageLinks.Context.Copy", "menu_copy")]
+        }
+    } else if link.revoked && url != data.primary.url {
+        items = [[...menuItem(url, "delete", "ManageLinks.Delete", "menu_delete"), "destructive": true]]
+    } else {
+        items = [menuItem(url, "copy", "ManageLinks.Context.Copy", "menu_copy")]
+        if url == data.primary.url {
+            items = items + [menuItem(url, "qr", "ManageLinks.Context.QrCode", "")]
+        } else {
+            if usable(link) {
+                items = items + [menuItem(url, "share", "ManageLinks.Context.Share", "menu_share"), menuItem(url, "qr", "ManageLinks.Context.QrCode", "")]
+            }
+            if !link.permanent {
+                items = items + [menuItem(url, "edit", "ManageLinks.Context.Edit", "menu_edit")]
+            }
+        }
+        if !adminIsBot() {
+            items = items + [["separator": true], ["id": ["url": url, "action": "revoke"], "title": l10n("ManageLinks.Context.Revoke"), "icon": "menu_delete", "destructive": true]]
+        }
+    }
+    if count(items) > 0 { ui.menu("linkAction", items) }
+}
+
+on linkAction(choice) {
+    let url = choice.url
+    let action = choice.action
+    let link = selected(url)
+    if url != nil && action == "copy" && (url == publicURL() || (link != nil && (!link.revoked || url == data.primary.url))) {
+        emit("linkCopy", url)
+    } else if url != nil && action == "share" && usable(link) {
+        ui.share(url)
+    } else if url != nil && action == "qr" && (usable(link) || (link != nil && url == data.primary.url)) {
+        ui.modal("invite.qr", ["link": url, "isChannel": data.isChannel], "qrClosed")
+    } else if action == "edit" && link != nil && !link.revoked && !link.permanent {
+        ui.modal("invite.edit", ["peerId": peerId, "invite": link], "saved")
+    } else if action == "delete" && link != nil && link.revoked && url != data.primary.url && busy == "" {
+        let answer = await ui.ask(removals.question(nil, l10n("Business.Links.ConfirmRemove"), l10n("Modal.Delete")))
+        if answer.ok { emit("deleteLink", url) }
+    } else if action == "revoke" && link != nil && !link.revoked && !adminIsBot() && busy == "" {
+        let answer = await ui.ask(removals.inviteLink(false, data.isChannel))
+        if answer.ok { emit("revoke", url) }
+    }
+}
+
+on deleteLink(url) {
+    let link = selected(url)
+    if link != nil && link.revoked && url != data.primary.url && busy == "" {
+        busy = link.url
+        try {
+            await peers.deleteInviteLink(peerId, link.url)
+            ui.success(1.5)
+        } catch e {
+            if e != "cancelled" { ui.info(l10n("UnknownError")) }
+        }
+        busy = ""
+    }
+}
+
+on revoke(url) {
+    let link = selected(url)
+    if link != nil && !link.revoked && !adminIsBot() && busy == "" {
+        busy = link.url
+        try {
+            await peers.revokeInviteLink(peerId, link.url)
+            ui.success(1.5)
+        } catch e {
+            if e != "cancelled" { ui.info(l10n("UnknownError")) }
+        }
+        busy = ""
+    }
+}
+
+on askDeleteAll() {
+    let urls = map(revokedLinks(), "url")
+    if busy == "" && count(urls) > 0 {
+        deleteRequest = ["peer": peerId, "admin": adminId, "urls": groupBy(urls, url => url)]
+        ui.confirm("deleteAllConfirmed", l10n("ManageLinks.DeleteAll"), l10n("ManageLinks.DeleteAll.Confirm"), l10n("ManageLinks.DeleteAll"), true, l10n("Modal.Cancel"))
+    }
+}
+
+on deleteAllConfirmed() {
+    let request = deleteRequest
+    deleteRequest = nil
+    let links = revokedLinks()
+    if request != nil && request.peer == peerId && request.admin == adminId && count(links) > 0 && busy == "" {
+        if any(links, link => request.urls[link.url] == nil) {
+            emit("askDeleteAll")
+            return
+        }
+        busy = "deleteAll"
+        try {
+            await peers.deleteRevokedInviteLinks(peerId, adminId)
+            ui.success(1.5)
+        } catch e {
+            if e != "cancelled" { ui.info(l10n("UnknownError")) }
+        }
+        busy = ""
+    }
+}
+
+component PrimaryInvite(link, publicURL, publicLabel, joined) {
+    let active = usable(link)
+    InviteLinkBox(
+        id: "primary", text: link != nil ? invite.label(link.url) : publicLabel ?? l10n("ChannelVisibility.Loading"),
+        url: link.url ?? publicURL, copy: active ? link.url : (link == nil ? publicURL : nil), menu: link.url ?? publicURL,
+        textColor: link == nil && publicURL == nil ? "secondary" : "text",
+        state: link != nil ? (active ? "active" : "inactive") : (publicURL != nil ? "active" : "loading"),
+        usage: link == nil ? "" : l10n("InviteLink.JoinedNew_other", link.joined ?? 0), usageColor: (link.joined ?? 0) > 0 ? "link" : "secondary",
+        avatars: link != nil ? joined : [], usageShift: (width - min(width, 640) + 68) / 2, pending: link != nil && busy == link.url
+    )
+}
+
+component InviteRow(link) {
+    InviteLinkRow(
+        id: rowID(link), url: link.url, title: link.title ?? invite.label(link.url), status: usage(link),
+        expires: link.expires, start: linkStart(link), expired: expired(link), revoked: link.revoked,
+        limited: exhausted(link), paid: isPaid(link), pending: busy == link.url || (link.revoked && busy == "deleteAll")
+    )
+}
+
+func hasActive() = activeLinks() != nil && count(activeLinks()) > 0
+
+component InviteListError() {
+    EmptyState(header: l10n("Login.ConnectionError.Header"), text: l10n("Login.ConnectionError.Info"))
+        .frame(height: 116).id("invite-list-error")
+}
+
+SettingsPage(ready: data.ready, sections: [
+    ["id": "primary", "hidden": data.isAdmin && activeLinks() != nil && data.primary == nil, "header": l10n("ManageLinks.InviteLink"),
+        "footer": data.isAdmin && adminTitle() != nil ? l10n("ManageLinks.Admin.Permanent.Desc", adminTitle(), invite.peerTitle(data.peer)) : nil],
+    ["id": "active", "header": data.isAdmin && hasActive() ? l10n("ManageLinks.AdditionLinks") : nil,
+        "footer": activeLinks() != nil && !data.isAdmin && count(activeLinks()) == 0 ? l10n("ManageLinks.EmptyDesc") : nil],
+    ["id": "creators", "header": l10n("ManageLinks.OtherAdmins"), "hidden": count(data.creators) == 0],
+    ["id": "revoked", "gap": !data.isAdmin || hasActive() || count(data.creators) > 0 ? sectionGap : 0,
+        "hidden": activeLinks() == nil ? true : count(revokedLinks()) == 0]
+]) {
+    slot section(s) {
+        if s.id == "primary" {
+            if linksUnavailable() && missingPrimaryLink() {
+                InviteListError()
+            } else {
+                let pub = publicURL()
+                Card(trailing: 0) { PrimaryInvite(link: data.primary, publicURL: pub, publicLabel: pub != nil ? displayURL(pub) : nil, joined: data.joined) }
+            }
+        } else if s.id == "active" {
+            let active = activeLinks()
+            let hasLinks = active != nil && count(active) > 0
+            let showLoading = active == nil && !linksUnavailable()
+            if !data.isAdmin || showLoading || hasLinks {
+                Card(trailing: hasLinks ? 0 : 1) {
+                    if !data.isAdmin {
+                        Row(id: "add_link") {
+                            ZStack(alignment: .leading) { Icon(name: "icon.proxyAddProxy").padding(top: 2) }.frame(width: 43)
+                            ListRowTitle(text: l10n("ManageLinks.CreateNew"), role: .accent).padding(bottom: 0)
+                            Spacer()
+                        }.onTap { ui.modal("invite.edit", ["peerId": peerId], "created", ["source": "add_link"]) }
+                        if showLoading || hasLinks { RowSeparator(inset: 43) }
+                    }
+                    if showLoading {
+                        LoadingRow().id("loading")
+                    } else if hasLinks {
+                        List(spacing: 0) {
+                            for link, i in active key link.url {
+                                ZStack(alignment: .bottom) {
+                                    InviteRow(link: link)
+                                    if i < count(active) - 1 { RowSeparator(inset: 42) }
+                                }.fillWidth()
+                            }
+                        }
+                    }
+                }
+            }
+            if linksUnavailable() && !missingPrimaryLink() { InviteListError() }
+        } else if s.id == "revoked" {
+            let revoked = revokedLinks()
+            ZStack(alignment: .trailing) {
+                Header(text: l10n("ManageLinks.RevokedLinks")).fillWidth().id("revoked_header")
+                TextButton(title: l10n("ChatToolsActions.DeleteAll"), enabled: busy == "", loading: busy == "deleteAll").margin(trailing: headerInset).priority(1).id("delete_all")
+                    .onTap { emit("askDeleteAll") }
+            }.fillWidth()
+            Card(trailing: 0) {
+                List(spacing: 0) {
+                    for link, i in revoked key link.url {
+                        ZStack(alignment: .bottom) {
+                            InviteRow(link: link)
+                            if i < count(revoked) - 1 { RowSeparator(inset: 42) }
+                        }.fillWidth()
+                    }
+                }
+            }
+        } else {
+            Card {
+                List(spacing: 0) {
+                    for creator, i in data.creators key creator.id {
+                        VStack(spacing: 0) {
+                            PeerRow(id: "creator:\(creator.id)", avatar: creator.avatar, title: invite.peerTitle(creator), status: l10n("ManageLinks.TitleCount_other", creator.count))
+                                .onTap { ui.push("invite.links", ["peerId": peerId, "adminId": creator.id, "isChannel": data.isChannel]) }
+                            if i < count(data.creators) - 1 { RowSeparator(inset: 46) } else { Spacer().frame(height: 1) }
+                        }.fillWidth()
+                    }
+                }.frame(height: count(data.creators) * 50)
+            }
+        }
+    }
+}

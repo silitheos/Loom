@@ -1,0 +1,59 @@
+test "request join renders supplied peer avatar state" {
+    set(avatar: "peer:4294967296", name: "Announcements", participants: 42, channel: true, broadcast: true)
+    expect(element("preview").exists && element("description").exists)
+}
+
+test "Request waits in the button, runs once and closes with the sent notice" {
+    handle("primary")
+    handle("primary")
+    advance(1)
+    expectCall("peers.joinInvite", args: ["builders"], count: 1)
+    expectCall("ui.done", count: 1)
+    expectCall("ui.toast", args: ["Join request sent"], count: 1)
+    expect(button.loading == true)
+}
+
+test "a joined request closes with the joined chat for the host" {
+    scenario("joined")
+    handle("primary")
+    advance(1)
+    expectCall("ui.done", args: [["status": "joined", "peer": "42"]], count: 1)
+}
+
+test "a flood error closes with the same notice" {
+    scenario("flood")
+    handle("primary")
+    advance(1)
+    expectCall("ui.done", count: 1)
+    expectCall("ui.info", count: 1)
+}
+
+test "closing while the request is pending closes the screen" {
+    scenario("pending")
+    handle("close")
+    expectCall("ui.done", count: 1)
+    expect(phase == "cancelled")
+}
+
+
+test "the description calls a supergroup a group and a channel a channel" {
+    set(participants: 42, channel: true, broadcast: false)
+    expect(statusText() == "42 members")
+    expect(element("description").text == "This group accepts new members only after they are approved by its admins.")
+    set(broadcast: true)
+    expect(statusText() == "42 subscribers")
+    expect(element("description").text == "This channel accepts new subscribers only after they are approved by its admins.")
+    set(channel: false, broadcast: false)
+    expect(element("description").text == "This group accepts new members only after they are approved by its admins.")
+}
+
+test "a join request with no answer can be sent again after 30 seconds" {
+    scenario("silent")
+    handle("primary")
+    advance(29999)
+    expect(state("phase") == "submitted")
+    advance(1)
+    expect(state("phase") == "preview" && button.loading == false)
+    expectCall("ui.info", args: ["Please check your internet connection and try again."], count: 1)
+    expectCall("ui.done", count: 0)
+}

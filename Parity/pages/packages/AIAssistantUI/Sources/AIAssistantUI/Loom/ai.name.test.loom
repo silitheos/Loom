@@ -1,0 +1,33 @@
+test "an empty name shakes, a name finishes trimmed" {
+    handle("primary")
+    expectCall("ui.shake", args: ["name"], count: 1)
+    type("name", "  Notes ")
+    handle("primary")
+    expectCall("ui.done", args: ["Notes"], count: 1)
+}
+
+test "a typed name counts as unsaved until it is put back" {
+    scenario("filled")
+    handle("appear")
+    expect(!hasDraft())
+    type("name", "!")
+    expect(text == "Research notes!" && hasDraft())
+    set(text: "Research notes")
+    expect(!hasDraft())
+}
+
+test "return in the name saves it as Save does" {
+    set(text: "")
+    type("name", "Trip")
+    focus("name")
+    key("return")
+    key("return")
+    expectCall("ui.done", args: ["Trip"], count: 1)
+}
+
+test "spaces added around the name are not an unsaved change" {
+    set(text: "Research notes")
+    handle("appear")
+    type("name", "  ")
+    expect(text == "Research notes  " && !hasDraft())
+}

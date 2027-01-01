@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletReceive",
+  "functions" : [
+
+  ],
+  "name" : "walletReceive",
+  "summary" : "The wallet address and purchases of the Receive sheet."
+}

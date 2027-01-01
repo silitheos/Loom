@@ -1,0 +1,74 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "assistantTab.presentation",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "summary" : "When enabled, publishes floatingAvailable and floatingShown as the floating assistant becomes available or changes visibility, and bottomInset in points for the containing tab bar."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "assistantTab.onStage",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "summary" : "When enabled, publishes true when the AI Assistant tab appears and false when it leaves the sidebar."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "assistantTab.setTabShown",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "shown",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "shown"
+      ],
+      "summary" : "Marks whether opening an assistant conversation should remember it as the chat selected by the AI Assistant tab."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "assistantTab.setFloatingShown",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "shown",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "shown"
+      ],
+      "summary" : "Updates the user's persisted floating assistant preference when the floating assistant is available."
+    }
+  ],
+  "name" : "assistantTab",
+  "summary" : "The Telegram AI Assistant tab's visibility in the sidebar and the floating assistant switch above its tab bar."
+}

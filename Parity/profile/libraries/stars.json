@@ -1,0 +1,75 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "examples" : [
+        "state subscription = nil from stars.subscription(subscriptionId)"
+      ],
+      "kind" : "source",
+      "name" : "stars.subscription",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the account's Stars subscription with this id from the subscriptions list, or nil when the list doesn't hold it: id, peer (the bot or channel as a peers.peer record), title (the product title, nil for a channel or bot subscription), photo (Image name of the product photo, nil when none), amount and amountNanos (the price per period), date (when the current period started) and renewDate (when it ends or renews, Unix times), status (active, cancelled, or expired once renewDate has passed on the server clock without a cancellation), refulfil (true when membership must be restored through fulfilSubscription; false for an expired one) and inviteHash (the invite that renews an expired channel subscription, nil when none). Updates when the subscription changes."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "stars.setSubscriptionCancelled(subscription.id, true)"
+      ],
+      "kind" : "action",
+      "name" : "stars.setSubscriptionCancelled",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "cancelled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "cancelled"
+      ],
+      "sensitive" : "money",
+      "summary" : "Stops automatic renewal of the account's Stars subscription with this id when cancelled is true, or turns it back on when false."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await stars.fulfilSubscription(subscription.id)"
+      ],
+      "kind" : "async",
+      "name" : "stars.fulfilSubscription",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Asks the server to restore the membership the account's Stars subscription with this id pays for (refulfil true). Fails with failed when the server refuses."
+    }
+  ],
+  "name" : "stars",
+  "summary" : "The account's Stars subscriptions."
+}

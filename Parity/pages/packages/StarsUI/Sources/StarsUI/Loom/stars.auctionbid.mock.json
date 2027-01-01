@@ -1,0 +1,99 @@
+{
+  "scenarios": {
+    "silent": {
+      "libraries": {
+        "gifts.bidding": {
+          "value": {"ready": true, "finished": false, "round": 1, "balance": 4000, "myMinimum": 700, "myBid": 0}
+        },
+        "gifts.submitBid": {"value": null, "delayMs": 45000}
+      },
+      "state": {"custom": true, "customText": "1255", "customDropSize": 3},
+      "actions": [{"handle": "appear"}]
+    },
+    "custom-sending": {
+      "libraries": {
+        "gifts.bidding": {
+          "value": {"ready": true, "finished": false, "round": 1, "balance": 4000, "myMinimum": 700, "myBid": 0}
+        },
+        "gifts.submitBid": {"value": null, "delayMs": 500}
+      },
+      "state": {"custom": true, "customText": "1255", "customDropSize": 3},
+      "actions": [{"handle": "appear"}]
+    },
+    "acquired": {
+      "libraries": {
+        "gifts.bidding": {
+          "value": {
+            "giftId": 42, "ready": true, "finished": false, "round": 1, "rounds": 4, "dropSize": 3,
+            "balance": 4000, "minimum": 700, "myMinimum": 700, "myBid": 0, "bidDate": 1,
+            "acquired": 2, "giftTitle": "Auction Gift", "top": []
+          }
+        }
+      }
+    },
+    "acquired-refused": {
+      "libraries": {
+        "gifts.bidding": {
+          "value": {
+            "giftId": 42, "ready": true, "finished": false, "round": 1, "rounds": 4, "dropSize": 3,
+            "balance": 4000, "minimum": 700, "myMinimum": 700, "myBid": 0, "bidDate": 1,
+            "acquired": 2, "giftTitle": "Auction Gift", "top": []
+          }
+        },
+        "gifts.acquired": {"value": []}
+      }
+    },
+    "acquired-pending": {
+      "libraries": {
+        "gifts.bidding": {
+          "value": {
+            "giftId": 42, "ready": true, "finished": false, "round": 1, "rounds": 4, "dropSize": 3,
+            "balance": 4000, "minimum": 700, "myMinimum": 700, "myBid": 0, "bidDate": 1,
+            "acquired": 2, "giftTitle": "Auction Gift", "top": []
+          }
+        }
+      },
+      "state": {"opening": "acquired", "sweepTick": 1}
+    },
+    "error": {
+      "libraries": {
+        "gifts.bidding": {
+          "value": {
+            "giftId": 42, "ready": true, "finished": false, "round": 1, "rounds": 4, "dropSize": 3,
+            "balance": 4000, "minimum": 700, "myMinimum": 700, "myBid": 0, "bidDate": 1,
+            "acquired": 0, "giftTitle": "Auction Gift", "top": []
+          }
+        },
+        "gifts.submitBid": {
+          "error": {
+            "message": "Bid unavailable"
+          }
+        }
+      },
+      "actions": [
+        {
+          "handle": "primary"
+        }
+      ]
+    },
+    "done": {
+      "libraries": {
+        "gifts.bidding": {
+          "value": {
+            "giftId": 42, "ready": true, "finished": false, "round": 1, "rounds": 4, "dropSize": 3,
+            "balance": 4000, "minimum": 700, "myMinimum": 700, "myBid": 0, "bidDate": 1,
+            "acquired": 0, "giftTitle": "Auction Gift", "top": []
+          }
+        },
+        "gifts.submitBid": {
+          "value": null
+        }
+      },
+      "actions": [
+        {
+          "handle": "primary"
+        }
+      ]
+    }
+  }
+}

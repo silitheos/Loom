@@ -1,0 +1,58 @@
+{
+  "binding" : "SettingsUI.SessionsPage",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "sessions.list",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Source: watches the account's active sessions and this device's custom name. Emits loading, sessions (raw session records with id, current, deviceModel, appName, apiId, appVersion, platform, systemVersion, ip, country, activityDate, and passwordPending), deviceModel (the renamed device name or nil), ttlDays (the auto-terminate period in days), monochrome (whether the active palette is monochrome), customName and limit."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "sessions.terminateOthers",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Terminates every session except this one; resolves when done or fails with freshReset or error. Ask first with ui.confirm, then await it directly and show the wait on the row that started it (\"pending\" on a kit row)."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "sessions.setTtl",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "days",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "days"
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Sets the inactivity period, in days, after which sessions end automatically; resolves when saved, or reloads the sessions and fails. Await it directly and show the wait on the row whose menu picked the value (\"pending\" on a kit row)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "sessions.loadMore",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Reloads the active sessions from the server; call it from on loadMore(id)."
+    }
+  ],
+  "name" : "sessions",
+  "summary" : "The account's active sessions list (Settings > Active Sessions). Available only to app-shipped screens."
+}

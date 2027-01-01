@@ -1,0 +1,844 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "payments.assignUsername",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "username",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "target",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "username",
+        "target"
+      ],
+      "sensitive" : "money",
+      "summary" : "Assigns the selected username to a previously loaded target or presents wallet transaction approval."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "payments.usernameTargets",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "username",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "username"
+      ],
+      "sensitive" : "money",
+      "summary" : "Returns the current assignment and eligible peers of the selected collectible username."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.craftGift",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "address"
+      ],
+      "sensitive" : "money",
+      "summary" : "Requests a confirmed move of the selected wallet gift and opens crafting after the account owns it."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.transferReview",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Publishes the signed amount in base units, fees, currency, rates, participant, collectible, comment and authorization data. A transfer preview includes sendAll, preparedAmount, the gasless quota and minimum. The document calculates the displayed amount and fee."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.checkFirstTransfer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows the first-incoming-transfer info modal when the server still suggests it, and dismisses the suggestion."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.confirmTransfer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Starts or queues submitting the prepared transfer in preview mode, authorizing comment encryption or re-preparing if the comment or prepared transfer changed, then hands off to detached transfer submission."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.setTransferComment",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text"
+      ],
+      "sensitive" : "money",
+      "summary" : "Updates the preview transfer comment and schedules debounced transfer re-preparation when editable."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.toggleEncryption",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Toggles end-to-end comment encryption on a TON transfer preview, starting or invalidating the passcode encryption session and showing the privacy notice."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.decryptComment",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Decrypts an encrypted transaction comment, restoring signing access or prompting for secret-phrase import when the wallet cannot currently sign."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.transferDraft",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "The send form model. amount, minimumAmount and optional balance are integer nanograms. currency is the fiat code, fiatDigits its number of decimal digits and rate the fiat price of one Gram; the document writes every amount. isPeerMode, hasSelectedPeer, hasRecipient, isResolving, isLoading, isResolvingSigningAccess, isSending, hasWallet and the original comment describe the transfer. isSelfTransfer, optional quota (available, left, minimum), gaslessMinimum, hasFeeRequest and optional feeEstimate (matchesRequest, fee in nanograms or nil) describe its network fee. ready and amountRevision synchronize the amount field. recipient holds the raw recipient (hasPeer, peerId, avatar, name, username, address; the name is empty without a peer) with the app font family and the screen scale. rate, currencySymbol and scale (the screen's backing scale) describe the amount field the document measures and draws."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.setTransferAmount",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "nanograms",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "refresh",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "nanograms",
+        "refresh"
+      ],
+      "sensitive" : "money",
+      "summary" : "Stores a manual amount in nanograms. On a mode switch, refresh keeps the transfer source and resynchronizes the field."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.submitTransfer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Validates the current amount (reporting a changed minimum with `on minimumChanged(minimum)`), checks wallet signing access (restoring or prompting for the recovery phrase when needed), and either submits the direct peer transfer or opens the transaction preview modal."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.cancelTransfer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Cancels an in-flight direct peer transfer submission and clears the sending state."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.ledger",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Source: watches the account's Stars or TON balance, top-up or gift options, active subscriptions, transaction history and revenue stats for the screen's currency and source. Emits a record with currency (\"stars\" or \"ton\"), source (\"account\", \"buy\", \"purchase\", \"purchaseSubscribe\", \"prolongSubscription\", \"gift\" or \"reactions\"), suffix, requested, peerTitle, giftAvatar, blurEnabled, balance (whole Stars, or nanotons for TON), tonTopUpAvailable, canWithdraw, walletWithdrawalAvailable, withdrawalAmount (pending nanotons or nil), overviewAvailable and overviewTotal (ton in nanotons and the usd rate), options, subscriptions, transactions, isLoading, canLoadMoreSubscriptions and canLoadMoreTransactions. A nil balance means loading. Subscription rows carry amount, nanos and renewDate (Unix seconds). Transaction rows include the signed amount and nanos, source, date (Unix seconds), flags, counts and media references."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "payments.purchaseStars",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "optionId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "optionId"
+      ],
+      "sensitive" : "money",
+      "summary" : "Starts checkout or completes the App Store purchase for the selected option."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.withdrawRevenue",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "destination",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "destination"
+      ],
+      "sensitive" : "money",
+      "summary" : "From the TON withdrawal destination modal, pushes the Two-Step Verification password prompt for destination (\"wallet\" for Gram Wallet or \"fragment\" for Fragment)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.ledgerNext",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Loads the next page of Stars or TON transactions."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.subscriptionsNext",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Loads the next page of active Stars subscriptions."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.walletDashboard",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Wallet phase, raw Gram balance in nanograms, fiat (rate of one Gram and its symbol, nil without a rate), selected and supported currency codes, connected-app availability, additional balances (earnings in nanograms, previousWallets with address, balance and lastUsedAt), the account name, address presence, signing and two-step status, collectibles (address and raw kind, 0 for a gift, every listed one including those just sent), the collectible inventory generation as text, raw transactions newest first (history tells whether the wallet lists it at all). The document filters, numbers, formats and lays out the rows."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.walletNext",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "page",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "page"
+      ],
+      "sensitive" : "money",
+      "summary" : "Loads the next page of \"transactions\" or \"collectibles\" unless one is loading, none is left or the wallet is busy."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.setFiatCurrency",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "code",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "code"
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows fiat values in the currency with this code."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.enableBackup",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Starts enabling the encrypted key backup."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.disableBackup",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Starts disabling the encrypted key backup; the wallet asks for confirmation."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.walletKeys",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Source: wallet readiness, phase (wallet, failed, restoring, creating or empty), wallet capabilities (canSign, canExportPhrase, canEnableBackup and backupEnabled), previous wallets (id, address, optional balance in nanograms and lastUsedAt in Unix seconds), and pending: the id of the row whose wallet operation is running (show_phrase, enable_backup, disable_backup or a previous wallet id; empty when none or while the password prompt is up; it stays set while the wallet passcode prompt is up, see wallet.authorizationPrompt). Updates when the wallet changes."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.collectible",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Publishes the collectible, listing, wallet and card state, attributes, gift traits, availability counts, raw resale amounts and currencies, artwork addresses and paging flags, the app font family, and the raw gift style colours, content filter and accent the document turns into tints."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.selectCollectible",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "index"
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows the collectible at this index of the wallet list and refreshes its gift traits and artwork."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.collectiblesNext",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "page",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "page"
+      ],
+      "sensitive" : "money",
+      "summary" : "Loads the next page of the wallet's collectibles; on failure replies on <event>(page) with the page it was given."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "payments.cardCollections",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Resolves to the gift collections eligible for wallet card backgrounds that the cached gift store has, in configuration order: records with key (the collection id for openColorCollection) and title (the gift title). Empty when none are available."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.receipt",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Watches the transaction, purpose, gift, associated peers and appearance. Includes the transaction date and stock sale dates as Unix seconds, platform-formatted currency amounts, the gift message as raw text with its entities (type, UTF-16 offset and length) and now (server time); publishes again once the deadline passes."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.walletRecipients",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Provides the address being looked up, resolving, resolveFailed, searchingLocal, searchingRemote, resolvingPeerId and the recent, local and remote peer lists. Peers carry id, title, avatar, optional username and wallet address, and the facts of the mark beside the name (scam, fake, verified, premium, emojiStatus, verificationIcon). A resolved recipient carries address, optional displayName and optional owner peer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.searchRecipients",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query"
+      ],
+      "sensitive" : "money",
+      "summary" : "Starts resolving and searching for the trimmed query; an unchanged query does nothing."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "payments.transferLink",
+      "optional" : 0,
+      "parameters" : [
+        "text"
+      ],
+      "sensitive" : "money",
+      "summary" : "Parses a TON link into its address, optional amount and optional comment."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "payments.transferAddress",
+      "optional" : 0,
+      "parameters" : [
+        "text"
+      ],
+      "sensitive" : "money",
+      "summary" : "Returns the wallet engine's normalized mainnet address, or nil when it cannot be parsed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.prepareOnramp",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Check available providers and prepare a purchase for the bound address. Reports ready, unavailable or failed to buyResult."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.starsInvoice",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Invoice or chat subscription, merchant and live Stars balance for the bound purchase."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.payStars",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Submit the current invoice once. Sends payment(result) even when the checkout closes with a pending payment."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.createWallet",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Authorizes key creation in the bound wallet session and sends walletCreated or createFailed(error), nil on cancellation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.resetWalletTooltip",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Resets the account's Gram tip after replacement and sends walletTooltipReset."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.checkout",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "The bound invoice form with merchant, prices, requested information, shipping options and method title. Credentials remain private."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.selectShipping",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "index"
+      ],
+      "sensitive" : "money",
+      "summary" : "Selects a validated shipping option for the current order."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.savePaymentMethod",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "version",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "version"
+      ],
+      "sensitive" : "money",
+      "summary" : "Marks a newly selected payment method for saving if its version is still current."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.preparePayment",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Checks the bound credentials and provider liability. Sends prepared(status, merchant, provider)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.submitPayment",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "tip",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "acceptLiability",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "tip",
+        "acceptLiability"
+      ],
+      "sensitive" : "money",
+      "summary" : "Sends the prepared payment and reports payment(status, detail, message)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.walletRequest",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Bound TON Connect permissions, messages, signing content, fees and input gate. Root and preview share the same request."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.approveWalletRequest",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "notices",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "notices"
+      ],
+      "sensitive" : "money",
+      "summary" : "Authorizes only the bound request after the input delay. Takes the localized success and failure notices."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.rejectWalletRequest",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Rejects the pending wallet request once and closes its sheet."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.walletApps",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Live wallet sessions with decimal IDs, connection status, manifests and icon availability."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.disconnectWallet",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Disconnects the identified wallet session or all if omitted. Sends disconnected(ok) after checking the session list."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.walletCard",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Live bound peer card with peerId, accountPeerId, name, balance in nanograms, address and the current account walletAddress."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.staking",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "active",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "mode",
+        "active"
+      ],
+      "sensitive" : "money",
+      "summary" : "Live pool position, balance, fiat and deposit reserve. History adds withdrawal requests. Active screens request network updates. Empty mode disables the subscription."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.refreshStaking",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Refreshes the current wallet staking position."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "payments.submitStake",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "withdraw",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "amount",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "all",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "withdraw",
+        "amount",
+        "all"
+      ],
+      "sensitive" : "money",
+      "summary" : "Authorizes a stake or withdrawal of a positive nanogram amount in the bound form. Reports failures via stakingResult(code, required)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.walletRate",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Live selected fiat currencySymbol and unitsPerGram, nil when the rate is unavailable."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.walletBalance",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Available on-chain wallet balance in nanograms, or nil when unavailable."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.billing",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Source: billing countries as unsorted records with ISO id and display title, and the current Gregorian month and full year as month and year. The calendar updates on day and time zone changes."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.requestedInfo",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "The checkout's requested field flags, saved shipping and contact information, and the field the user opened."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "payments.countries",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Source: the bundled shipping countries in resource order. Each record has id (the ISO country code) and title (the country name in the language of the app)."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "payments.validate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "request"
+      ],
+      "sensitive" : "money",
+      "summary" : "Validates shipping and contact information for the invoice. Pass a record with id (a new integer for each submission), saveInfo, and info (address1, address2, city, region, country, postcode, name, email, phone). Nil address1 means no shipping address, and nil contact fields were not requested. Resolves to the id; return it with ui.done to deliver the validated information to checkout. Fails with shippingNotAvailable, stateInvalid, postcodeInvalid, cityInvalid, nameInvalid, emailInvalid, phoneInvalid, or generic. time.cancelAwaits() or closing the screen cancels validation."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "payments.tokenize",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "card",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "card"
+      ],
+      "sensitive" : "money",
+      "summary" : "Exchanges a validated card for a provider token with the checkout's Stripe or SmartGlocal configuration. Card contains number as unspaced digits, month and year as two-digit strings, cvc, and optional name, country and zip. Resolves to the token record, or nil when the provider returned none. The token contains provider data and details with brand and either Stripe last4 or SmartGlocal maskedNumber and numericSuffix. Fails with a record holding a displayable message, or with failed when there is none to show or it would echo the card. time.cancelAwaits() or closing the screen cancels the request."
+    }
+  ],
+  "name" : "payments",
+  "summary" : "Checkout validation and provider tokens scoped to the current invoice."
+}

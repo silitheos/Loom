@@ -1,0 +1,187 @@
+meta host = "StarsUI.StarSubscriptionPage"
+meta aboveNativesInScrolls = true
+meta presentation = "modal"
+meta button = "Star.SubScreen.Action.Renew"
+meta buttonState = "button"
+meta ready = "subscription"
+meta width = 340
+meta analytics = "stars.subscription"
+
+import amounts from "telegram:amounts"
+import app
+import dates from "telegram:dates"
+import navigate
+import stars
+import text
+import ui
+import people from "telegram:people"
+
+state subscriptionId = ""
+state subscription = nil from stars.subscription(subscriptionId)
+state locale = nil from app.locale()
+state button = ["enabled": false]
+state finished = false
+
+func isBot(s) = s.peer.kind == "bot"
+func peerName(s) = people.readyTitle(s.peer)
+func heroImage(s) = s.photo ?? (s.peer.avatar == "" ? "" : s.peer.avatar + ":letters:20")
+
+func hasEnded(s) = s.status == "expired" || (s.status == "cancelled" && s.renewDate <= app.now())
+func dateLabel(s) = l10n(s.status == "active" ? "Star.SubScreen.Row.Renew" : hasEnded(s) ? "AIAssistant.ChatContents.Expired" : "Wallet.TransactionController.Expires")
+
+func action(s, ended) {
+    if ended { return "Star.SubScreen.Action.Renew" }
+    if s.status == "active" && isBot(s) { return "Star.SubScreen.Action.Bot" }
+    if s.refulfil { return "Star.SubScreen.Action.Join" }
+    return s.status == "active" ? "Star.SubScreen.Action.Open" : "Star.SubScreen.Action.Renew"
+}
+
+func subscriptionButton(s, ended) {
+    let renewable = !ended || (s.inviteHash ?? "") != ""
+    return ["title": action(s, ended), "loading": false, "enabled": renewable, "hidden": !renewable, "collapsed": !renewable]
+}
+
+on change(name) {
+    if name == "subscription" && !finished {
+        button = subscription == nil ? ["enabled": false] : subscriptionButton(subscription, hasEnded(subscription))
+    }
+}
+
+on openPeer() {
+    if !finished {
+        finished = true
+        navigate.chat(subscription.peer.id)
+        ui.done()
+    }
+}
+
+on cancel() {
+    if !finished && subscription.status == "active" && !subscription.refulfil {
+        finished = true
+        stars.setSubscriptionCancelled(subscription.id, true)
+        ui.toast(l10n("Star.SubScreen.Cancelled.Alert"))
+        ui.done()
+    }
+}
+
+on primary() {
+    if button.enabled && !finished {
+        if hasEnded(subscription) {
+            button = subscriptionButton(subscription, true)
+            if !button.enabled { return }
+            finished = true
+            navigate.invite(subscription.inviteHash)
+            ui.done()
+        } else {
+            finished = true
+            let peerId = subscription.peer.id
+            if subscription.refulfil {
+                button = [...button, "enabled": false, "loading": true]
+                try { await stars.fulfilSubscription(subscription.id) } catch err {
+                    finished = false
+                    emit("change", "subscription")
+                    if err != "cancelled" { ui.info(l10n("UnknownError")) }
+                    return
+                }
+            } else if subscription.status == "cancelled" {
+                stars.setSubscriptionCancelled(subscription.id, false)
+            }
+            navigate.chat(peerId)
+            ui.closeModals(true)
+        }
+    }
+}
+
+on link(url) { navigate.link(url) }
+
+component SubscriptionNote(text, color = "listGray") {
+    TintedLabel(text: text, font: 13, ink: color).textAlign(.center).padding(h: 34, v: 15)
+}
+
+func subscriptionLabelWidth(width) = max(1, width / 1.5 - 40)
+func subscriptionLabelColumn(labels) = reduce(labels, 0, (largest, label) => max(largest, label.width ?? 0)) + 20
+func subscriptionValueWidth(width, column, peer) = max(1, width - 2 * infoInset - column - 20 - (peer ? 25 : 0))
+func subscriptionRowHeight(label, value) = (label.height ?? 0) + 8 + (value.height ?? 0)
+
+func measured(spans, width, lines) {
+    let size = text.measure(spans, 13, width, lines)
+    return ["width": size[0], "height": size[1]]
+}
+
+component SubscriptionDetails(s, width = 340) {
+    let peerLabel = l10n(isBot(s) ? "Star.SubScreen.Row.SubBot" : "Star.SubScreen.Row.Sub")
+    let peer = [["id": "peer", "label": peerLabel, "value": peerName(s)]]
+    let product = s.title == nil ? [] : [["id": "product", "label": l10n("Star.SubScreen.Row.Sub"), "value": s.title]]
+    let dateRows = [
+        ["id": "subscribed", "label": l10n("Star.SubScreen.Row.Subd"), "value": dates.fullDate(s.date)],
+        ["id": "renews", "label": dateLabel(s), "value": dates.fullDate(s.renewDate)]
+    ]
+    let rows = peer + product + dateRows
+    let labelWidth = subscriptionLabelWidth(width)
+    let labels = map(rows, row => measured([["text": row.label ?? ""]], labelWidth, nil))
+    let column = subscriptionLabelColumn(labels)
+    let values = map(rows, row => measured([row.id == "peer" ? ["text": row.value ?? "", "weight": "medium"] : ["text": row.value ?? ""]],
+        subscriptionValueWidth(width, column, row.id == "peer"), row.id == "peer" ? 1 : nil))
+    let heights = map(range(count(rows)), index => subscriptionRowHeight(labels[index], values[index]))
+    VStack(spacing: 0) {
+        StarsSubscriptionTable(rows: rows, labels: labels, values: values, heights: heights, column: column, avatar: s.peer.avatar)
+    }.padding(h: infoInset)
+}
+
+component SubscriptionPrice(amount) {
+    StarsSubscriptionPrice(amount: amount)
+}
+
+component SubscriptionHero(s) {
+    let amount = amounts.stars(s.amount, s.amountNanos)
+    ZStack(alignment: .topLeading) {
+        StarsScene(role: "receipt", id: "hero-scene")
+        VStack(spacing: 0, alignment: .center) {
+            Spacer().frame(height: 20)
+            if s.photo != nil {
+                StarsSubscriptionHeroPhoto(image: s.photo).id("heroPhoto")
+            } else {
+                ZStack(alignment: .bottomTrailing) {
+                    Picture(name: heroImage(s)).frame(width: 80, height: 80).accessibility(role: "none")
+                    Picture(name: "icon.avatarStarBadgeLarge").offset(x: 4).accessibility(role: "none")
+                }.frame(width: 80, height: 80).id("heroAvatar")
+            }
+            Spacer().frame(height: 10)
+            Label(text: l10n("Star.SubScreen.Title"), role: .titleMedium).textAlign(.center).selectable().padding(h: infoInset)
+                .accessibility(l10n("Star.SubScreen.Title"), role: "staticText", value: peerName(s) + ", " + l10n("Star.SubScreen.Price", amount)).id("heroTitle")
+            Spacer().frame(height: 5)
+            SubscriptionPrice(amount: amount)
+            Spacer().frame(height: 2)
+        }.fillWidth().aboveNatives().id("hero-content")
+        HStack(spacing: 0) {
+            SheetIconButton(image: "icon.glassClose")
+                .accessibility(l10n("VoiceOver.Common.Close"), role: "button")
+                .onTap { ui.done() }
+                .id("dismiss")
+            Spacer()
+        }.padding(h: 10, top: 7).fillWidth().aboveNatives().id("hero-chrome")
+    }.fillWidth().id("hero")
+}
+
+FillScreen(bottom: 10) {
+    if subscription != nil {
+        SubscriptionHero(s: subscription).fillWidth()
+        Spacer().frame(height: 10)
+        SubscriptionDetails(s: subscription)
+        Label(text: l10n("Star.Transaction.Tos"), role: .text, tone: .muted).accessibility(role: "").textAlign(.center)
+            .markdown().id("terms").onLink { emit("link", url) }.padding(h: 34, v: 15).fillWidth()
+        if subscription.status == "active" {
+            SubscriptionNote(text: l10n("Star.SubScreen.Status.Active", dates.mediumDate(subscription.renewDate, floor(app.now()), locale == nil ? nil : locale.dates))).fillWidth()
+            if !subscription.refulfil {
+                HStack(spacing: 0) {
+                    Label(text: l10n("Star.SubScreen.Status.Active.Cancel"), role: .textMedium, tone: .destructive)
+                        .textAlign(.center).id("cancel").accessibility(role: "link").pressOpacity(1).onTap { emit("cancel") }
+                }.justify(.center).pixelCenter("round").padding(h: 34, v: 15).fillWidth()
+            }
+        } else if subscription.status == "cancelled" {
+            SubscriptionNote(text: l10n("Star.SubScreen.Status.Cancelled"), color: "red").fillWidth()
+        } else {
+            SubscriptionNote(text: l10n("Star.SubScreen.Status.Expired"), color: "secondary").fillWidth()
+        }
+    }
+}

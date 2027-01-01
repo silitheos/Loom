@@ -1,0 +1,8 @@
+{
+  "binding" : "PremiumUI.PremiumFeaturePages",
+  "functions" : [
+
+  ],
+  "name" : "premiumPages",
+  "summary" : "The videos, stickers and actions of the Premium feature pages."
+}

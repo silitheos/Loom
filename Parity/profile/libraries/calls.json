@@ -1,0 +1,781 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.room",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "messages",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "messages"
+      ],
+      "summary" : "Source: the call as raw facts, with the newest `messages` comments: width and height of the call window, title, peer (the chat: peerId, title, avatar, isCreator, isChannel), hasChat, participantCount, isCreator, videoAllowed, isRecording, isStream, isConference, scheduleTimestamp, subscribedToScheduled, callStartedAt, networkState, isMuted, mutePermission (nil when nobody muted the user), raisedHand, canManageCall, hasVideo, hasScreencast, screencastDevice, sharingFailed, presentationEndpoint, hasMessagesSetting, commentsEnabled, windowIsFullscreen, windowPinned, windowShown (the window is on screen, false once it is closed), encryptionKeyEmoji, reactionsReady, the limits, account (the peer the user joined as), participants in server order with their mute, volume, speaking, camera and screen facts, invited peers, activeVideos (endpoint, mode main or list, order of arrival), messages with spans, and captions (speaker audio source and text). The document derives everything it shows."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.levels",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: microphone levels about ten times a second while the window is visible: own (the user) and peers (a record of peer id to level)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.connection",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: one record for every update of the call state, mute state or removability, while the window is open or closed: revision (counts the updates), networkState (connected or connecting), scheduled (the call has not started), canBeRemoved (the call has ended and its window is closing) and disableSounds (the user left through a path that silences the call sounds)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.leave",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "terminate",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "terminate"
+      ],
+      "summary" : "Leaves the group call; when terminate is true and the user can manage the call, ends the call for all participants."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.toggleSpeaker",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Toggles the local participant's microphone mute state and updates any open screen capture picker."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.startVoiceChat",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Starts a scheduled voice chat immediately (for call managers)."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "calls.toggleReminder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "subscribe",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "subscribe"
+      ],
+      "summary" : "Subscribes or unsubscribes from the start notification of a scheduled voice chat; resolves to nil once saved and fails when the server refuses it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.stopRecording",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Stops an active call recording on the server. Confirm with groupCallScreen.confirm first."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.invitePeer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Directly invites the peer with the given decimal peer id string to join the call."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "calls.removeParticipant",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Removes the confirmed participant from the current group, or bans them from reading when the chat is a channel or supergroup."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.sendMessage",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "text",
+        "entities"
+      ],
+      "summary" : "Sends a formatted text message with rich text entities to the group call and closes the composer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.loadMore",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Requests the next page of group call participants when scrolled near the bottom."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.raiseHand",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "raised",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "raised"
+      ],
+      "summary" : "Raises the user's hand in a muted voice chat when raised is true, or lowers it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.sendStripReaction",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "reaction",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "from",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "reaction",
+        "from"
+      ],
+      "summary" : "Sends a reaction picked in the strip: reaction is a record with emoji (builtin) or fileId (custom emoji), from its window rect [x, y, width, height] or nil; the flight starts on reactionSent."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.mutePeer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "muted",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "muted"
+      ],
+      "summary" : "Mutes or unmutes a participant, for everyone when the user manages the call."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.setVolume",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "volume",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "final",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "volume",
+        "final"
+      ],
+      "summary" : "Sets a participant's playback volume (10000 is 100%); final stores it on the server."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.removeFromCall",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Removes a participant or a pending invitation from the call."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.discardInvite",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Discards a pending conference invitation."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.devices",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Reports camera, input and output device lists with id and title. Cameras and inputs also carry isConnected and isSuspended. The defaultCamera and defaultInput fields are the system default IDs or nil, and selected stores the saved camera, input and output IDs or nil. Updates when devices are plugged in or the settings change."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.setDevice",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "id"
+      ],
+      "summary" : "Chooses the device calls use: kind is \"camera\", \"input\" or \"output\", id a device id from calls.devices or \"\" for Default."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.requestAccess",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Asks macOS for camera and microphone access when the app does not have it yet, as Call Settings does when it opens."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.inputLevel",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "deviceId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "deviceId"
+      ],
+      "summary" : "Source: emits the microphone peak divided by the reference amplitude for the input device UID. A peak can exceed 1. Pass an empty string to stop listening and emit 0."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.captureDefaults",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Saved camera and screen source identifiers on this device."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.setCaptureSource",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Remember a camera or screen capture source on this device."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.setCaptureMicrophone",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Remember whether the microphone is on when sharing."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.groupSettings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Live call, participant identities, recording, moderation and audio settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.groupCaptions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Live caption availability and enabled state on the active call."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.setGroupTitle",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "force",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "force"
+      ],
+      "summary" : "Edit the active call title or commit the last edit."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.joinGroupAs",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Reconnect to the active call using a different identity."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.setGroupComments",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "summary" : "Set whether participants can send messages."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.recordGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "record",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "portrait",
+          "nullable" : true,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "record",
+        "title",
+        "portrait"
+      ],
+      "summary" : "Start or stop recording, with an optional title and optional video orientation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.muteNewMembers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "muted",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "muted"
+      ],
+      "summary" : "Change the default mute state of new participants."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.setInputMode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "mode"
+      ],
+      "summary" : "Use none, always or pushToTalk for microphone input."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.setNoiseSuppression",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "summary" : "Update noise suppression in voice call preferences."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.setGroupCaptions",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "summary" : "Enable or disable local captions on the active call."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "calls.resetGroupLink",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "bool",
+      "summary" : "Revoke the active call's speaker link. Returns true only after the server issues a different link."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "calls.endGroup",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "End the active group call for everyone."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.recent",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "limit"
+      ],
+      "summary" : "Live account call history in engine order with hidden chats omitted, from the newest `limit` calls. Each group has an opaque id and messageIds, a peer, incoming flag, action, first call details and timestamp. Reports the limit it answers and more while older calls exist. Increase limit up to 5000."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "calls.redial",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Calls a visible history entry or joins its conference. Errors include flood, generic, doesNotExist and failed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.deleteRecent",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "messageIds",
+          "nullable" : false,
+          "type" : "[string]"
+        },
+        {
+          "name" : "forEveryone",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "messageIds",
+        "forEveryone"
+      ],
+      "summary" : "Deletes call messages from observed groups locally or for everyone."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "calls.clearRecent",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "forEveryone",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "forEveryone"
+      ],
+      "summary" : "Deletes the whole call history of the account, for everyone when asked, hidden chats included. Goes on when the page closes. Fails with failed when Telegram refuses or can't be reached."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.newConference",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the new call picker and creates the selected conference or invitation."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "calls.joinConference",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "conference",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "conference"
+      ],
+      "summary" : "Looks up an opaque conference id and opens or joins the call. Fails with notFound if it ended."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "calls.revokeConferenceLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "conference",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "link",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "conference",
+        "link"
+      ],
+      "summary" : "Revokes the creator's conference link and returns the replacement listener link."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "calls.rate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "call",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "stars",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "comment",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "userInitiated",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "logs",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "call",
+        "stars",
+        "comment",
+        "userInitiated",
+        "logs"
+      ],
+      "summary" : "Rates a finished call (call is an opaque call id, stars 1-5) with comment, as the app's call feedback does; with logs true the call's technical log is sent along, and a non-empty comment is also sent to Telegram's feedback chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "calls.displayAs",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Reports the account and eligible call identities with names, avatars, verification flags and subscriber counts, plus the target chat type. Updates when the available identities change."
+    }
+  ],
+  "name" : "calls",
+  "summary" : "Call devices of this Mac, call feedback, and choosing how to appear when joining or starting a group video chat, and joining a conference call from an invitation."
+}

@@ -1,0 +1,15 @@
+{
+  "width": 410,
+  "height": 30,
+  "scenarios": {
+    "box": {
+      "state": {"width": 410, "height": 30, "placement": 3}
+    },
+    "box-focused": {
+      "state": {"width": 410, "height": 30, "placement": 3, "open": true, "query": "Alice"}
+    },
+    "header": {
+      "state": {"width": 410, "height": 30, "placement": 1}
+    }
+  }
+}

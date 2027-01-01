@@ -1,0 +1,54 @@
+{
+  "binding" : "SettingsUI.PasskeyList",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "passkeys.initial",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "security",
+      "summary" : "Source: the passkeys supplied when the modal opened. Each record has id (credential id), name (device name), date (full localized creation date), and emojiId (the custom emoji file id, or nil)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "passkeys.create",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "attempt",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "attempt"
+      ],
+      "sensitive" : "security",
+      "summary" : "Source: pass zero to stay idle or cancel. Increase attempt to fetch registration options, ask macOS to create the credential, then register it with Telegram. Publishes the attempt, status (created, cancelled, or failed), and the new passkey row on success. Closing the screen cancels any unfinished step."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "passkeys.delete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "security",
+      "summary" : "Revokes the passkey with this credential id after the screen has confirmed it; resolves to true when the server deleted it and false when it refused. Await it directly and show the wait on the passkey's row."
+    }
+  ],
+  "name" : "passkeys",
+  "summary" : "Lists and manages the sign-in passkeys for the account that opened this modal."
+}

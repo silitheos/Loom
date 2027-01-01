@@ -1,0 +1,56 @@
+meta presentation = "modal"
+meta button = "GroupCall.Join.Title"
+meta returnKey = "primary"
+meta analytics = "group_call.conference_invitation"
+requires account
+
+import ui
+import people from "telegram:people"
+
+state hasInviter = false
+state participants = []
+state submitted = false
+
+func participantName(peer) = peer.user == nil ? (peer.title ? peer.title : " ") : people.shortName(peer.user)
+
+func participantNames() {
+    let shortNames = map(participants, p => participantName(p))
+    return map(participants, (p, i) => i < 2 && (p.user.lastName ?? "") != "" && count(shortNames, name => name == shortNames[i]) > 1 ? people.longName(p.user) : shortNames[i])
+}
+func participantAvatars() = map(slice(participants, 0, 3), p => "peer:" + p.id + ":letters:" + str(35 / 3 + 3))
+
+func joinedText(names) = count(names) == 0 ? l10n("GroupCall.Join.None") : count(names) == 1 ? l10n("GroupCall.Join.Single", names[0]) : count(names) == 2 ? l10n("GroupCall.Join.Double", names[0], names[1]) : l10n("GroupCall.Join.Multiple", names[0], names[1], l10nPlural("GroupCall.Join.Multiple.Others", count(names) - 2))
+
+on primary() {
+    if !submitted {
+        submitted = true
+        ui.done(true)
+    }
+}
+
+FillScreen(bottom: 0) {
+    if hasInviter {
+        ZStack(alignment: .topLeading) {
+            VStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    ZStack {
+                        Surface(role: .accent, shape: .smoothCapsule) {}.frame(width: 80, height: 80)
+                        Icon(name: "theme:Icon_JoinGroupCall:accentText")
+                    }
+                }.padding(top: 15, bottom: 15)
+                Label(text: l10n("Call.GroupCall"), role: .heading).textAlign(.center).padding(h: infoInset, bottom: 10).fillWidth()
+                Label(text: l10n("GroupCall.InviteLinks.Invited")).markdown("medium").textAlign(.center).padding(h: infoInset, bottom: 10).fillWidth()
+                VStack(spacing: 0) { Separator().frame(height: 1).fillWidth() }.padding(h: infoInset, bottom: 19).fillWidth()
+                let avatars = participantAvatars()
+                if count(avatars) > 0 {
+                    VStack(spacing: 0) {
+                        AvatarStack(images: avatars, size: 35, step: 15, cut: 15).id("avatars")
+                    }.padding(bottom: 20)
+                }
+                Label(text: joinedText(participantNames())).markdown("medium").textAlign(.center).padding(h: infoInset, bottom: 20).fillWidth().id("joined")
+            }.fillWidth().pixelCenter("round")
+            SheetIconButton(image: "icon.glassClose", hardImage: true).margin(top: 10, leading: 10)
+                .accessibility(l10n("VoiceOver.Common.Close"), role: "button").onTap { ui.done() }.id("close")
+        }.fillWidth()
+    }
+}

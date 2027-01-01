@@ -1,0 +1,180 @@
+meta analytics = "peer_info.media.saved_chats"
+meta background = "card"
+meta ready = "data"
+meta priority = "medium"
+meta title = " "
+meta host = "ChatListUI.DialogAvatars"
+requires account
+
+import nameMark from "telegram:peerStatus"
+import peers
+import account
+import savedMessages
+import navigate
+import app
+import ui
+import "./chatlist.saved-peer.view.loom"
+import "./chatlist.shared.loom"
+import people from "telegram:people"
+import names from "telegram:names"
+
+state data = ["ready": false, "items": []] from savedMessages.list()
+state search = ["active": false, "query": "", "responder": false]
+state freezeSince = 0 from account.config("freeze_since_date")
+state matches = ["query": "", "items": []] from savedMessages.search(search.query)
+state marks = [] from peers.get(map(matches.items, "id"))
+state limits = nil from account.limits()
+state purchaseBlocked = nil from account.config("premium_purchase_blocked")
+state menuId = ""
+state deleteId = ""
+
+func isMyNotes(chat) = chat.id == data.accountPeerId
+
+func titleOrSpace(title) = (title ?? "") == "" ? " " : title
+
+on savedToggleSearch() {
+    emit("savedEditSearch", !search.active, "", false)
+}
+
+on savedEditSearch(active, query, responder) {
+    if query != search.query { matches = ["query": "", "items": []] }
+    search = ["active": active, "query": query, "responder": responder]
+}
+
+func found() {
+    let renamed = map(filter(data.items, chat => chat.isSelf == true || chat.anonymous == true), chat => ["id": chat.id, "title": savedPeerTitle(chat), "avatar": savedPeerAvatar(chat), "renamed": true])
+    let ids = map(renamed, "id")
+    return names.matching(renamed, "title", matches.query) + filter(matches.items, peer => !contains(ids, peer.id))
+}
+
+func searchTitle(peer) = peer.user == nil ? titleOrSpace(peer.title) : people.longName(peer.user)
+
+func pinAction(chat) = chat.pinned ? "unpin" : "pin"
+
+func menuItems(chat) = filter([
+    data.privateSpace ? chatMenuEntry(l10n("HiddenChats.ShowInMainList"), "unhide", "menu_show") : nil,
+    data.privateSpace ? chatMenuSep() : nil,
+    isMyNotes(chat) ? chatMenuEntry(l10n("Account.OpenInWindow"), "window", "menu_open_with") : nil,
+    isMyNotes(chat) ? chatMenuSep() : nil,
+    chatMenuEntry(l10n(chat.pinned ? "ChatList.Context.Unpin" : "ChatList.Context.Pin"), pinAction(chat), chat.pinned ? "menu_unpin" : "menu_pin"),
+    chatMenuEntry(l10n("ChatList.Context.Preview"), "preview", "menu_eye"),
+    chatMenuSep(),
+    chatMenuDanger(l10n("ChatList.Context.Delete"), "delete", "menu_delete")
+], item => item != nil)
+
+on menu(id) {
+    let chat = find(data.items, chat => chat.id == id)
+    if chat != nil && (freezeSince ?? 0) == 0 {
+        menuId = id
+        app.chatListMenu("chat.saved_chats", "open")
+        ui.menu("picked", menuItems(chat))
+    }
+}
+
+on picked(action) {
+    let chat = find(data.items, chat => chat.id == menuId)
+    menuId = ""
+    if chat != nil && (freezeSince ?? 0) == 0 {
+        if action == "preview" { navigate.savedPreview(chat.id) }
+        if action == "window" && isMyNotes(chat) { navigate.savedWindow() }
+        if action == pinAction(chat) {
+            app.chatListMenu("chat.saved_chats", action)
+            try { await savedMessages.togglePin(chat.id) } catch err {
+                emit("pinRefused", err)
+            }
+        }
+        if action == "unhide" { savedMessages.unhide(chat.id) }
+        if action == "delete" {
+            deleteId = chat.id
+            app.chatListMenu("chat.saved_chats", "delete")
+            ui.confirm("deleteConfirmed", savedPeerTitle(chat), l10n("Chat.Context.DeleteSaved"), l10n("Confirm.Delete"))
+        }
+    }
+}
+
+on pinRefused(reason) {
+    if reason == "failed" {
+        ui.info(l10n("UnknownError"))
+    } else if limits != nil && !limits.premium && purchaseBlocked == false {
+        ui.alert(l10n("Premium.Limit.PinSavedChats.Info", reason, str(limits.max.pinnedSavedChats)), l10n("Premium.Limit.Increase"), "increaseLimit")
+    } else {
+        ui.toast(l10n("Premium.Limit.Reached"))
+    }
+}
+
+on increaseLimit() { navigate.premium("doubleLimits:dialog_pinned") }
+
+on deleteConfirmed() {
+    let id = deleteId
+    let chat = find(data.items, chat => chat.id == id)
+    deleteId = ""
+    if chat != nil && (freezeSince ?? 0) == 0 {
+        let title = l10n("Confirm.Delete")
+        let info = join(filter([savedPeerTitle(chat), l10n("Chat.Context.DeleteSaved")], text => text != ""), "\n\n")
+        try {
+            let confirmed = await ui.confirmDestructive(title, info, title)
+            if confirmed { savedMessages.delete(id) }
+        } catch err {}
+    }
+}
+
+on reorder(from, to) {
+    let items = reverse(data.items)
+    let pinned = filterEq(items, "pinned", true)
+    if from != to && from >= 0 && to >= 0 && from < count(pinned) && to < count(pinned) {
+        let reordered = chatListMoved(pinned, from, to)
+        data.items = reverse(reordered + filterEq(items, "pinned", false))
+        savedMessages.reorder(map(reordered, "id"))
+    }
+}
+
+component SavedChat(chat) {
+    //TODOLOOM(E-046) ChatListRow needs rich previews, sender lines, thumbnails and chat-list interaction parity.
+    let title = savedPeerTitle(chat)
+    ChatListRow(id: chat.id, avatar: savedPeerAvatar(chat), title: title, text: chat.text, spans: chat.spans, date: savedPeerDate(chat, data.clock), pinned: chat.pinned, muted: chat.muted)
+        .onTap { if chat.threadId != nil { navigate.savedChat(chat.threadId) } }
+}
+
+component SearchPeer(peer, mark) {
+    let badges = nameMark.rowBadges(mark?.nameMarks, false, env.reduceMotion || mark?.nameMarks.liteEmoji == true, true)
+    VStack(spacing: 0) {
+        PeerRow(id: "search-" + peer.id, avatar: peer.renamed == true ? peer.avatar : "peer:" + peer.id, title: searchTitle(peer), nameMarks: badges, height: 40, photo: 30, inset: 10)
+            .onTap { navigate.savedChat(peer.id) }
+        Spacer()
+        Separator().padding(leading: badges?.left.width > 0 ? 68 : 50)
+    }.frame(height: 40).fillWidth()
+}
+
+if search.query != "" {
+    if matches.query != search.query {
+        LoadingState().id("search-loading").accessibility(l10n("VoiceOver.Common.Loading"))
+    } else if count(found()) == 0 {
+        ScrollPage(role: .card) { SearchEmpty(query: matches.query).id("empty-search"); Spacer().frame(height: 0) }
+    } else {
+        let hasMarks = count(marks) != 0
+        let marksById = hasMarks ? groupBy(marks, item => item.id) : nil
+        ScrollPage(role: .card) {
+            List(spacing: 0) {
+                for peer in found() key peer.id {
+                    let mark = hasMarks && peer.renamed != true ? find(marksById == nil ? marks : marksById[peer.id], item => item.id == peer.id) : nil
+                    SearchPeer(peer: peer, mark: mark)
+                }
+            }
+        }
+    }
+} else {
+    let items = reverse(data.items)
+    let pinned = filterEq(items, "pinned", true)
+    let recent = filterEq(items, "pinned", false)
+    ScrollPage(role: .card) {
+        List(spacing: 0) {
+            if count(pinned) > 0 {
+                VStack(spacing: 0) {
+                    for chat in pinned key chat.id { SavedChat(chat: chat) }
+                        .onMove { emit("reorder", from, to) }
+                }.fillWidth()
+            }
+            for chat in recent key chat.id { SavedChat(chat: chat) }
+        }
+    }
+}

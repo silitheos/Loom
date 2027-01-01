@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.GiftPresentation",
+  "functions" : [
+
+  ],
+  "name" : "giftDetails",
+  "summary" : "The gift, its owner and the actions of an open collectible."
+}

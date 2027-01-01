@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletKeyAccess",
+  "functions" : [
+
+  ],
+  "name" : "walletKeys",
+  "summary" : "The keys and backups of the wallet."
+}

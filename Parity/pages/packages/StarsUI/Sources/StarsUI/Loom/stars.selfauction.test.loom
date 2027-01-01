@@ -1,0 +1,69 @@
+test "a model and a pattern produce a matching preview and header" {
+    set(limited: ["id": "limited", "palette": ["dark": false, "background": "#ffffff", "text": "#101010"]])
+    set(traits: [["kind": "backdrop", "center": 1, "edge": 2, "pattern": 3], ["kind": "pattern", "id": "42"], ["kind": "model", "sticker": "sticker:5"]])
+    handle("change", args: ["traits"])
+    expect(state("preview").model == "sticker:5")
+    expect(state("preview").backdrop == "uniqueGiftBackdrop:1,2,3,42,,h,96.0")
+    expect(state("preview").upgraded.sticker == "sticker:5")
+    set(rotation: 1)
+    handle("change", args: ["rotation"])
+    expect(state("preview").backdrop == "uniqueGiftBackdrop:1,2,3,42,f,h,96.0")
+}
+
+test "the plain gift is drawn from the sticker that the page was given" {
+    set(artwork: "sticker:7", limited: ["asset": "limited", "model": "fs_7", "key": "limited", "id": "gift.limited", "preview": true, "title": "Gift",
+        "palette": ["dark": false, "accent": "#0000ff", "background": "#ffffff", "text": "#101010", "filter": nil]])
+    handle("change", args: ["limited"])
+    expect(state("preview").limited.sticker == "sticker:7:still")
+    expect(state("preview").limited.id == "gift.limited")
+}
+
+test "a gift without models has no upgraded card" {
+    set(traits: [])
+    handle("change", args: ["traits"])
+    expect(state("preview").upgraded == nil)
+}
+
+test "the availability bar keeps the same inset on both sides" {
+    expect(element("availability").frame.x > 0)
+    expect(element("availability").frame.width == element("gifts").frame.width - element("availability").frame.x * 2)
+}
+
+test "a finished auction dismisses without launching a bid" {
+    set(auction: ["finished": true, "endDate": 100], now: 101, preview: ["ready": true, "limited": ["id": "gift"]])
+    handle("change", args: ["auction"])
+    expect(button.title == "Modal.OK")
+    handle("primary")
+    expectCall("navigate.giftAuction", count: 0)
+    expectCall("ui.done", count: 1)
+}
+
+test "an auction that is gone says so" {
+    scenario("gone")
+    set(button: ["enabled": true])
+    handle("primary")
+    expectCall("navigate.giftAuction", count: 1)
+    expectCall("ui.toast", args: ["Auction doesn't exist"], count: 1)
+}
+
+test "an auction that couldn't be opened isn't called gone" {
+    scenario("unopened")
+    set(button: ["enabled": true])
+    handle("primary")
+    expectCall("ui.toast", args: ["An error occurred, please try again later."], count: 1)
+}
+
+test "a cancelled opening of the auction is no refusal" {
+    scenario("cancelled")
+    set(button: ["enabled": true])
+    handle("primary")
+    expectCall("navigate.giftAuction", count: 1)
+    expectCall("ui.toast", count: 0)
+}
+
+test "the gifts left are written with a separator" {
+    set(auction: ["dropSize": 40, "totalRounds": 1500, "giftsLeft": 18340])
+    expect(contains(element("availability").text, formatNumber(18340) + " left"))
+    expect(contains(element("availability").text, formatNumber(41660) + " sold"))
+    expect(startsWith(element("auction-info").text, formatNumber(18340) + " gifts"))
+}

@@ -1,0 +1,171 @@
+{
+  "binding" : "EntertainmentUI.EmojiesLoomSession",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.closeMediaPicker",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Dismisses the current embedded media picker."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "emojiPanel.mediaSelection",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: watches the picker's external selection items (channel reactions, forum topic, QR studio, story reactions). Emits a list of records with kind (\"builtin\" or \"custom\"), key (emoji string or custom file id), type (\"normal\" or \"transparent\") and order (optional integer badge)."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "emojiPanel.isControlClick",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Returns true when the current interaction event has the Control modifier held, enabling developer context-menu entries."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.focusMediaSearch",
+      "optional" : 0,
+      "parameters" : [
+        "focused"
+      ],
+      "summary" : "Notifies the host when search focus changes so transparent popovers update window key focus and search command indicators."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.insertEmoji",
+      "optional" : 0,
+      "parameters" : [
+        "emoji",
+        "elementId"
+      ],
+      "summary" : "Delivers the tapped Unicode emoji and the window-space rect of elementId to the caller's sendEmoji handler."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.insertCustomEmoji",
+      "optional" : 0,
+      "parameters" : [
+        "itemId",
+        "packId",
+        "timeout",
+        "elementId"
+      ],
+      "summary" : "Delivers the tapped custom or animated emoji, status (with optional StarGift and expiration timeout in seconds or nil), reaction, topic icon, background icon or message effect to the caller, recording packId for scroll restoration on reappear."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.sendLargeReaction",
+      "optional" : 0,
+      "parameters" : [
+        "itemId",
+        "elementId"
+      ],
+      "summary" : "Performs haptic feedback and sends a large reaction for itemId anchored at elementId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.peekEmoji",
+      "optional" : 0,
+      "parameters" : [
+        "itemId"
+      ],
+      "summary" : "Starts the native press-and-hold quick preview handle for the animated or custom emoji under the pointer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.dragEmoji",
+      "optional" : 0,
+      "parameters" : [
+        "kind",
+        "itemId",
+        "dx",
+        "dy",
+        "ended"
+      ],
+      "summary" : "Forwards a drag move or drop of a \"unicode\" or \"animated\" emoji item to the caller's dragItem handler when dragging is enabled."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.copyPackEmoji",
+      "optional" : 0,
+      "parameters" : [
+        "itemId",
+        "packId",
+        "text",
+        "animated"
+      ],
+      "summary" : "Copies text to the clipboard, as an animated custom emoji of itemId (with packId) when animated is true."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.openEmojiSet",
+      "optional" : 0,
+      "parameters" : [
+        "packId"
+      ],
+      "summary" : "Opens Telegram's emoji set preview modal for the pack identified by packId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.exportSetAsset",
+      "optional" : 0,
+      "parameters" : [
+        "action",
+        "packId"
+      ],
+      "summary" : "Runs a Control-click developer tool action (\"copyThumb\" or \"saveAll\") on the emoji pack identified by packId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.exportMediaAsset",
+      "optional" : 0,
+      "parameters" : [
+        "action",
+        "itemId"
+      ],
+      "summary" : "Runs a Control-click developer tool action (\"copyThumb\") on the animated emoji item identified by itemId."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "emojiPanel.mediaTime",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Returns the current Core Animation media time in seconds, for keyframes that start at a given moment (since:), such as the picker's opening scale-in."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiPanel.mediaVisibility",
+      "optional" : 0,
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Tells the picker what happened: \"willAppear\", \"willDisappear\" (the picker itself; also ends the choosing-sticker activity), \"hostWillAppear\", \"hostWillDisappear\" (the picker around it) or \"prepare\" (the picker is about to open on another tab)."
+    }
+  ],
+  "name" : "emojiPanel",
+  "summary" : "The emoji picker behind entertainment.emojies: its taps, previews, drags, copies, pack sheets and selection."
+}

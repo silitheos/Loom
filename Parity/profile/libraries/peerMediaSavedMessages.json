@@ -1,0 +1,119 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peerMediaSavedMessages.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Streams the saved history or current search results. Returns ready, query, hasHistory and hasSearchResult (whether a page has arrived for each stream), isEmbeddedInProfile, bubbled, and rows (stable message and date row handles in the native history order)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerMediaSavedMessages.search",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query"
+      ],
+      "summary" : "Searches this peer's saved messages. An empty query clears the results and reloads the newest saved history. The state source streams loading and results."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerMediaSavedMessages.page",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "direction",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "direction"
+      ],
+      "summary" : "Loads an older or newer history window, keeping a visible message as the scroll anchor. Does nothing while searching."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerMediaSavedMessages.vote",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "options",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "submit",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "row",
+        "options",
+        "submit"
+      ],
+      "summary" : "Updates the selected options for a poll in the given row. Options are base64-encoded identifiers. Submit sends the vote, or retracts it when the list is empty. On failure sends savedVoteFailed(restriction) with ISO country codes, restrictToSubscribers and channelName, or nil for a generic error."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerMediaSavedMessages.closePoll",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "row"
+      ],
+      "summary" : "Closes the poll in the visible row after the chat row's stop-poll confirmation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerMediaSavedMessages.revealMedia",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "message",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "row",
+        "message"
+      ],
+      "summary" : "Reveals spoiler media for this message for the lifetime of the screen. The hosted row supplies the message key so albums reveal the clicked item."
+    }
+  ],
+  "name" : "peerMediaSavedMessages",
+  "summary" : "Shows the messages the current account saved from a particular peer, with search scoped to that peer's Saved Messages thread."
+}

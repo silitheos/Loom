@@ -1,0 +1,203 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "aiAgentProfile.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the custom agent profile as a record: ready, id, name, role, avatar (an agentAvatar: image name), animation (an agentAvatarAnim: media key while an animated emoji sticker is playing, or \"\"), instructionsPreview (first 140 trimmed characters with newlines replaced by spaces, or \"\"), speed (\"auto\", \"fast\", or \"deep\"), access (human-readable access summary), chatList (shown in the Telegram chat list), loaded (true once the first profile fetch completes), routines (records with key, title, desc, symbol, iconWidth, paused, isHook), groups (records with id, name, avatar, memberCount, isLead, onlyMember), and loadError (non-empty once if the initial profile fetch fails)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.message",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Closes the profile and opens the direct chat with this custom agent."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.edit",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Pushes the agent identity editor (avatar, name and instructions) onto the profile navigation stack."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.openRoutine",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Pushes the routine editor for the routine identified by key onto the profile navigation stack."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.toggleRoutine",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "key"
+      ],
+      "summary" : "Pauses or resumes the routine identified by key, updating the list optimistically and refreshing from the assistant. On failure, calls `on <event>(error)` with the error text."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.removeRoutine",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "key"
+      ],
+      "summary" : "Removes the routine identified by key; ask first with ui.confirm. Updates the list optimistically and refreshes from the assistant. On failure, calls `on <event>(error)` with the error text."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.addRoutine",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "draft",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "draft"
+      ],
+      "summary" : "Closes the profile and opens the agent's chat with draft in its input field."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.editInstructions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Pushes the agent instructions editor onto the profile navigation stack."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.setSpeed",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "speed",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "speed"
+      ],
+      "summary" : "Saves a new response speed (\"auto\", \"fast\", or \"deep\") for the custom agent. On failure, calls `on <event>(error)` with the error text."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.openAccess",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Pushes the agent's access permissions screen onto the profile navigation stack and updates the access summary when changed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.toggleChatList",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Toggles whether this agent's conversation is shown in the Telegram chat list."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.openGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the profile of the agent group with this numeric id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentProfile.delete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Permanently deletes this custom agent and closes the profile; ask first with ui.confirm. On failure, calls `on <event>(error)` with the error text."
+    }
+  ],
+  "name" : "aiAgentProfile",
+  "summary" : "Profile of a custom AI assistant agent: its identity, routines, settings, groups and deletion. Every function reads or modifies the user's local assistant agents, so only app-shipped screens may use them."
+}

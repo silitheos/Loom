@@ -1,0 +1,197 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsSettings.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the stored feed settings as a record with excludeArchive, filterIds (folder ids; empty means all channels), openAdded, forYouTranslateToLanguage (a language code; absent when translation is off) and forYouDoNotTranslateLanguages (language codes); the defaults (archive included, all channels, For You, translation off, no exceptions) until the server's settings are stored."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "newsSettings.languages",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Returns the translation languages as records with code and title (the language's name in the interface language), sorted by title, with the interface language first."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "newsSettings.defaultLanguage",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Returns the translation language to start with: the interface language's code when translation supports it, else en."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsSettings.interests",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: stored For You interest topics as a record with selectedIds and categories, or nil before data is stored."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "newsSettings.refreshInterests",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Fetches For You interest topics and completes when the fetch ends. The interests source publishes cached results."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsSettings.hiddenChannels",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "request"
+      ],
+      "summary" : "Source: a page of the channels hidden from For You for request (a record with query, offset (\"\" for the first page) and attempt; nil is idle), emitting a record with attempt, items (records with peerId, title, avatar (a peer image name) and status), nextOffset (nil at the end), count and failed."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "newsSettings.setArchive",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "include",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "include"
+      ],
+      "summary" : "Includes (true) or excludes (false) archived channels in the Added feed: sends the Added feed's sources with the next feed request and reloads it."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "newsSettings.setFolders",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "[int]"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Limits the Added feed to the chat folders with these ids (an empty list means all channels) and reloads it."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "newsSettings.setTranslation",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "language",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "exceptions",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "language",
+        "exceptions"
+      ],
+      "summary" : "Turns the For You translation on to language (a code) or off (nil), with exceptions (language codes that are never translated)."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "newsSettings.setChannelHidden",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "hidden",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "hidden"
+      ],
+      "summary" : "Hides the channel with this peer id from For You or shows it again; throws \"limit\" or \"failed\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "newsSettings.setInterests",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "[int]"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Saves the selected For You interest topics (topic ids)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsSettings.view",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the feed view mode as an int (0 compact, 1 expanded): the reader's mode while the reader is shown, else the list's."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsSettings.setView",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "mode"
+      ],
+      "summary" : "Sets the feed view mode (0 compact, 1 expanded): the reader's mode while the reader is shown, else the list's display mode."
+    }
+  ],
+  "name" : "newsSettings",
+  "summary" : "The News feed settings (news.settings): the Added feed's sources (archived channels and chat folders), the For You translation, the channels hidden from For You and the interest topics, read and changed through engine.feed."
+}

@@ -1,0 +1,307 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "channelAdmin.info",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "adminId"
+      ],
+      "returnType" : "record",
+      "summary" : "Watches chat peerId and member adminId for admin rights editing."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "channelAdmin.update",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "rights",
+          "nullable" : true,
+          "type" : "list"
+        },
+        {
+          "name" : "rank",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "guardBot",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "adminId",
+        "rights",
+        "rank",
+        "guardBot"
+      ],
+      "summary" : "Sets adminId's rights (nil dismisses), rank and guard-bot state in peerId and fails with the error code."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "channelAdmin.addMember",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "adminId"
+      ],
+      "summary" : "Adds adminId to peerId before promotion and fails when they cannot be added."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "channelAdmin.joinRequests",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "adminId",
+        "on"
+      ],
+      "summary" : "Sets join-request processing by guard bot adminId in peerId and fails when Telegram refuses."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "channelAdmin.addGroupAdmin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "adminId"
+      ],
+      "summary" : "Promotes adminId in basic group peerId and fails with the error code."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "channelAdmin.removeGroupAdmin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "adminId"
+      ],
+      "summary" : "Dismisses adminId in basic group peerId and fails when Telegram refuses."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "channelAdmin.upgrade",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "rights",
+          "nullable" : true,
+          "type" : "list"
+        },
+        {
+          "name" : "rank",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "guardBot",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "adminId",
+        "rights",
+        "rank",
+        "guardBot"
+      ],
+      "summary" : "Upgrades basic group peerId to a supergroup and applies adminId's rights and fails with the error code."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "channelAdmin.checkTransfer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "adminId"
+      ],
+      "summary" : "Checks ownership transfer availability to adminId and fails with the error code."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "channelAdmin.upgradeForTransfer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "event"
+      ],
+      "summary" : "Upgrades basic group peerId for ownership transfer and replies on event(code, newPeerId)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "channelAdmin.transfer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "desc",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "errors",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "adminId",
+        "event",
+        "title",
+        "desc",
+        "errors"
+      ],
+      "summary" : "Prompts for password and transfers ownership of peerId to adminId, replying on event()."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "channelAdmin.twoStep",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens Two-Step Verification settings at the root of navigation."
+    }
+  ],
+  "name" : "channelAdmin",
+  "summary" : "Editing one administrator of a group or channel."
+}

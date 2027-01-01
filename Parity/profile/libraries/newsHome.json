@@ -1,0 +1,248 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsHome.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Streams the feed display mode as a record with mode (0 compact, 1 expanded)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.selectTab",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "index"
+      ],
+      "summary" : "The tab at index (0 For You, 1 Added) was picked, by a tap on its title or a page swipe: switches the feed to it, or scrolls the current feed to the top when index is already the current tab."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.reloadFeed",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Reloads the current tab's feed from the server, showing its loading skeleton and scrolling it to the top."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.markAllRead",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Marks every post of the Added feed as read."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.setMode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "mode"
+      ],
+      "summary" : "Saves the feed display mode (0 compact, 1 expanded) and restyles the posts of every feed; the reader switches every row in one frame around the post being read."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.prepareMode",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "The pointer is over the reader's mode button: measures off the main thread the posts the other display mode would show around the post being read, so a click switches without building anything on the main thread."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.search",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text"
+      ],
+      "summary" : "Sends the search field's trimmed text to the open News search panel (news.search), as legacy SearchInteractions' text callback."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.searchState",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "focused",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "animated",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "focused",
+        "animated"
+      ],
+      "summary" : "The search field entered (true) or left (false) its focus state: opens the News search panel over the feeds, or closes it and returns to the feed, as legacy SearchInteractions' state callback."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.searchResponder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "responder",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "responder"
+      ],
+      "summary" : "The search field gained or lost the keyboard focus: marks the account as in global search while it has it (legacy responderModified, context.isInGlobalSearch)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.openSettings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the News feed settings (news.settings): the Added feed's sources, the For You translation, the hidden channels and the interests."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsHome.reading",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the avatar image name of the channel whose post is at the reader's reading position (the post crossing the upper third of the reader), or nil while no reader is shown or no post is there."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.jumpToPost",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "identity",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "identity"
+      ],
+      "summary" : "Scrolls the reader to the post with this identity, landing its top just below the reader's visible top, then highlights it."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsHome.readerMatches",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query"
+      ],
+      "summary" : "Searches the reader feed and returns the query and match count, with a nil count for a failed request."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.prepareChannel",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "identity",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "identity"
+      ],
+      "summary" : "Prepares off the main thread the reader rows around the post with this identity, so the jump builds nothing on the main thread."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsHome.readingEdge",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: where the reading channel's row of the channel list is while it is out of the list's visible area: \"above\" (scrolled under the header) or \"below\" (under the bottom inset), or nil while it is visible or there is no reading channel."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsHome.viewedVersion",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: an int that grows whenever the viewed store marks a post read (at least 1 s at the reading line) or skimmed (scrolled past sooner); the document re-reads unreadCounts when it changes."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "newsHome.unreadCounts",
+      "optional" : 0,
+      "parameters" : [
+        "runs"
+      ],
+      "summary" : "Takes a list of [key, [post identities]] and returns a list with, for each entry in the same order, the number of its posts that the viewed store does not have as read (skimmed and new posts count as unread)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsHome.revealReading",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Scrolls the channel list smoothly so the reading channel's row is centred in its visible area; the only programmatic list scroll besides the first-frame placement on open, return and tab switch."
+    }
+  ],
+  "name" : "newsHome",
+  "summary" : "The News tab in one document: the header (the More menu, the For You and Added tabs, the search field) over the paged feeds and the search panel, hosted by NewsController."
+}

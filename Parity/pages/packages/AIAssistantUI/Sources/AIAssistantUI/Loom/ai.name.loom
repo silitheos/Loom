@@ -1,0 +1,35 @@
+meta presentation = "modal"
+meta button = "AIAssistant.SidebarController.Save"
+meta closeButton = true
+meta returnKey = "primary"
+meta width = 340
+
+import ui
+
+state text = ""
+state openedText = nil
+state finished = false
+state unsaved = false from ui.unsaved(hasDraft())
+
+func hasDraft() = openedText != nil && trim(text) != trim(openedText)
+
+on appear() { openedText = text }
+
+on submit(id) { emit("primary") }
+
+on primary() {
+    if !finished {
+        if trim(text) == "" {
+            ui.shake("name")
+        } else {
+            finished = true
+            ui.done(trim(text))
+        }
+    }
+}
+
+FormPage(sections: [
+    ["gap": sectionGap, "rows": [["kind": "input", "id": "name", "value": $text, "placeholder": l10n("AIAssistant.SidebarController.Name"), "limit": 80]]]
+]) {
+    Spacer().frame(height: sectionGap)
+}

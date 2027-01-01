@@ -1,0 +1,113 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "storageMedia.items",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Publishes ready, editing and items for the tab. Items include id (message key), media kind and name, the message timestamp, cached bytes, artwork name, audio, instantVideo, playable, spoiler and picked. The media order document orders items by cached bytes and message identity, largest first."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageMedia.select",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "operation",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "selected",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "operation",
+        "selected"
+      ],
+      "summary" : "Select enters selection mode. Toggle reverses selection while editing. Paint sets the supplied selection on a media tile while editing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageMedia.preview",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens a media or graphic file in the gallery, or opens a document in Quick Look, with a transition from the item when visible."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageMedia.startAudio",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Starts the selected music, voice or video message in the inline audio player when it is not already active."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageMedia.showInChat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the source message in its chat or forum topic through the app's chat navigation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageMedia.clear",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Removes the message's local cached media after the screen confirms. Replies to on cleared(bytes) with the cached byte count."
+    }
+  ],
+  "name" : "storageMedia",
+  "summary" : "The Media, Files, Music and Voice tabs of Storage Usage. Each embedded tab works with its own list of messages that have cached media on this device."
+}

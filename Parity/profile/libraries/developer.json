@@ -1,0 +1,226 @@
+{
+  "binding" : "SettingsUI.DeveloperPreferences",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "developer.settings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "developer",
+      "summary" : "Developer preferences and capabilities. The record has ready, the switch states, optional network and downloads preferences, newsFeed and debug, and the Loom tool flags. Inspector is nil when unavailable or a record with enabled and input. Loom updates are nil when unconfigured or a record with flavour, appBuild, revision, screenCount and rejected (screen ID to diagnostic)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.set",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "on"
+      ],
+      "sensitive" : "developer",
+      "summary" : "Turns the switch key (one of the switch names in developer.settings) on or off and stores it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.addAccount",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "testing",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "testing"
+      ],
+      "sensitive" : "signIn",
+      "summary" : "Starts the login flow for another account; testing true signs in to the test environment. The document asks first (ui.confirmOption with a Test Environment checkbox)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.openLogs",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "developer",
+      "summary" : "Shows the logs folder in Finder."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "developer.memoryReport",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "developer",
+      "summary" : "Collects a memory snapshot: optional footprint, mallocUsed, mallocAllocated and layerBytes in bytes, layerCount, groups (owner, contents type, count and bytes), and the optional debug color-space audit."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "developer.accessibilityAudit",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "developer",
+      "summary" : "Audits every visible window. Returns windowCount and issues (window title, window class and the platform diagnostic text)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.publishDiagnostics",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "category",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "report",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "category",
+        "report"
+      ],
+      "sensitive" : "developer",
+      "summary" : "Logs the diagnostic report. For the Accessibility category, also copies the full report to the clipboard. The Memory category only writes to the log."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.crash",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "developer",
+      "summary" : "Crashes the app on purpose."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "developer.reset",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind"
+      ],
+      "sensitive" : "developer",
+      "summary" : "Keeps the login, clears the database (kind \"database\") or the database and the cache (\"databaseAndCache\") and relaunches. The document confirms first. Fails with \"loginNotPreserved\" (no encryption key), \"notSaved\" (the login backup failed; nothing was cleared) or \"relaunch\" (the relaunch could not start)."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "developer.freshLogin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "sensitive" : "developer",
+      "summary" : "Turns Fresh Login on or off and relaunches; turning it on first saves the login as a template. Fails with \"notPreserved\" (the login could not be saved) or \"relaunch\" (the relaunch could not start)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.loomDeveloper",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "developer",
+      "summary" : "Opens the Loom Developer workspace window: add-on projects created, edited and run in the app as development plugins, Telegram's own screens edited as overrides and applied live, and the AI Assistant."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.mockups",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "developer",
+      "summary" : "Debug builds: shows the menu of mockups in the checkout's mockups folder to open one as a modal or a page."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.addUpdateMessages",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "messages",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "messages"
+      ],
+      "sensitive" : "developer",
+      "summary" : "Debug builds: adds a local update message to the Telegram service chat for each text in messages (the first line is the bold title, the rest the changelog), stored like the real ones, to test the update card."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.resetLoomOverrides",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "developer",
+      "summary" : "Debug builds: deletes every screen override in the Loom override folder (the screens go back to their bundled versions)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "developer.resetLoomPermissions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "developer",
+      "summary" : "Forgets every permission given to code in the Loom editor and demos, so it asks again before it uses the Telegram account."
+    }
+  ],
+  "name" : "developer",
+  "summary" : "The Developer screen's switches and tools. Every function changes logging, networking or the account, crashes the app or resets its data, so only app-shipped screens may call them."
+}

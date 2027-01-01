@@ -1,0 +1,59 @@
+func displayPrefix(prefix) {
+    let i = indexOf(prefix, "://")
+    return i >= 0 ? substring(prefix, i + 3) : prefix
+}
+
+func shortName(text, prefix) {
+    let input = lower(text)
+    let expected = lower(displayPrefix(prefix))
+    let link = regexExtract(input, "(https?://[a-z0-9.-]+|(www\\.)?(t\\.me|telegram\\.(me|dog)))/add(stickers|emoji)/") ?? ""
+    let route = regexExtract(displayPrefix(link), "^(www\\.)?(t\\.me|telegram\\.(me|dog))(/add(stickers|emoji)/)$", 4)
+    let own = link == "" || displayPrefix(link) == expected ? expected : (route != nil && endsWith(expected, route) ? link : "")
+    let start = own == "" ? -1 : indexOf(input, own)
+    let name = start >= 0 ? substring(text, start + count(own)) : text
+    return regexExtract(name, "[\\p{L}\\p{M}\\p{N}_/]((.|\\n|\\r)*[\\p{L}\\p{M}\\p{N}_/])?") ?? ""
+}
+
+component PackSection() {
+    VStack(spacing: 0) {
+        VStack(spacing: 0, alignment: .leading) { content }.frame(maxWidth: 640)
+    }.pixelCenter().fillWidth()
+}
+
+component PackRow(pack, id, emoji = false, checked = false, removable = false, separator = false) {
+    Row(id: id, height: 50) {
+        HStack(spacing: 0) {
+            if (pack.thumbnail ?? "") != "" {
+                Media(pack.thumbnail).frame(width: 35, height: 35)
+            } else {
+                Spacer().frame(width: 35)
+            }
+            VStack(spacing: 0, alignment: .leading) {
+                Label(text: pack.title, role: .row).lineLimit(1)
+                Spacer()
+                Label(text: l10n(emoji ? "EmojiPack.Counts_other" : "Stickers.Set.Count1_other", pack.count), role: .secondary).lineLimit(1)
+            }.padding(leading: 15, top: 7, bottom: 7).frame(height: 50).fillWidth()
+            HStack(spacing: 0) {
+                Spacer()
+                if removable {
+                    ImageButton(image: "icon.stickerPackDelete").accessibility(l10n("VoiceOver.Common.Remove") + ", " + pack.title)
+                        .id("removePack").onTap { emit("removePack") }
+                } else if checked {
+                    Icon(name: "icon.generalSelect").accessibility(role: "radioButton", value: true)
+                }
+            }.pixelCenter("round").frame(width: 30, height: 50)
+        }.pixelCenter("round").fillWidth()
+    }
+    if separator { RowSeparator(inset: 50) }
+}
+
+component LinkNotFound(headerKey, descKey) {
+    HStack(spacing: 0) {
+        Icon(name: "icon.groupStickerNotFound").frame(width: 40, alignment: .leading)
+        VStack(spacing: 0, alignment: .leading) {
+            Label(text: l10n(headerKey), role: .headline, tone: .destructive).lineLimit(1)
+            Spacer()
+            Label(text: l10n(descKey), role: .secondary).lineLimit(1)
+        }.padding(v: 8).frame(height: 50).fillWidth()
+    }.pixelCenter("round").padding(h: rowInset).frame(height: 50).fillWidth().id("linkNotFound")
+}

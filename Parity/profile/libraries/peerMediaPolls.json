@@ -1,0 +1,96 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peerMediaPolls.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Watches the current page of poll messages. The record has ready, bubbled and embeddedInProfile flags, and rows (hosted chat row IDs, newest first, or nil before the first page). Hosted row controls send pollsVote(id, options, submit), pollsClose(id), and pollsReveal(id). Scrolling near the top sends pollsScrollTop()."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerMediaPolls.page",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "direction",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "direction"
+      ],
+      "summary" : "Loads the next window of poll messages around the visible rows. Direction is older or newer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerMediaPolls.vote",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "options",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "submit",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "options",
+        "submit"
+      ],
+      "summary" : "Selects the base64-encoded option IDs for the visible poll row. With submit true, sends the choice to Telegram, or retracts the vote if options is empty. Sends pollsVoteFailed() if the request fails."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerMediaPolls.close",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Stops the poll in the given visible row after the poll menu has confirmed the action."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peerMediaPolls.reveal",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Reveals spoiler media in the given visible poll row."
+    }
+  ],
+  "name" : "peerMediaPolls",
+  "summary" : "Live poll messages from the chat whose shared media tab is open, and actions on those messages."
+}

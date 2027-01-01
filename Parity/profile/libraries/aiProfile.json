@@ -1,0 +1,423 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "aiProfile.chat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Source: the AI chat with this conversation id as a record: ready, title, main (the main chat, which can't be moved or deleted), project (\"\" for none), projects (every project name), pinned, chatList, peer (the chat is tied to a Telegram chat, so agents can join it), agents (records with id, name, hooks (the titles of the agent's hooks in this chat) and avatar, an agentAvatar: image name; the agents tied to the chat) and custom (records with id and name: every custom agent; the document picks those that can still join). The profile closes itself when the chat is deleted."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.renameChat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Asks for a new title for the chat and renames it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.openChat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Closes the profile and opens the chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.deleteChat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Closes the profile and deletes the chat with the agent's memory of it. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.setPinned",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "on"
+      ],
+      "summary" : "Pins or unpins the chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.setChatList",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "on"
+      ],
+      "summary" : "Shows the chat in the Telegram chat list, or hides it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.move",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "project",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "project"
+      ],
+      "summary" : "Moves the chat into the named project; \"\" takes it out of its project."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.newProject",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Asks for a project name, creates the project and moves the chat into it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.openAgent",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the profile of the custom agent with this id, pushed onto the same profile stack."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "aiProfile.addAgent",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "agent",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "agent"
+      ],
+      "summary" : "Ties the custom agent to the chat's Telegram chat. Fails with the error text, which the document shows with ui.info."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "aiProfile.removeAgent",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "agent",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "agent"
+      ],
+      "summary" : "Unties the custom agent from the chat's Telegram chat. Fails with the error text, which the document shows with ui.info. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "aiProfile.group",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Source: the agent group with this id as a record: ready, name, avatar (an agentAvatar: image name), members (records with id, name, role, avatar and known; the first one is the lead), ids (the member ids), custom (records with id and name: every custom agent; the document picks those not in the group), maximum (most members a group can have), discuss, summary, saving (a change is being saved), chat (the group has a chat) and chatList. The profile closes itself when the group is deleted."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.reloadGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Reloads the group when the screen comes back from a member's profile opened with openMember; does nothing otherwise. Call it from `on reappear()`."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.renameGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Asks for a new group name and saves it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.openGroupChat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Closes the profile and opens the group's chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.deleteGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Deletes the group and its chat (the agents stay) and closes the profile. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.setMembers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "members",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "members"
+      ],
+      "summary" : "Saves the group's members, a list of agent ids with the lead first; an empty list does nothing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.setDiscuss",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "on"
+      ],
+      "summary" : "Turns the group's discussion round on or off."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.setSummary",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "on"
+      ],
+      "summary" : "Turns the lead summary on or off."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.setGroupChatList",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "on"
+      ],
+      "summary" : "Shows the group's chat in the Telegram chat list, or hides it; creates the chat entry when there is none yet."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiProfile.openMember",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "agent",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "agent"
+      ],
+      "summary" : "Opens a member's agent profile, pushed onto the same profile stack."
+    }
+  ],
+  "name" : "aiProfile",
+  "summary" : "Profiles of AI assistant chats and agent groups, shown in the AI profile modal or pushed in the sidebar. Every function reads or changes the user's AI chats, so only app-shipped screens may use them."
+}

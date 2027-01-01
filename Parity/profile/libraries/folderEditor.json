@@ -1,0 +1,170 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "folderEditor.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Publishes ready, isNew, changed, isPremium, isShared and isAllChats, the stored title with titleEntities and animated (whether its custom emoji play), and the folder icon image. includePeers and excludePeers are resolved visible peers with packed decimal id, title and avatar image name. categoryPeers maps each selected category name to its peer. includePeerCount and excludePeerIds cover the full stored selection. defaultLimit and premiumLimit are the account limits. color is the optional raw tag colour, and colors contains the ordered swatch index and hex. inviteLinks is nil while loading, then records with url, title, visible chatCount and revoked. creatingLink and the optional linkSaving URL reflect pending requests."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folderEditor.edit",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "change",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "change"
+      ],
+      "summary" : "Changes the draft folder. change holds any of title with entities (RichInputRow records) and animated (whether custom emoji in the title play), color (the tag colour index from 0 to 6, nil clears it), categories (the names of every selected chat type) and removed (the packed decimal id of a chat that leaves the folder or its exceptions)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folderEditor.pickIcon",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "anchor"
+      ],
+      "summary" : "Opens the folder icon picker popover anchored to the element with id anchor and updates the draft folder's emoticon when an icon is selected."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folderEditor.addInclude",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the chat and chat-type picker for included chats, pre-selecting the draft folder's current visible inclusions, and updates the draft folder on confirmation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folderEditor.addExclude",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the chat and chat-type picker for excluded chats, pre-selecting the draft folder's current visible exclusions, and updates the draft folder on confirmation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folderEditor.openPeer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Pushes the profile screen for the peer with this packed decimal peer id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folderEditor.showFolderTagsPremium",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the Telegram Premium feature sheet for folder colour tags."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folderEditor.createInviteLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Saves unsaved draft changes to the server if needed, checks sharing limits and shareable chats, exports a new folder invite link and opens the link editor modal. Replies on <event>(error) with \"generic\", \"someUserTooMany\" or \"\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folderEditor.openInviteLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "url"
+      ],
+      "summary" : "Saves unsaved draft changes to the server if needed while marking url as loading, then opens the shared folder link modal for url. Replies on <event>(error) with \"generic\" on save failure."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folderEditor.deleteLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "url"
+      ],
+      "summary" : "Optimistically removes the invite link matching url and revokes it on the server. Restores the link and replies on <event>(ok) with false on error; confirm first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "folderEditor.save",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Saves the validated draft folder to the server when modified and updates the local chat list filter preferences; resolves when saved, or fails when the server refuses. Await it directly and show the wait in the button that started it."
+    }
+  ],
+  "name" : "folderEditor",
+  "summary" : "Per-screen capabilities for creating or editing a Telegram chat folder (Settings > Chat Folders > Folder): title with custom emoji entities, folder icon, included and excluded chats and chat-type categories, Premium folder tag colour, shareable invite links and saving."
+}

@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.GiftResaleAssets",
+  "functions" : [
+
+  ],
+  "name" : "giftMarketplace",
+  "summary" : "The gifts and filters of the marketplace or the craft picker."
+}

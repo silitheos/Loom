@@ -1,0 +1,144 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsSearch.rows",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Source: the presented search post rows while session is not 0 (the host's search session; 0 while the panel is closed, which frees the search feed), in order, as records with key (an int that stays the same while its post stays in the results, unique across the feeds) and kind: \"post\" rows are the record of newsList.rows; every row has id news_row_<key> inside the panel's List."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsSearch.avatars",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Source: the pinned channel avatars of expanded result runs while session is not 0, as the records of newsList.avatars."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "newsSearch.results",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "request",
+          "nullable" : true,
+          "type" : "record"
+        },
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "delay",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "request",
+        "limit",
+        "delay"
+      ],
+      "summary" : "Searches Telegram News after delay seconds for request.query, asking for at most limit posts. A nil request is idle. Replacing the request cancels the previous search. Emits {attempt, version, postCount}, echoing request.attempt and identifying the response by version. The post count is nil on failure. Updates when the returned messages or channels change."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsSearch.present",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "version",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "version"
+      ],
+      "summary" : "Presents the posts for the latest response with this version as the rows source. A nil version, failed response or empty response clears the rows. When the posts are from a different query, scrolls the list to the top."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsSearch.layout",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "rowModes",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "expandedText",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "scope",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "mode",
+        "rowModes",
+        "expandedText",
+        "scope"
+      ],
+      "summary" : "Updates the search post rows. Mode is 0 for compact or 1 for expanded. Row modes override the default by post identity. Expanded text is the list of identities whose full text is visible. Scope identifies the News search surface's display settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "newsSearch.track",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "active",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "activity",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "active",
+        "activity"
+      ],
+      "summary" : "Enables or suspends read tracking for the search rows and marks user activity when requested. Reports visible search post and album metrics only while the window is active and visible."
+    }
+  ],
+  "name" : "newsSearch",
+  "summary" : "Searches Telegram News posts in the open News search panel and lists the found posts; the actions of a found post are the newsList ones."
+}

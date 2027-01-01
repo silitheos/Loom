@@ -1,0 +1,142 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "shortcutLibrary.items",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Watches the shortcut library. Returns saved and starters lists with id, title, icon text, steps (parsed step keywords, or nil for an invalid script) and needsChat (the script needs a linked Telegram chat). Also returns pinned (a record of pinned shortcut ids), hasContents (opened from an assistant conversation) and hasChat (that conversation has a linked Telegram chat)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shortcutLibrary.edit",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "row"
+      ],
+      "summary" : "Opens the shortcut editor for this id, or a new shortcut when id is nil. The row is the Loom element id to animate from."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shortcutLibrary.run",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Runs the selected shortcut in the assistant conversation that opened this library, if the conversation meets the script's chat requirements. Close the library first with ui.done."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shortcutLibrary.setPinned",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "pinned",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "pinned"
+      ],
+      "summary" : "Adds a shortcut to every assistant chat when pinned is true, saving it to the library first if it is a starter. When false, removes it from chats and keeps it in the library."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shortcutLibrary.duplicate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "title"
+      ],
+      "summary" : "Saves an unpinned copy of this shortcut, including its script and icon, with the supplied title."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shortcutLibrary.delete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Permanently deletes a saved shortcut and removes its pins from chats. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "shortcutLibrary.move",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "to",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "to"
+      ],
+      "summary" : "Moves a saved shortcut to a zero-based position in the saved list and updates the order of pinned shortcuts to match."
+    }
+  ],
+  "name" : "shortcutLibrary",
+  "summary" : "The AI assistant shortcut library opened for the current account and, when available, a particular assistant conversation."
+}

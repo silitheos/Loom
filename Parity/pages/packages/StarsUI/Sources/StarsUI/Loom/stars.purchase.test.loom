@@ -1,0 +1,114 @@
+test "shows a whole balance" {
+    set(checkout: ["kind": "bot", "balance": 500, "balanceNanos": 0])
+    expect(endsWith(element("balance").text, "500"))
+    expect(balanceSpans(state("checkout"))[1].emoji == "frames:app.star_currency_new:once:end=last")
+}
+
+test "shows a fractional balance" {
+    set(checkout: ["kind": "bot", "balance": 500, "balanceNanos": 125000000])
+    expect(endsWith(element("balance").text, "500.12"))
+}
+
+test "a paid invoice keeps the spinner while the sheet closes" {
+    scenario("done")
+    expectCall("payments.payStars", count: 1)
+    expect(state("paying") == true)
+    expectCall("ui.done", count: 1)
+}
+
+test "a refused payment gives the Pay title back and explains why" {
+    scenario("error")
+    expectCall("payments.payStars", count: 1)
+    expect(state("paying") == false)
+    expect(state("canClose") == true)
+    expect(state("attempt") == "")
+    expectCall("ui.toast", args: ["You have already paid for this item."], count: 1)
+    expectCall("ui.done", count: 0)
+}
+
+test "a bot subscription badge is sized from its count in the document" {
+    set(checkout: ["kind": "botSubscription", "count": 12, "balance": 0, "balanceNanos": 0])
+    expect(badgeSize(12).height > 7)
+    expect(badgeSize(1).width >= badgeSize(1).height)
+    expect(badgeSize(25000).width > badgeSize(25000).height)
+}
+
+test "the price is grouped in every sentence and on the button, as the balance beside it" {
+    set(checkout: ["kind": "bot", "item": "Sample Invoice", "merchant": ["kind": "bot", "title": "Example Merchant"], "count": 12750, "balance": 15000, "balanceNanos": 0])
+    expect(endsWith(element("balance").text, "15,000"))
+    expect(price(checkout) == "for 12,750 Stars")
+    expect(contains(descriptionFor(checkout, "Example Merchant"), "for 12,750 Stars"))
+    expect(endsWith(payTitle(checkout, "⭐️"), "12,750"))
+    expect(contains(successFor([...checkout, "merchantTitle": "Example Merchant"]), "for 12,750 Stars"))
+}
+
+test "a single Star keeps its own form" {
+    expect(price(["kind": "bot", "count": 1]) == "for 1 Star")
+}
+
+test "a subscription groups its price and leaves the digits in a name alone" {
+    expect(descriptionFor(["kind": "subscription", "count": 2500], "Club 2500")
+        == "Do you want to subscribe for **Club 2500** for **2,500** Stars per month?")
+    expect(descriptionFor(["kind": "botSubscription", "item": "2500 coins", "count": 2500], "Bot 2500")
+        == "Do you want to subscribe to **2500 coins** in **Bot 2500** for **2,500** Stars per month?")
+    expect(descriptionFor(["kind": "botSubscription", "item": "{merchant}", "count": 2500], "{item}")
+        == "Do you want to subscribe to **{merchant}** in **{item}** for **2,500** Stars per month?")
+}
+
+test "the badge, the question and the button of a subscription write the price as the balance, in any region" {
+    set(checkout: ["kind": "botSubscription", "item": "Club", "merchant": ["kind": "bot", "title": "Bot"], "count": 2500, "balance": 2500, "balanceNanos": 0], merchantTitle: "Bot")
+    expect(endsWith(element("balance").text, element("badge").text))
+    expect(contains(descriptionFor(checkout, "Bot"), "**" + element("badge").text + "**"))
+    expect(contains(payTitle(checkout, ""), element("badge").text))
+}
+
+test "a payment without an answer lets the window close after 30 seconds and tells its result later" {
+    set(checkout: ["kind": "bot", "item": "Sample Invoice", "merchant": ["kind": "bot", "title": "Example Merchant"], "count": 250, "balance": 500, "balanceNanos": 0])
+    tap("pay")
+    advance(29999)
+    tap("close")
+    expect(!canClose)
+    expectCall("ui.done", count: 0)
+    advance(1)
+    expect(canClose && paying)
+    tap("pay")
+    expectCall("ui.info", args: ["Pending"], count: 1)
+    expectCall("payments.payStars", count: 1)
+    tap("close")
+    expect(detached)
+    expectCall("ui.done", count: 1)
+    handle("payment", args: [["status": "paid"]])
+    expectCall("ui.toast", count: 1)
+    expectCall("ui.done", args: [["status": "paid"]], count: 1)
+}
+
+test "a reopened checkout waits for the first submission and receives paid" {
+    set(checkout: ["status": "pending"])
+    handle("change", args: ["checkout"])
+    expect(canClose && paying)
+    handle("primary")
+    expectCall("payments.payStars", count: 0)
+    set(checkout: ["status": "paid"])
+    handle("change", args: ["checkout"])
+    expectCall("ui.done", args: [["status": "paid"]], count: 1)
+}
+
+test "a reopened checkout waits for the first submission and receives failed" {
+    set(checkout: ["status": "pending"])
+    handle("change", args: ["checkout"])
+    expect(canClose && paying)
+    handle("primary")
+    expectCall("payments.payStars", count: 0)
+    set(checkout: ["status": "failed"])
+    handle("change", args: ["checkout"])
+    expectCall("ui.done", args: [["status": "failed"]], count: 1)
+}
+
+test "an incompatible payment attempt leaves an unresolved checkout closable and prevents resubmission" {
+    set(checkout: ["status": "unresolved"])
+    handle("change", args: ["checkout"])
+    handle("primary")
+    handle("close")
+    expectCall("payments.payStars", count: 0)
+    expectCall("ui.done", count: 1)
+}

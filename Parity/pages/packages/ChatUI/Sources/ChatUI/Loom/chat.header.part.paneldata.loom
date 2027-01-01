@@ -1,0 +1,146 @@
+import amounts from "telegram:amounts"
+import counts from "telegram:counts"
+import dates from "telegram:dates"
+import text
+import markdown from "telegram:markdown"
+
+func headerIconY(height, imageHeight, scale) = floor((height - imageHeight) / 2 * scale) / scale
+
+func headerActionButton(id, title, color) =
+    ["id": id, "title": title, "color": color, "icon": "", "highlight": ""]
+
+func headerNamesContact(p) = p.kind == "contact" && !p.canBlock && !p.autoArchived && p.peerTitle != nil
+
+func headerContactButtons(p) {
+    let title = !p.canBlock && p.peerTitle != nil ? l10n("PeerInfo.AddUserToContact", p.peerTitle) : l10n("PeerInfo.AddContact")
+    return (!p.autoArchived ? [headerActionButton("add", title, "text")] : [])
+        + (p.canBlock ? [headerActionButton("block", l10n("PeerInfo.BlockUser"), "red")] : [])
+        + (p.autoArchived ? [headerActionButton("unarchive", l10n("PeerInfo.Unarchive"), "text")] : [])
+}
+
+func headerReportButtons(p) =
+    (!p.hasInvitedBotFlags || p.canReport ? [headerActionButton("report", l10n("Chat.Header.ReportSpam"), "red")] : [])
+    + (p.canBlock ? [headerActionButton("blockBot", l10n("Chat.HeaderController.BlockBot"), "red")] : [])
+    + (p.autoArchived ? [headerActionButton("unarchive", l10n("PeerInfo.Unarchive"), "text")] : [])
+
+func headerActionButtons(p) =
+    p.kind == "contact" ? headerContactButtons(p)
+    : p.kind == "report" ? headerReportButtons(p)
+    : p.kind == "share" ? [headerActionButton("share", l10n("PeerInfo.ShareMyInfo"), "text")]
+    : p.kind == "photo" ? [["id": "setPhoto", "title": l10n("ChatHeader.Controller.SetProfilePhoto"), "color": "accent", "icon": "icon.chatAttachCamera", "highlight": "accentHighlight"]]
+    : []
+
+func headerAfterFirst(parts, separator) = join(slice(parts, 1, count(parts)), separator)
+
+func headerPremiumSpans(text) = markdown.spans(text, ["link": ["weight": "medium", "color": "link"], "linkPrefix": "premium"])
+
+func headerReportStatus(fileId) {
+    let parts = split(l10n("CustomStatus.ReportSpam"), "🤡")
+    let hasEmoji = count(parts) > 1
+    let head = hasEmoji ? [["text": parts[0]], ["text": "🤡", "emoji": fileId]] : []
+    let tail = hasEmoji ? headerAfterFirst(parts, "🤡") : parts[0]
+    return filter(head + headerPremiumSpans(tail), span => span.text != "")
+}
+
+func headerStatusHeight(status, width) = text.measure(status, 12, max(width - 80, 0.000001))[1]
+
+func headerActionsData(p, width) {
+    let hasStatus = p.kind == "report" && p.statusFileId != nil
+    let fit = p.kind == "share"
+    let height = hasStatus ? 66 : fit ? p.panelHeight : 36
+    let status = hasStatus ? headerReportStatus(p.statusFileId) : []
+    return p.kind == nil ? p : [
+        "buttons": headerActionButtons(p),
+        "named": headerNamesContact(p),
+        "dismiss": p.kind != "photo",
+        "dismissWidth": p.dismissIcon.width,
+        "dismissY": headerIconY(height, p.dismissIcon.height, p.dismissIcon.scale),
+        "areaInset": p.kind == "report" && p.canBlock ? p.dismissIcon.width + 18 : 0,
+        "height": hasStatus ? height - p.border : fit ? height : 35,
+        "fit": fit,
+        "status": status,
+        "statusY": hasStatus ? height - 5 - headerStatusHeight(status, width) : 0
+    ]
+}
+
+func headerRequestTitle(p) = p.requester == nil ? p.markedTitle
+    : l10n(p.isChannel ? "Chat.InviteRequestAdminChannel" : "Chat.InviteRequestAdminGroup", "{{requester}}", "{{chat}}")
+
+func headerRequestSpans(p) = map(markdown.bold([["text": headerRequestTitle(p) ?? ""]], ["bold": ["weight": "medium"]]),
+    span => [...span, "text": join(map(split(span.text, "{{requester}}"), part => replace(part, "{{chat}}", p.chat ?? "")), p.requester ?? "")])
+
+func headerRequestData(p, width) {
+    let hasRequest = p.requester != nil
+    let spans = headerRequestSpans(p)
+    let textHeight = hasRequest ? text.measure(spans, 13, max(width - 60, 0.000001))[1] : p.wrappedHeight
+    let height = textHeight > 36 ? ceil(textHeight) + 12 : 36
+    return headerRequestTitle(p) == nil ? p : [
+        "spans": spans,
+        "text": join(map(spans, span => span.text), ""),
+        "info": hasRequest ? l10n("Chat.InviteRequestInfo", p.chat, dates.preciseDate(p.timestamp)) : p.info,
+        "dismissWidth": p.dismissIcon.width,
+        "dismissY": headerIconY(height, p.dismissIcon.height, p.dismissIcon.scale),
+        "height": height
+    ]
+}
+
+func headerFeeName(name) = count(name) > 30 ? substring(name, 0, 27) + "..." : name
+
+func headerFeeData(p) {
+    let key = p.monoforum ? "Chat.Header.RemoveFee.Monoforum.Text" : "Chat.Header.RemoveFee.Text"
+    let label = p.amount == nil ? "" : l10n(key, "{{peer}}", "🤡  " + amounts.stars(p.amount, 0))
+    let parts = p.amount == nil ? [] : map(split(label, "🤡"), part => replace(part, "{{peer}}", headerFeeName(p.peerTitle)))
+    return p.amount == nil ? p : [
+        "spans": count(parts) > 1
+            ? [["text": parts[0]], ["text": "🤡", "emoji": "image:star_small"], ["text": headerAfterFirst(parts, "🤡")]]
+            : [["text": join(parts, "")]],
+        "text": join(parts, "")
+    ]
+}
+
+func headerFeeTextWidth(width) = max(0.000001, width - 40)
+
+func headerFeeHeight(p, width) {
+    let spans = headerFeeData(p).spans ?? []
+    return 40 + ceil(text.measure(spans, 13, headerFeeTextWidth(width))[1] - text.measure(spans, 13)[1])
+}
+
+func headerRemoveFeeQuestion(request) = [
+    "title": l10n("Chat.Header.RemoveFee.Confirm.Header"),
+    "text": l10n(request.monoforum ? "Chat.Header.RemoveFee.Monoforum.Confirm.Info" : "Chat.Header.RemoveFee.Confirm.Info", request.title),
+    "ok": l10n("Chat.Header.RemoveFee.Confirm.OK"),
+    "option": request.revenue > 0 ? l10n("Chat.Header.RemoveFee.Confirm.Option", amounts.starsLabel(request.revenue)) : nil,
+    "checked": false
+]
+
+func headerPendingTitle(p) = p.importerIds == nil ? p.title : counts.grouped(l10n("Chat.Header.RequestToJoin_other", p.total), p.total)
+
+func headerPendingData(p) {
+    let peers = slice(filter(p.importerIds ?? [], id => id != nil), 0, 3)
+    return p.importerIds == nil ? p : [
+        "peerIds": peers,
+        "avatars": reverse(map(peers, (id, index) => ["key": id, "name": "peer:" + id, "clipped": index > 0, "x": index * 27])),
+        "count": count(peers),
+        "title": headerPendingTitle(p),
+        "titleWidth": text.measure(l10nPlural("Chat.Header.RequestToJoin", p.total), ["size": 13, "weight": "medium"])[0],
+        "dismissWidth": p.dismissIcon.width,
+        "dismissY": headerIconY(36, p.dismissIcon.height, p.dismissIcon.scale)
+    ]
+}
+
+func headerTranslateTitle(p) =
+    p.translation == nil ? p.text
+    : p.translation.targetKey == nil ? ""
+    : p.translation.translated ? l10n("Chat.Translate.ShowOriginal") + (p.translation.originalKey == nil ? "" : " (" + l10n(p.translation.originalKey) + ")")
+    : l10n("Chat.Translate.To", l10n(p.translation.targetKey))
+
+func headerBotManagerStopSize(p) = text.measure(l10n(p.isPaused ? "Chat.BotManager.Start" : "Chat.BotManager.Stop"), ["size": 13, "weight": "medium"])
+
+func headerBotManagerData(p) = p.isPaused == nil ? p : mergeRecord(p, [
+    "status": l10n(p.isPaused ? "Chat.BotManager.Paused" : p.canReply ? "Chat.BotManager.FullAccess" : "Chat.BotManager.ReadOnly"),
+    "stop": l10n(p.isPaused ? "Chat.BotManager.Start" : "Chat.BotManager.Stop"),
+    "showStop": p.canReply || p.isPaused,
+    "stopWidth": headerBotManagerStopSize(p)[0] + 8,
+    "stopHeight": headerBotManagerStopSize(p)[1] + 4,
+    "setupY": headerIconY(40, p.setupHeight, p.backingScale)
+])

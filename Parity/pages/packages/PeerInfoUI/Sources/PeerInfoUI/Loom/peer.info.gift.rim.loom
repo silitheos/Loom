@@ -1,0 +1,59 @@
+meta background = "clear"
+meta acceptsFocus = false
+meta structuralAnimation = 0
+
+state light = nil
+
+shader giftRim """
+float rimValue(LoomShaderInputs inputs, float column, float row, float columns, float rows) {
+    return inputs.sample0(float2((column + 0.5) / columns, (row + 0.5) / rows)).r;
+}
+
+float4 rimDrop(LoomShaderInputs inputs, float first, float row, float columns, float rows) {
+    return float4(rimValue(inputs, first, row, columns, rows), rimValue(inputs, first + 1.0, row, columns, rows),
+                  rimValue(inputs, first + 2.0, row, columns, rows), rimValue(inputs, first + 3.0, row, columns, rows));
+}
+
+LOOM_FILL(giftRim) {
+    float2 center = u.size * 0.5;
+    float radius = u.args[0].x;
+    int count = int(u.args[0].y);
+    float2 p = position - center;
+    float sd = length(p) - radius;
+    float line = (sd + 0.9) / 1.1;
+    float band = exp(-line * line);
+    float inner = exp(-max(-sd, 0.0) / 14.0) * (1.0 - smoothstep(-0.6, 0.2, sd));
+    if (band < 0.004 && inner < 0.004) { return half4(0.0); }
+    float2 n = p / max(length(p), 0.001);
+    float rows = u.args[1].x;
+    float at = u.time * u.args[1].y;
+    at = u.args[1].z > 0.5 ? at - floor(at / (rows - 1.0)) * (rows - 1.0) : min(at, rows - 1.0);
+    float row = min(floor(at), rows - 2.0);
+    float3 light = float3(0.0);
+    float3 wash = float3(0.0);
+    for (int i = 0; i < min(count, 24); i++) {
+        float first = float(i) * 4.0;
+        float4 drop = mix(rimDrop(inputs, first, row, float(count) * 4.0, rows), rimDrop(inputs, first, row + 1.0, float(count) * 4.0, rows), at - row);
+        float r = drop.z;
+        if (r < 0.5) { continue; }
+        float2 to = drop.xy - center;
+        float tone = (float(i) + 0.5) / float(count);
+        float3 tint = float3(inputs.sample1(float2(0.5 / 3.0, tone)).r, inputs.sample1(float2(0.5, tone)).r, inputs.sample1(float2(2.5 / 3.0, tone)).r);
+        float far = max(length(to), 1.0);
+        float near = exp(-max(far - radius - r, 0.0) / 24.0) * drop.w;
+        float halfAngle = asin(saturate(r / far)) + 0.5;
+        float facing = dot(n, to / far);
+        light += tint * smoothstep(cos(halfAngle), 1.0, facing) * near;
+        wash += tint * smoothstep(cos(halfAngle + 0.4), 1.0, facing) * near;
+    }
+    float3 c = saturate(light) * band * 1.8 + saturate(wash) * inner * 0.4;
+    return half4(float4(c, saturate(max(c.r, max(c.g, c.b)))));
+}
+"""
+
+if light != nil {
+    MetalView("giftRim", [light.radius, light.count], [light.rows, light.rate, light.loop ? 1 : 0],
+              textures: [["values": light.lights, "width": light.count * 4, "height": light.rows, "filter": "nearest"], ["values": light.tints, "width": 3, "height": light.count, "filter": "nearest"]],
+              animated: light.moves, clock: ["since": light.since], fps: light.loop ? 30 : 120)
+        .fillWidth().fillHeight().accessibility(role: "none").id("giftRim")
+}

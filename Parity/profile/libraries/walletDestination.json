@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletDestination",
+  "functions" : [
+
+  ],
+  "name" : "walletDestination",
+  "summary" : "Who a transfer or a collectible goes to."
+}

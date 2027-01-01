@@ -1,0 +1,117 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "wallpaperPreview.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: a record describing the wallpaper preview state: ready, wallpaperKind (\"color\", \"gradient\", \"pattern\", \"photo\", or \"builtin\"), argb (the wallpaper colours as 32-bit ARGB integers), rotation (degrees, or nil when unset), wallpaperIntensity (the wallpaper's pattern intensity, signed, or nil), slug (the file wallpaper slug, or \"\"), linkPrefix (the t.me link prefix), patternImage (the loaded pattern or photo image name for Wallpaper(pattern:), or \"\"), invert (true in a dark preview presentation), previewKey, isBlurred, hasPattern, initialKind, initialPattern, chatPeerName (compact display title for a chat), chatPeerIsUser, premium, custom, fetching, fetchProgress (0..1), pillTint, pillTintAlpha, pillTintSelected, pillTintSelectedAlpha, forBothTintSelected, forBothTintSelectedAlpha, patterns (list of records id, selected and the original zero-based index for each available pattern; thumbnails load as wpPat:<id>:<colours>), and intensity (0..100)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "wallpaperPreview.toggleBlur",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Toggles Gaussian blur on the current photo or non-pattern file wallpaper."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "wallpaperPreview.setColors",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "argb",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "degrees",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "argb",
+        "degrees"
+      ],
+      "summary" : "Updates the wallpaper with the given ARGB colours and optional rotation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "wallpaperPreview.rotate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "degrees",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "degrees"
+      ],
+      "summary" : "Sets the gradient rotation to degrees, or to the default when degrees is nil, keeping the colours; ignored without colours."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "wallpaperPreview.selectPattern",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Applies the pattern wallpaper with this id using the current colours and intensity, or removes the pattern when id is \"none\" or empty."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "wallpaperPreview.setIntensity",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "value"
+      ],
+      "summary" : "Sets the pattern intensity (0 to 100) on the current pattern wallpaper."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "wallpaperPreview.apply",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "forBoth",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "forBoth"
+      ],
+      "summary" : "Crops and caches the wallpaper if needed, saves it globally or for the chat\/message, and invokes the completion callback."
+    }
+  ],
+  "name" : "wallpaperPreview",
+  "summary" : "Chat wallpaper preview modal: previews a solid, gradient, pattern, or photo wallpaper behind sample chat bubbles, edits colours, rotation, pattern, intensity, blur, and peer-wide application, and shares or applies the wallpaper."
+}

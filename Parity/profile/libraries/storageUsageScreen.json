@@ -1,0 +1,117 @@
+{
+  "binding" : "DataUsageUI.StorageUsagePage",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "storageUsageScreen.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: a record ready (true once the statistics are known), peer (the chat's peer id as a string when the screen shows one chat, else \"\"), avatar (that chat's avatar image name), title (its name), cleared (true right after everything was cleared), hasStats (false when the chat has no cached media any more), total (cached bytes of the global or chat statistics), allTotal (cached bytes of all chats), device (the device's storage size in bytes, 0 when unknown), categories (records id: photos, videos, files, music, stickers, avatars, misc or stories, and bytes, for every category with cached media), limit (the maximum cache size in GB, 2147483647 for no limit), keep (the Keep Media period in seconds of privateChats, groups, channels and stories; 2147483647 is never), exceptions (one record per Keep Media exception with user, group and channel: whether its chat counts for privateChats and stories, groups, or channels), segments (true when the Chats, Media, Files, Music and Voice tabs have content), editing (true while chats and files are being selected for clearing), selecting (editing with at least one chat or file selected), selectedBytes (the cached bytes of the selection; -1 before the statistics are known), hasMessages (cached files are listed) and hasPeers (chats with cached media are listed)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageUsageScreen.setEditing",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Starts or ends the selection of chats and files for clearing; ending it deselects everything."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageUsageScreen.clearAll",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "all",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "ids",
+        "all"
+      ],
+      "summary" : "Clears the cached media of these categories (ids: photos, videos, files, music, stickers, avatars, misc, stories), in the open chat only for one chat's screen, ends the selection and refreshes the statistics. all: every category was selected, so the screen shows the cleared state and the home screen widgets' cache is cleared too. The screen asks first; when the refresh is done the screen gets `on refreshed(cleared)`."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageUsageScreen.clearSelected",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Clears the selected chats and files (a chat's files that were deselected stay), hides them from the lists, ends the selection and refreshes the statistics. The screen asks first."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageUsageScreen.scrollTop",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Scrolls the screen back to its top, animated."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageUsageScreen.limit",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "gigabytes",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "gigabytes"
+      ],
+      "summary" : "Sets the maximum cache size: 5, 16, 32 or 2147483647 (no limit)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storageUsageScreen.keepMedia",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "category",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "category",
+        "seconds"
+      ],
+      "summary" : "Sets the Keep Media period of privateChats, groups, channels or stories: 86400, 172800, 604800, 2678400 or 2147483647 (forever)."
+    }
+  ],
+  "name" : "storageUsageScreen",
+  "summary" : "The Storage Usage screen (Settings > Data and Storage > Storage Usage, or one chat's storage from it): the cache statistics on this device, the cache size limit, the Keep Media periods and the selection of chats and files for clearing. Per-screen capabilities bound to the open screen's state."
+}

@@ -1,0 +1,310 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "audioPlayer.playback",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "The raw facts of the inline audio player, nil without a current song: animated, track (trackId, title, artist, cover, profileCover, saveId, voice, roundVideo, music, hasList, canOpen, sentAt, stopped, canPause, paused, previous, next, canRepeat, order, repeat, rate and volume) and timeline: phase (waiting, stopped, playing, paused or fetching), position, length and songLength in seconds, fraction, running, the clock sample begin, offset, speed and seek, and the loaded byte ranges of a file of size bytes. Values that are not finite are left out. audioPlaylist.playback emits the same facts."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "audioPlayer.host",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Where the bar is: its width, the scale of its screen, whether its window is key (active) and the pointer x and y in the bar, sampled when the pointer, the width or the window changes."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.play",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Plays or pauses the current track."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.previous",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Plays the previous track."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.next",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Plays the next track."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.seek",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "progress",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "progress"
+      ],
+      "summary" : "Seeks the current track to a fraction from zero to one."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.setRate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "rate",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "rate"
+      ],
+      "summary" : "Stores the speed for this kind of audio, music or speech, and applies it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.boost",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "rate",
+          "nullable" : true,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "rate"
+      ],
+      "summary" : "Plays at a temporary speed without storing it; nil returns to the stored speed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.setVolume",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "volume",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "volume"
+      ],
+      "summary" : "Stores the volume, a fraction from zero to one, and applies it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.setOrder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "order",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "order"
+      ],
+      "summary" : "Sets the queue order: normal, reversed or random."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.cycleRepeat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "oneFirst",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "oneFirst"
+      ],
+      "summary" : "Switches to the next repeat mode, starting with one track when oneFirst is true."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.close",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Stops playback and finishes the queue."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.end",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "animated",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "animated"
+      ],
+      "summary" : "Removes the player from every window after the queue finished."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.openMessage",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the message of the current track when it belongs to this account."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.present",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "screen",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "anchor",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "state",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "screen",
+        "anchor",
+        "state"
+      ],
+      "summary" : "Opens a registered screen for the current player: under the element with id anchor as a popover placed by its own placement state, or as a modal without an anchor. Does nothing while the popover of this anchor is open. Its events run the handlers of this document, and popoverVisibility(anchor, visible) reports when it opens and has closed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.dismiss",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "animated",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "anchor",
+        "animated"
+      ],
+      "summary" : "Closes the popover of this anchor."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.sync",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "anchor",
+        "value"
+      ],
+      "summary" : "Runs `on sync(value)` in the open popover of this anchor."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.setHeight",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "height",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "realHeight",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "height",
+        "realHeight"
+      ],
+      "summary" : "Shows the bar in its navigation header: height is the space it takes, realHeight the height it is drawn at."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlayer.holdWindow",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "held",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "held"
+      ],
+      "summary" : "Keeps a movable window from being dragged while held is true."
+    }
+  ],
+  "name" : "audioPlayer",
+  "summary" : "The inline audio player bar in the navigation header. Its library belongs to the bar and controls the player it was opened for."
+}

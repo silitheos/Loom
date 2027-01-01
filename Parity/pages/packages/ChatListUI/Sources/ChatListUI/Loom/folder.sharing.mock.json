@@ -1,0 +1,156 @@
+{
+  "scenarios": {
+    "vietnamese": {
+      "strings": {
+        "SharedFolder.Tooltip.Added.Title": "Đã thêm thư mục **%@**"
+      }
+    },
+    "invite": {
+      "state": {
+        "folder": {
+          "mode": "join",
+          "name": "Work",
+          "localFilterId": null,
+          "hasSharedLinks": false,
+          "defaultSelection": null,
+          "peers": [
+            {
+              "id": "1",
+              "title": "Design Team",
+              "joined": false,
+              "isChannel": false,
+              "isForum": false
+            },
+            {
+              "id": "2",
+              "title": "Product News",
+              "joined": false,
+              "isChannel": true,
+              "isForum": false
+            }
+          ],
+          "nameEmoji": []
+        },
+        "selected": [
+          "1",
+          "2"
+        ],
+        "button": {
+          "title": "SharedFolder.Done.AddFolder",
+          "enabled": true,
+          "loading": false
+        }
+      }
+    },
+    "silent": {"libraries": {"folders.joinInvite": {"sequence": [{"value": {"folderId": 10, "name": "Work", "joinedCount": 2}, "delayMs": 45000}, {"value": {"folderId": 10, "name": "Work", "joinedCount": 2}}]}, "folders.exportLink": {"value": "slug", "delayMs": 45000}, "folders.removeLink": {"value": null, "delayMs": 45000}}},
+    "deletedLate": {"libraries": {"folders.removeLink": {"sequence": [{"value": null, "delayMs": 45000}, {"error": "generic", "delayMs": 25000}]}}},
+    "refusedLate": {"libraries": {"folders.removeLink": {"sequence": [{"error": "generic", "delayMs": 45000}, {"value": null, "delayMs": 45000}]}}},
+    "refused": {"libraries": {"folders.removeLink": {"sequence": [{"error": "generic", "delayMs": 10000}, {"value": null, "delayMs": 45000}]}}},
+    "deletedAtLimit": {"libraries": {"folders.removeLink": {"value": null, "delayMs": 30000}}},
+    "cancelled": {"libraries": {"folders.removeLink": {"error": "cancelled", "delayMs": 1000}}},
+    "error": {
+      "state": {
+        "folder": {
+          "mode": "join",
+          "name": "Work",
+          "localFilterId": null,
+          "hasSharedLinks": false,
+          "defaultSelection": null,
+          "peers": [
+            {
+              "id": "1",
+              "title": "Design Team",
+              "joined": false,
+              "isChannel": false,
+              "isForum": false
+            },
+            {
+              "id": "2",
+              "title": "Product News",
+              "joined": false,
+              "isChannel": true,
+              "isForum": false
+            }
+          ],
+          "nameEmoji": []
+        },
+        "selected": [
+          "1",
+          "2"
+        ],
+        "button": {
+          "title": "SharedFolder.Done.AddFolder",
+          "enabled": true,
+          "loading": false
+        }
+      },
+      "libraries": {
+        "folders.joinInvite": {
+          "error": "generic"
+        }
+      },
+      "actions": [
+        {
+          "handle": "primary"
+        },
+        {
+          "advance": 25
+        }
+      ]
+    },
+    "done": {
+      "state": {
+        "folder": {
+          "mode": "join",
+          "name": "Work",
+          "localFilterId": null,
+          "hasSharedLinks": false,
+          "defaultSelection": null,
+          "peers": [
+            {
+              "id": "1",
+              "title": "Design Team",
+              "joined": false,
+              "isChannel": false,
+              "isForum": false
+            },
+            {
+              "id": "2",
+              "title": "Product News",
+              "joined": false,
+              "isChannel": true,
+              "isForum": false
+            }
+          ],
+          "nameEmoji": []
+        },
+        "selected": [
+          "1",
+          "2"
+        ],
+        "button": {
+          "title": "SharedFolder.Done.AddFolder",
+          "enabled": true,
+          "loading": false
+        }
+      },
+      "libraries": {
+        "folders.joinInvite": {
+          "value": {
+            "folderId": 10,
+            "name": "Work",
+            "joinedCount": 2
+          }
+        }
+      },
+      "actions": [
+        {
+          "handle": "primary"
+        },
+        {
+          "advance": 25
+        }
+      ]
+    }
+  }
+}

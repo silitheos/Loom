@@ -1,0 +1,53 @@
+test "save shakes empty instructions, even while saving" {
+    set(instructions: "")
+    tap("save")
+    expectCall("ui.shake", args: ["instructions"], count: 1)
+    set(saving: true)
+    tap("save")
+    expectCall("ui.shake", args: ["instructions"], count: 2)
+}
+
+test "saving the first instructions keeps the correction open" {
+    handle("appear")
+    set(instructions: "Be brief")
+    tap("save")
+    set(instructions: "Be brief and cite sources")
+    handle("saved", args: ["", ["id": 7, "instructions": "Be brief"]])
+    expectCall("ui.done", count: 0)
+    expect(!saving && hasDraft())
+    set(instructions: "Be brief")
+    expect(!hasDraft())
+}
+
+test "save sends the trimmed instructions once" {
+    set(instructions: " Be brief. ")
+    tap("save")
+    expectCall("ai.saveAgent", args: ["saved", 7, "Researcher", "Be brief.", nil], count: 1)
+    expect(state("saving"))
+    tap("save")
+    expectCall("ai.saveAgent", count: 1)
+}
+
+test "changed instructions count as unsaved until they are put back or saved" {
+    handle("appear")
+    expect(!hasDraft())
+    type("instructions", "Be brief.")
+    handle("appear")
+    expect(hasDraft())
+    set(instructions: "Find sources and summarise them.")
+    expect(!hasDraft())
+    set(instructions: "Be brief.")
+    tap("save")
+    expect(saving && hasDraft())
+    handle("saved", args: [["kind": "stopped"], nil])
+    expect(hasDraft())
+}
+
+test "spaces and empty lines added around the instructions are not an unsaved change" {
+    set(instructions: "Be brief.")
+    handle("appear")
+    set(instructions: " Be brief.\n\n")
+    expect(!hasDraft())
+    set(instructions: "Be very brief.")
+    expect(hasDraft())
+}

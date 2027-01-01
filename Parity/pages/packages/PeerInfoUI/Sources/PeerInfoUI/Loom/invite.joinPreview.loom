@@ -1,0 +1,151 @@
+meta presentation = "modal"
+meta closeButton = true
+meta button = "JoinLink.Join"
+meta buttonState = "button"
+meta returnKey = "primary"
+meta width = 300
+meta analytics = "link.invite_preview"
+meta title = " "
+meta avatarFont = [20, 30]
+meta host = "PeerInfoUI.InvitePage"
+requires account
+
+import app
+import format
+import peers
+import time
+import "telegram:refusals"
+import ui
+
+state hash = ""
+state preview = nil
+state about = nil
+state broadcast = false
+state scam = false
+state fake = false
+state verified = false
+state locale = nil from app.locale()
+state phase = "preview"
+state button = ["loading": false]
+
+func nonemptyTitle(title) = (title ?? "") == "" ? " " : title
+
+func userTitle(user) =
+    user.anonymous ? l10n("ChatList.AuthorHidden") :
+    (user.firstName ?? "") != "" ? user.firstName :
+    (user.lastName ?? "") != "" ? user.lastName :
+    (user.phone ?? "") != "" ? user.phone :
+    user.firstName == nil && user.lastName == nil ? l10n("Peer.DeletedUser") : " "
+
+func filterTitle(category) {
+    let key = [
+        "1": "ChatList.Filter.Contacts",
+        "2": "ChatList.Filter.NonContacts",
+        "4": "ChatList.Filter.Groups",
+        "8": "ChatList.Filter.Channels",
+        "16": "ChatList.Filter.Bots",
+        "64": "ChatList.Filter.ReadChats",
+        "128": "ChatList.Filter.MutedChats",
+        "256": "ChatList.Filter.Archive",
+        "512": "ChatList.Filter.ExistingChats",
+        "1024": "ChatList.Filter.NewChats",
+        "2048": "ChatList.Filter.PremiumUsers",
+        "4096": "ChatList.Filter.MiniApps"
+    ][str(category)]
+    return key == nil ? " " : nonemptyTitle(l10n(key))
+}
+
+func badgeIcon() = scam ? "icon.scam" : fake ? "icon.fake" : verified ? "icon.verifyDialog" : ""
+func badgeLabel() = scam ? l10n("Mark.Scam") : fake ? l10n("Mark.Fake") : verified ? l10n("VoiceOver.Common.Verified") : ""
+
+func participantTitle(peer) =
+    peer.kind == "user" ? userTitle(peer) :
+    peer.kind == "filter" ? filterTitle(peer.category) :
+    peer.kind == "repost" ? l10n("Peer.ReportStory") : nonemptyTitle(peer.title)
+
+func participantAvatar(index) = "joinLinkPreview:member:\(index)"
+
+func overflowColors(data) = data.avatarColors ?? ["peerAvatarBlueTop", "peerAvatarBlueBottom"]
+
+on primary() {
+    if phase == "preview" && preview != nil {
+        phase = "joining"
+        button = ["loading": true]
+        try {
+            let result = await race(peers.joinInvite(hash), time.sleep(saveReplyTimeout))
+            joinFinished(result == true ? ["status": "timeout"] : result)
+        } catch err {
+            joinFinished(["status": "generic"])
+        }
+    }
+}
+
+on close() {
+    if phase == "preview" || phase == "joining" {
+        phase = "closed"
+        ui.done()
+    }
+}
+
+func joinFinished(result) {
+    let status = result.status
+    if phase == "joining" {
+        if status == "joined" || status == "webView" || status == "requestSent" {
+            phase = "finished"
+            if status == "requestSent" { ui.toast(l10n("RequestJoin.Sent")) }
+            ui.done(result)
+        } else {
+            phase = "preview"
+            button = ["loading": false]
+            if status == "tooMuchJoined" { ui.publish(result) }
+            if status == "tooMuchUsers" { ui.info(l10n("Group.UsersTooMuchError")) }
+            if status == "flood" { ui.info(l10n("JoinLink.FloodError")) }
+            if status == "generic" { ui.info(l10n("UnknownError")) }
+            if status == "timeout" { ui.info(refusal("timeout")) }
+        }
+    }
+}
+
+Screen {
+    if preview != nil {
+        let title = nonemptyTitle(preview.title)
+        let memberCount = preview.count ?? 0
+        let status = l10n(broadcast ? "Peer.Status.Subscribers_other" : "Peer.Status.Member_other", memberCount, format.number(memberCount))
+        VStack(spacing: 0) {
+            Avatar(image: preview.avatar ?? "joinLinkPreview:group", size: 70)
+            if badgeIcon() == "" {
+                Label(title, role: .row).textAlign(.center).padding(h: infoInset, top: 10)
+            } else {
+                HStack(spacing: 5, alignment: .top) {
+                    Label(title, role: .row).textAlign(.center).id("title")
+                    Icon(name: badgeIcon()).priority(1).id("badge")
+                }.padding(h: infoInset, top: 10)
+            }
+            Label(status, role: .secondary).textAlign(.center).padding(h: infoInset).margin(top: 1).id("status")
+            if (about ?? "") != "" {
+                Label(text: about).textAlign(.center).padding(h: infoInset, top: 12).id("about")
+            }
+        }.padding(top: 20, bottom: 10).fillWidth().pixelCenter().id("group")
+            .accessibility(join(filter([title, badgeLabel(), status, about ?? ""], text => text != ""), "\n"), role: "staticText")
+        let participants = slice(preview.participants ?? [], 0, 3)
+        if count(participants) > 0 {
+            let remaining = max(0, memberCount - count(participants))
+            let names = map(participants, p => participantTitle(p))
+            SectionGap()
+            VStack(spacing: 0) {
+                HStack(spacing: 10) {
+                    for p, index in participants key participantAvatar(index) {
+                        let avatar = participantAvatar(index)
+                        Avatar(image: p.avatar ?? avatar, size: 50).id(avatar)
+                    }
+                    if remaining > 0 {
+                        let label = formatCompactNumber(remaining)
+                        AvatarOverflow(label: label, colors: overflowColors(preview)).id("remaining").accessibility(role: "none")
+                    }
+                }
+            }.padding(bottom: 20).fillWidth().pixelCenter().id("participants")
+                .accessibility(l10n("VoiceOver.Common.Members"), role: "staticText",
+                    value: join(names, ", ") + (remaining > 0 ? ", +\(remaining)" : ""))
+        }
+    }
+}

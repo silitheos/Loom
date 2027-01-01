@@ -1,0 +1,392 @@
+test "repeated activation keeps the same topic request" {
+    handle("activate", args: ["40"])
+    handle("activate", args: ["40"])
+    expect(state("forumGeneration") == 1)
+    set(list: [...list, "ready": true, "query": "", "recent": [["id": "1", "peerId": "1", "title": "Ann"]]])
+    handle("change", args: ["list"])
+    handle("key", args: ["return"])
+    expectCall("navigate.pushChat", count: 0)
+}
+
+test "holding Enter in Quick Search does not open the first topic when it loads" {
+    set(list: ["ready": true, "query": "", "complete": true, "recent": [], "peers": [["id": "40", "peerId": "40", "title": "Forum", "forum": true]]])
+    handle("change", args: ["list"])
+    focus("search")
+    handle("key", args: ["return", [], false])
+    expect(forum == "40" && forumGeneration == 1 && !inForum())
+    set(topicReply: ["ready": true, "peer": "40", "generation": 1, "items": [["id": "3", "title": "General"]]])
+    handle("change", args: ["topicReply"])
+    expect(element("topic_3").exists)
+    handle("key", args: ["return", [], true])
+    expectCall("navigate.openTopic", count: 0)
+    expectCall("ui.done", count: 0)
+    tap("topic_3")
+    expectCall("navigate.openTopic", args: ["40", "3"], count: 1)
+    expectCall("ui.done", count: 1)
+}
+
+test "a fresh Enter still opens a highlighted chat" {
+    set(list: ["ready": true, "query": "", "complete": true, "recent": [], "peers": [["id": "5", "peerId": "5", "title": "Jamie"]]])
+    handle("change", args: ["list"])
+    focus("search")
+    handle("key", args: ["return", [], false])
+    expectCall("navigate.pushChat", args: ["5", ""], count: 1)
+    expectCall("ui.done", count: 1)
+}
+
+test "recent chats come first under their header, without duplicates" {
+    set(list: ["ready": true, "accountsLimit": 3, "premiumBlocked": false, "me": nil,
+        "recent": [["id": "1", "peerId": "1", "title": "Ann", "avatar": "a1", "savedAvatar": "", "isSelf": false, "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false],
+            ["id": "90", "peerId": "2", "title": "Bob", "avatar": "a2", "savedAvatar": "", "isSelf": false, "secret": true, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false],
+            ["id": "1", "peerId": "1", "title": "Ann", "avatar": "a1", "savedAvatar": "", "isSelf": false, "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false]],
+        "peers": [["id": "2", "peerId": "2", "title": "Bob", "avatar": "a2", "savedAvatar": "", "isSelf": false, "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false],
+            ["id": "3", "peerId": "3", "title": "Cat", "avatar": "a3", "savedAvatar": "", "isSelf": false, "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false],
+            ["id": "7", "peerId": "7", "title": "Me", "avatar": "a7", "savedAvatar": "saved7", "isSelf": true, "secret": false, "premium": true, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": true, "hasVerificationIcon": true]]])
+    expect(count(listItems()) == 6)
+    expect(listItems()[0].kind == "header" && listItems()[0].id == "recently")
+    expect(listItems()[1].id == "1" && peerItem(listItems()[1]).separator == false)
+    expect(listItems()[2].id == "90" && listItems()[2].secret && peerItem(listItems()[2]).separator)
+    expect(listItems()[3].kind == "header" && listItems()[3].id == "popular")
+    expect(listItems()[4].id == "3" && peerItem(listItems()[4]).separator && switcherBadges(peerItem(listItems()[4]), false).right.width == 0)
+    expect(peerItem(listItems()[5]).saved && peerItem(listItems()[5]).avatar == "saved7" && switcherBadges(peerItem(listItems()[5]), false) == nil)
+    handle("change", args: ["list"])
+    expect(highlighted == "1")
+}
+
+test "a peer found twice is listed once, where it comes first" {
+    expect(distinctPeers([["peerId": "2", "title": "Bob"], ["peerId": "1", "title": "Ann"], ["peerId": "2", "title": "Bob again"], ["title": "No id"], ["peerId": "", "title": "Empty id"], ["title": "No id again"], ["peerId": "3", "title": "Cat"], ["peerId": "", "title": "Empty id again"]])
+        == [["peerId": "2", "title": "Bob"], ["peerId": "1", "title": "Ann"], ["title": "No id"], ["peerId": "", "title": "Empty id"], ["peerId": "3", "title": "Cat"]])
+    expect(distinctPeers([]) == [])
+}
+
+test "thousands of found peers are all listed" {
+    set(list: [...list, "recent": [], "peers": jsonParse("[{\"peerId\":\"" + join(range(3000), "\"},{\"peerId\":\"") + "\"}]") + [["peerId": "0"]]])
+    expect(count(listItems()) == 3000)
+    expect(listItems()[2999].peerId == "2999")
+}
+
+test "saved messages leads the search results when its name starts with the query" {
+    set(query: "SAV")
+    set(list: ["ready": true, "accountsLimit": 3, "premiumBlocked": false, "recent": [],
+        "me": ["id": "7", "peerId": "7", "title": "Me", "avatar": "a7", "savedAvatar": "saved7", "isSelf": true, "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false],
+        "peers": [["id": "3", "peerId": "3", "title": "Savva", "avatar": "a3", "savedAvatar": "", "isSelf": false, "secret": false, "premium": false, "isVerified": true, "isScam": false, "isFake": false, "emojiStatusId": "81"],
+            ["id": "7", "peerId": "7", "title": "Me", "avatar": "a7", "savedAvatar": "saved7", "isSelf": true, "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false]]])
+    expect(count(listItems()) == 2)
+    expect(listItems()[0].id == "7" && peerItem(listItems()[0]).saved)
+    expect((switcherBadges(peerItem(listItems()[1]), false)).right.source == "frames:status.81:once:count=2:end=first:tint" && (switcherBadges(peerItem(listItems()[1]), false)).right.width == 34)
+    set(query: "bob")
+    expect(count(listItems()) == 2 && listItems()[0].id == "3")
+}
+
+test "Pasting Saved Messages tolerates surrounding whitespace" {
+    set(list: ["ready": true, "accountsLimit": 3, "premiumBlocked": false, "recent": [], "me": ["id": "7", "peerId": "7", "title": "Me", "isSelf": true], "peers": []])
+    set(query: " Saved Messages ")
+    expect(count(listItems()) == 1 && listItems()[0].id == "7")
+    set(query: "   ")
+    expect(listItems()[0].kind == "empty")
+}
+
+test "status marks follow the peer's badges" {
+    set(list: ["ready": true, "accountsLimit": 3, "premiumBlocked": false, "recent": [], "me": nil,
+        "peers": [["id": "5", "peerId": "5", "title": "Scam", "avatar": "", "savedAvatar": "", "isSelf": false, "secret": false, "premium": false, "isVerified": false, "isScam": true, "isFake": false, "verificationIconId": "71"],
+            ["id": "6", "peerId": "6", "title": "Plain", "avatar": "", "savedAvatar": "", "isSelf": false, "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false]]])
+    expect((switcherBadges(peerItem(listItems()[0]), true)).right.icon == "icon.peerScamActive" && (switcherBadges(peerItem(listItems()[0]), true)).right.width == 36 && (switcherBadges(peerItem(listItems()[0]), true)).left.file == "71")
+    expect((switcherBadges(peerItem(listItems()[1]), false)).right.width == 0 && (switcherBadges(peerItem(listItems()[1]), false)).left.width == 0)
+    expect(itemLabel(peerItem(listItems()[0])) == "Scam, Scam" && itemLabel(peerItem(listItems()[1])) == "Plain")
+}
+
+test "no results show the empty item" {
+    set(list: ["ready": true, "accountsLimit": 3, "premiumBlocked": false, "recent": [], "me": nil, "peers": []])
+    expect(count(listItems()) == 1 && listItems()[0].kind == "empty")
+}
+
+test "the switcher waits for the server before it says nothing was found" {
+    set(query: "harbour", list: ["ready": true, "query": "harbour", "complete": false, "accountsLimit": 3, "premiumBlocked": false, "recent": [], "me": nil, "peers": []])
+    expect(element("row_empty").exists && !contains(element("row_empty").text, "No Results"))
+    set(list: mergeRecord(state("list"), ["query": "harbou", "complete": true]))
+    expect(!contains(element("row_empty").text, "No Results"))
+    set(list: mergeRecord(state("list"), ["query": "harbour", "complete": true]))
+    expect(contains(element("row_empty").text, "No Results Found") && contains(element("row_empty").text, "\"harbour\""))
+    set(query: "", list: mergeRecord(state("list"), ["query": "", "complete": true]))
+    expect(element("row_empty").exists && element("row_empty").text == "")
+}
+
+test "a topic search that matches nothing says so" {
+    set(forum: "40", forumGeneration: 1, topicReply: ["ready": true, "generation": 1, "peer": "40", "items": [["id": "1", "title": "General", "icon": "", "avatar": "t1"]]])
+    handle("change", args: ["topicReply"])
+    handle("queryChanged", args: ["harbour"])
+    expect(contains(element("topics_empty").text, "No Results Found") && contains(element("topics_empty").text, "\"harbour\""))
+    handle("queryChanged", args: ["gen"])
+    expect(!element("topics_empty").exists && element("topic_1").exists)
+}
+
+test "typing in a forum reveals the new keyboard target" {
+    set(forum: "40", forumGeneration: 1, topicReply: ["ready": true, "peer": "40", "generation": 1, "items": [["id": "1", "title": "Beta"], ["id": "2", "title": "Beta News"]]])
+    handle("change", args: ["topicReply"])
+    handle("key", args: ["up"])
+    handle("queryChanged", args: ["Be"])
+    expectCall("ui.revealMinimal", args: ["topic_2", "top"], count: 1)
+}
+
+test "popular needs a peer outside recent chats" {
+    set(list: [...list, "ready": true, "query": "", "recent": [["id": "1", "peerId": "1", "title": "Ann"]], "peers": []])
+    expect(count(listItems()) == 2 && listItems()[1].id == "1")
+}
+
+test "a plain search finds a forum topic with a separate accent" {
+    set(forum: "40", forumGeneration: 1, topicReply: ["ready": true, "generation": 1, "peer": "40",
+        "items": [["id": "1", "title": "Café", "icon": "", "avatar": "t1"]]])
+    handle("change", args: ["topicReply"])
+    expect(element("topic_1").exists)
+    handle("queryChanged", args: ["cafe"])
+    expect(element("topic_1").exists)
+    expect(!element("topics_empty").exists)
+}
+
+test "the account switcher lists the active account first and offers another while there is room" {
+    set(mode: "accounts")
+    set(list: ["ready": true, "accountsLimit": 3, "premiumBlocked": false, "recent": [], "me": nil,
+        "peers": [["id": "11", "peerId": "11", "title": "Work", "avatar": "w", "savedAvatar": "sw", "isSelf": true, "primary": false, "account": "1", "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false],
+            ["id": "12", "peerId": "12", "title": "Home", "avatar": "h", "savedAvatar": "sh", "isSelf": true, "primary": true, "account": "2", "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false]]])
+    expect(count(listItems()) == 3)
+    expect(listItems()[0].id == "12" && peerItem(listItems()[0]).saved == false && peerItem(listItems()[0]).avatar == "h")
+    expect(listItems()[1].id == "11" && listItems()[2].kind == "addAccount")
+    set(query: "wo")
+    expect(count(listItems()) == 2 && listItems()[0].id == "11" && listItems()[1].kind == "addAccount")
+    set(query: "")
+    set(list: ["ready": true, "accountsLimit": 2, "premiumBlocked": true, "recent": [], "me": nil,
+        "peers": [["id": "11", "peerId": "11", "title": "Work", "avatar": "w", "savedAvatar": "", "isSelf": true, "primary": false, "account": "1", "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false],
+            ["id": "12", "peerId": "12", "title": "Home", "avatar": "h", "savedAvatar": "", "isSelf": true, "primary": true, "account": "2", "secret": false, "premium": false, "isVerified": false, "isScam": false, "isFake": false, "hasEmojiStatus": false, "hasVerificationIcon": false]]])
+    expect(count(listItems()) == 2)
+}
+
+test "topics list the newest first and filter by title" {
+    set(forum: "40", forumGeneration: 1)
+    set(topics: ["ready": true, "generation": 1, "peer": "40", "items": [
+        ["id": "1", "title": "General", "icon": "", "avatar": "t1"],
+        ["id": "5", "title": "Design", "icon": "", "avatar": "t5"],
+        ["id": "9", "title": "Releases", "icon": "", "avatar": "t9"]]])
+    expect(count(visibleTopics()) == 3 && visibleTopics()[0].id == "9" && visibleTopics()[1].id == "5" && visibleTopics()[2].id == "1")
+    set(query: "e")
+    expect(count(visibleTopics()) == 3 && visibleTopics()[0].id == "9" && visibleTopics()[2].id == "1")
+    set(query: "gen")
+    expect(count(visibleTopics()) == 1 && visibleTopics()[0].id == "1")
+    set(query: "gen ")
+    expect(count(visibleTopics()) == 1 && visibleTopics()[0].id == "1")
+    set(query: "пут")
+    expect(count(visibleTopics()) == 1 && visibleTopics()[0].id == "1")
+}
+
+test "A retained peer cannot open for the next name" {
+    set(query: "ann", list: ["ready": true, "query": "ann", "complete": true, "recent": [], "peers": [["id": "1", "peerId": "1", "title": "Ann"]]])
+    handle("queryChanged", args: ["bob"])
+    handle("pick", args: ["1", "peers"])
+    expectCall("navigate.pushChat", count: 0)
+}
+
+test "Ninth shortcut reveals its forum destination" {
+    set(forum: "40", forumGeneration: 1, topics: ["ready": true, "peer": "40", "generation": 1, "items": [["id": "1", "title": "Topic 1"], ["id": "2", "title": "Topic 2"], ["id": "3", "title": "Topic 3"], ["id": "4", "title": "Topic 4"], ["id": "5", "title": "Topic 5"], ["id": "6", "title": "Topic 6"], ["id": "7", "title": "Topic 7"], ["id": "8", "title": "Topic 8"], ["id": "9", "title": "Topic 9"]]])
+    handle("key", args: ["cmd9", ["cmd"]])
+    expectCall("ui.revealMinimal", args: ["topic_1", "top"], count: 1)
+}
+
+test "a pasted link searches for the person in it" {
+    handle("queryChanged", args: ["https://t.me/ada"])
+    expect(query == "https://t.me/ada")
+    expectCall("peers.discovery", args: ["@ada", false], count: 1)
+}
+
+test "typing the name of an account keeps the limit of accounts" {
+    set(mode: "accounts", query: "wo", list: ["ready": true, "accountsLimit": 3, "premiumBlocked": false, "recent": [], "me": nil, "peers": [["id": "11", "peerId": "11", "title": "Work", "premium": false], ["id": "12", "peerId": "12", "title": "Home", "premium": false], ["id": "13", "peerId": "13", "title": "Club", "premium": false]]])
+    expect(count(listItems()) == 2 && listItems()[0].id == "11" && listItems()[1].kind == "addAccount")
+    handle("activate", args: ["addAccount"])
+    expectCall("navigate.accountsLimit", args: [3])
+}
+
+test "a typed name doesn't hide that another account has Premium" {
+    set(mode: "accounts", query: "wo", list: ["ready": true, "accountsLimit": 3, "premiumBlocked": false, "recent": [], "me": nil, "peers": [["id": "11", "peerId": "11", "title": "Work", "premium": false], ["id": "12", "peerId": "12", "title": "Home", "premium": true], ["id": "13", "peerId": "13", "title": "Club", "premium": false]]])
+    handle("activate", args: ["addAccount"])
+    expectCall("navigate.addAccount")
+}
+
+test "a typed name offers no account past the last place" {
+    set(mode: "accounts", query: "", list: ["ready": true, "accountsLimit": 3, "premiumBlocked": false, "recent": [], "me": nil, "peers": [["id": "11", "peerId": "11", "title": "Work", "premium": false], ["id": "12", "peerId": "12", "title": "Home", "premium": true], ["id": "13", "peerId": "13", "title": "Club", "premium": false], ["id": "14", "peerId": "14", "title": "Shop", "premium": false]]])
+    expect(count(listItems()) == 4 && rowKind(listItems()[3]) == "peer")
+    set(query: "wo")
+    expect(count(listItems()) == 1 && listItems()[0].id == "11")
+    set(list: ["ready": true, "accountsLimit": 3, "premiumBlocked": true, "recent": [], "me": nil, "peers": [["id": "11", "peerId": "11", "title": "Work", "premium": false], ["id": "12", "peerId": "12", "title": "Home", "premium": false], ["id": "13", "peerId": "13", "title": "Club", "premium": false]]])
+    expect(count(listItems()) == 1 && listItems()[0].id == "11")
+}
+
+test "Return opens the chat chosen with Down when more matches arrive" {
+    set(query: "al", list: ["ready": true, "query": "al", "complete": false, "recent": [], "peers": [
+        ["id": "1", "peerId": "1", "title": "Alice"], ["id": "2", "peerId": "2", "title": "Alex"]]])
+    handle("change", args: ["list"])
+    handle("key", args: ["down"])
+    expect(highlighted == "2")
+    set(list: [...list, "complete": true, "peers": list.peers + [["id": "3", "peerId": "3", "title": "Alan"]]])
+    handle("change", args: ["list"])
+    handle("key", args: ["return"])
+    expectCall("navigate.pushChat", args: ["2", "al"])
+}
+
+test "Return survives an empty local answer before a public match" {
+    set(query: "bob", list: ["ready": true, "query": "bob", "complete": false, "recent": [], "peers": []])
+    handle("change", args: ["list"])
+    handle("key", args: ["return"])
+    set(list: [...list, "complete": true, "peers": [["id": "2", "peerId": "2", "title": "Bob"]]])
+    handle("change", args: ["list"])
+    expectCall("navigate.pushChat", args: ["2", "bob"], count: 1)
+}
+
+test "Quick Search starts at the first match for a new query or a missing chat" {
+    set(query: "a", list: ["ready": true, "query": "a", "recent": [], "peers": [
+        ["id": "1", "peerId": "1", "title": "Alice"], ["id": "2", "peerId": "2", "title": "Alex"]]])
+    handle("change", args: ["list"])
+    handle("key", args: ["down"])
+    set(query: "al", list: [...list, "query": "al"])
+    handle("change", args: ["list"])
+    expect(highlighted == "1")
+    set(list: [...list, "peers": [list.peers[1]]])
+    handle("change", args: ["list"])
+    expect(highlighted == "2")
+    set(list: [...list, "peers": []])
+    handle("change", args: ["list"])
+    expect(highlighted == "")
+}
+
+test "a new search brings the first match back into view, including after clearing the field" {
+    set(query: "a", list: ["ready": true, "query": "a", "recent": [], "peers": [
+        ["id": "1", "peerId": "1", "title": "Alice"], ["id": "2", "peerId": "2", "title": "Alex"]]])
+    handle("change", args: ["list"])
+    handle("key", args: ["up"])
+    expect(highlighted == "2")
+    set(query: "al", list: [...list, "query": "al"])
+    handle("change", args: ["list"])
+    expect(highlighted == "1")
+    expectCall("ui.scrollTop", args: [false], count: 1)
+    handle("key", args: ["down"])
+    set(list: [...list, "complete": true, "peers": list.peers + [["id": "3", "peerId": "3", "title": "Alan"]]])
+    handle("change", args: ["list"])
+    expect(highlighted == "2")
+    expectCall("ui.scrollTop", count: 1)
+    set(query: "", list: [...list, "query": "", "recent": [list.peers[0]], "peers": []])
+    handle("change", args: ["list"])
+    expect(highlighted == "1")
+    expectCall("ui.scrollTop", args: [false], count: 2)
+}
+
+test "Tab goes down the list and Shift+Tab goes back up" {
+    set(query: "al", list: ["ready": true, "query": "al", "recent": [], "peers": [
+        ["id": "1", "peerId": "1", "title": "Alice"], ["id": "2", "peerId": "2", "title": "Alex"], ["id": "3", "peerId": "3", "title": "Alan"]]])
+    handle("change", args: ["list"])
+    handle("key", args: ["tab", []])
+    expect(highlighted == "2")
+    handle("key", args: ["tab", ["shift"]])
+    expect(highlighted == "1")
+    handle("key", args: ["tab", ["shift"]])
+    expect(highlighted == "3")
+    handle("key", args: ["down", ["shift"]])
+    expect(highlighted == "1")
+}
+
+test "Return waits for the chats of the typed text" {
+    set(query: "an", list: ["ready": true, "query": "an", "complete": true, "recent": [], "peers": [["id": "1", "peerId": "1", "title": "Anna"]]])
+    handle("change", args: ["list"])
+    handle("queryChanged", args: ["bob"])
+    handle("key", args: ["return"])
+    expectCall("navigate.pushChat", count: 0)
+    set(list: [...list, "query": "bob", "peers": [["id": "2", "peerId": "2", "title": "Bob"]]])
+    handle("change", args: ["list"])
+    handle("change", args: ["list"])
+    expectCall("navigate.pushChat", args: ["2", "bob"], count: 1)
+}
+
+test "Clearing and retyping the same name cancels a pending Return" {
+    type("search", "al")
+    handle("key", args: ["return"])
+    set(query: "")
+    handle("queryChanged", args: [""])
+    type("search", "al")
+    set(list: [...list, "query": "al", "complete": false, "peers": [["id": "1", "peerId": "1", "title": "Alice"]]])
+    handle("change", args: ["list"])
+    expectCall("navigate.pushChat", count: 0)
+    handle("key", args: ["return"])
+    expectCall("navigate.pushChat", args: ["1", "al"], count: 1)
+}
+
+test "a pending search with no local matches explains the wait until the connection returns" {
+    set(query: "harbour", list: ["ready": true, "query": "harbour", "complete": false, "recent": [], "me": nil, "peers": []], connection: ["state": "waitingForNetwork"])
+    expect(element("row_empty").text == "Waiting For Network...")
+    set(query: "port")
+    expect(element("row_empty").text == "")
+    set(query: "harbour")
+    set(connection: ["state": "connecting", "proxy": true])
+    expect(element("row_empty").text == "Connecting To Proxy...")
+    set(connection: ["state": "connecting", "proxy": false])
+    expect(element("row_empty").text == "Connecting...")
+    set(connection: nil)
+    expect(element("row_empty").text == "")
+    set(list: mergeRecord(state("list"), ["complete": true]))
+    expect(contains(element("row_empty").text, "No Results Found"))
+}
+
+test "navigation keeps undecorated peers in order and skips section headers" {
+    set(list: [...list, "ready": true, "query": "", "recent": [["id": "90", "peerId": "2", "title": "Bob", "secret": true]],
+        "peers": [["id": "2", "peerId": "2", "title": "Bob"], ["id": "3", "peerId": "3", "title": "Cat", "isVerified": true],
+            ["id": "4", "peerId": "4", "title": "Dave", "isScam": true]]])
+    handle("change", args: ["list"])
+    expect(rows() == [list.recent[0], list.peers[1], list.peers[2]])
+    expect(highlighted == "90")
+    handle("key", args: ["up"])
+    expect(highlighted == "4")
+    handle("key", args: ["down"])
+    expect(highlighted == "90")
+    handle("key", args: ["tab", []])
+    expect(highlighted == "3")
+    handle("key", args: ["return"])
+    expectCall("navigate.pushChat", args: ["3", ""])
+}
+
+test "Return opens Saved Messages when a new search replaces a loading forum" {
+    handle("activate", args: ["40"])
+    type("search", "Saved")
+    set(list: [...list, "query": "Saved", "me": ["id": "7", "peerId": "7", "isSelf": true], "peers": []])
+    handle("change", args: ["list"])
+    expect(highlighted == "7")
+    handle("key", args: ["return"])
+    expectCall("navigate.pushChat", args: ["7", "Saved"], count: 1)
+}
+
+test "Return waits for the new chats even if the old topics arrive first" {
+    handle("activate", args: ["40"])
+    type("search", "Ann")
+    handle("key", args: ["return"])
+    set(topicReply: ["ready": true, "peer": "40", "generation": 1, "items": [["id": "8", "title": "Announcements"]]])
+    handle("change", args: ["topicReply"])
+    expect(!inForum())
+    expectCall("navigate.pushChat", count: 0)
+    set(list: [...list, "query": "Ann", "peers": [["id": "1", "peerId": "1", "title": "Ann"]]])
+    handle("change", args: ["list"])
+    expectCall("navigate.pushChat", args: ["1", "Ann"], count: 1)
+}
+
+test "reopening a loading forum accepts only its new topics and filters them" {
+    handle("activate", args: ["40"])
+    handle("queryChanged", args: [""])
+    expect(forum == "40")
+    type("search", "Dev")
+    set(list: [...list, "query": "Dev"])
+    handle("change", args: ["list"])
+    handle("key", args: ["return"])
+    expect(forumGeneration == 2)
+    set(topicReply: ["ready": true, "peer": "40", "generation": 1, "items": []])
+    handle("change", args: ["topicReply"])
+    expect(!inForum())
+    set(topicReply: ["ready": true, "peer": "40", "generation": 2, "items": [
+        ["id": "1", "title": "General"], ["id": "2", "title": "Design"]]])
+    handle("change", args: ["topicReply"])
+    type("search", "Gen")
+    handle("key", args: ["return"])
+    expectCall("navigate.openTopic", args: ["40", "1"], count: 1)
+}

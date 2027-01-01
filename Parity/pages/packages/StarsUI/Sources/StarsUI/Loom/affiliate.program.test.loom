@@ -1,0 +1,37 @@
+test "preview keeps the stats and terms visible while joining" {
+    expect(element("header").exists)
+    expect(element("stats").exists)
+    expect(element("terms").exists)
+    tap("join")
+    expect(state("joining"))
+    expect(element("stats").exists)
+    expect(element("terms").exists)
+    expectCall("peers.connectAffiliate", count: 1)
+}
+
+test "close dismisses without joining" {
+    tap("close")
+    expectCall("ui.done", count: 1)
+    expectCall("peers.connectAffiliate", count: 0)
+    expect(affiliateBotTitle(["title": "StarBot"]) == "StarBot")
+    expect(affiliateBotTitle(["title": ""]) == "Deleted Account")
+    expect(affiliateDuration(1) == "1 month")
+    expect(affiliateDuration(3) == "3 months")
+    expect(affiliateDuration(12) == "1 year")
+    expect(affiliateDuration(24) == "2 years")
+    expect(affiliateDuration(affiliateLifetime()) == "Lifetime")
+}
+
+test "A partial year keeps all commission months" {
+    expect(affiliateDuration(30) == "30 months")
+    expect(affiliateDuration(24) == "2 years")
+}
+
+test "the long name of the revenue goes on in a second line" {
+    expect(element("stats").frame.height == 88)
+}
+
+test "the subtitle writes the commission like the list of programs" {
+    expect(contains(subtitleText(["bot": ["title": "Bot"], "commission": 150, "months": 12]), "**15%** of the revenue"))
+    expect(contains(subtitleText(["bot": ["title": "Bot"], "commission": 25, "months": 12]), "**" + formatNumber(2.5) + "%** of the revenue"))
+}

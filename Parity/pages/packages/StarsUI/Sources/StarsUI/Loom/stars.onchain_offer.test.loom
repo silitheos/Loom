@@ -1,0 +1,53 @@
+test "the gift floor rounds up to the next tenth and preserves nanograms" {
+    set(giftMinimum: 2500000001)
+    expect(offerMinimum() == 2600000000)
+    expect(offerAmount("2.599999999") == nil)
+    expect(offerAmount("2,6") == 2600000000)
+    expect(offerAmount("2.600000001") == 2600000001)
+    expect(offerAmount("1000000") == 1000000000000000)
+    expect(offerAmount("1000000.000000001") == nil)
+    expect(offerAmount("3.0000000001") == nil)
+}
+
+test "edits invalidate the funding draft while a wallet request is pending" {
+    set(amountText: "2,6", duration: 86400)
+    handle("primary")
+    expect(state("draft") == [2600000000, 86400])
+    handle("input", args: ["amount", "2.600000001"])
+    expect(state("draft") == [2600000001, 86400])
+    handle("durationPicked", args: [172800])
+    expect(state("draft") == [2600000001, 172800])
+    handle("primary")
+    expectCall("ui.publish", count: 1)
+    handle("offerSettled")
+    expect(state("draft") == nil)
+}
+
+test "The funding amount keeps the Arabic decimal point" {
+    handle("input", args: ["amount", "٢٫٦ TON"])
+    expect(amountText == "2.6" && offerAmount(amountText) == 2600000000)
+}
+
+test "an offer in grams takes the digits of another keyboard" {
+    handle("input", args: ["amount", "۲,۶ TON"])
+    expect(state("amountText") == "2,6")
+}
+
+test "a typed offer counts as unsaved until the field is empty" {
+    expectCall("ui.unsaved", args: [false], count: 1)
+    handle("input", args: ["amount", "2.5"])
+    expectCall("ui.unsaved", args: [true], count: 1)
+    handle("input", args: ["amount", ""])
+    expectCall("ui.unsaved", args: [false], count: 2)
+}
+
+test "an offer in grams keeps the groups of a copied amount" {
+    handle("input", args: ["amount", "1,250.75 TON"])
+    expect(amountText == "1250.75" && offerAmount(amountText) == 1250750000000)
+}
+
+test "the duration menu marks the hours that are chosen" {
+    expect(count(where(durationMenu(), "checked", true)) == 1 && where(durationMenu(), "checked", true)[0].id == 86400)
+    handle("durationPicked", args: [172800])
+    expect(count(where(durationMenu(), "checked", true)) == 1 && where(durationMenu(), "checked", true)[0].id == 172800)
+}

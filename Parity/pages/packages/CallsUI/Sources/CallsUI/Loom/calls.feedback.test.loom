@@ -1,0 +1,91 @@
+test "a reason or a comment counts as unsaved until it is sent" {
+    expect(!hasDraft())
+    tap("logs")
+    expect(!hasDraft())
+    tap("echo")
+    expect(hasDraft())
+    tap("echo")
+    expect(!hasDraft())
+    type("comment", "Froze")
+    expect(hasDraft())
+    handle("primary")
+    expect(!hasDraft())
+}
+
+test "picked reasons become hashtags in list order after the comment" {
+    set(video: true)
+    tap("echo")
+    tap("pixelated_video")
+    type("comment", "Froze")
+    tap("logs")
+    handle("primary")
+    expectCall("calls.rate", args: ["sample", 2, "Froze\n#pixelated_video #echo", false, false], count: 1)
+    expectCall("ui.done", count: 1)
+}
+
+test "a voice call hides the video reasons" {
+    expect(!element("distorted_video").exists)
+    expect(!element("pixelated_video").exists)
+    expect(element("echo").exists)
+    tap("dropped")
+    tap("dropped")
+    handle("primary")
+    expectCall("calls.rate", args: ["sample", 2, "", false, true], count: 1)
+}
+
+test "a reason longer than its line goes on in a second line" {
+    scenario("narrow")
+    expect(element("interruptions").frame.height > element("echo").frame.height)
+}
+
+test "a comment over the limit is not sent" {
+    type("comment", join(range(256), ""))
+    handle("primary")
+    expectCall("calls.rate", count: 0)
+    expectCall("ui.done", count: 0)
+    set(comment: "Froze")
+    handle("primary")
+    expectCall("calls.rate", count: 1)
+}
+
+test "an audio call ignores video reasons and unknown tags without trailing newlines" {
+    set(video: false, comment: "Echo")
+    handle("toggle", args: ["distorted_video"])
+    handle("toggle", args: ["unknown_reason"])
+    expect(picked == [])
+    expect(message() == "Echo")
+    handle("primary")
+    expectCall("calls.rate", args: ["sample", 2, "Echo", false, true], count: 1)
+}
+
+test "a comment of only spaces is not sent with the rating" {
+    type("comment", "  ")
+    expect(!hasDraft())
+    tap("echo")
+    handle("primary")
+    expectCall("calls.rate", args: ["sample", 2, "#echo", false, true], count: 1)
+}
+
+test "spaces around a comment are not sent and do not count to its limit" {
+    set(comment: " " + padEnd("", 255, "a") + " ")
+    expect(remainingCommentUnits() == 0)
+    handle("primary")
+    expectCall("ui.shake", count: 0)
+    expectCall("calls.rate", args: ["sample", 2, padEnd("", 255, "a"), false, true], count: 1)
+}
+
+test "the comment counter counts internal spaces and UTF-16 units" {
+    set(comment: " " + padEnd("", 253, "a") + " 🌙 ")
+    expect(remainingCommentUnits() == -1)
+    handle("primary")
+    expectCall("ui.shake", args: ["comment"], count: 1)
+    expectCall("calls.rate", count: 0)
+}
+
+test "each reason switch can toggle its own row" {
+    expect(element("echo.switch").exists && element("dropped.switch").exists)
+    tap("echo.switch")
+    expect(hasDraft())
+    tap("echo")
+    expect(!hasDraft())
+}

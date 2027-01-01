@@ -1,0 +1,71 @@
+{
+  "binding" : "EntertainmentUI.EmojiMedia",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiStatus.chooseMedia",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "duration",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "tile",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id",
+        "duration",
+        "tile"
+      ],
+      "summary" : "Stages a media selection with optional duration and source bounds until the result is accepted."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "emojiStatus.copyEmoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "animated",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "text",
+        "animated"
+      ],
+      "summary" : "Copies an emoji and its custom emoji entity from the active media collection."
+    }
+  ],
+  "name" : "emojiStatus",
+  "summary" : "The compact emoji status and reaction picker behind premium.status."
+}

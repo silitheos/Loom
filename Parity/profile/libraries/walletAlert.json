@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletAlertTheme",
+  "functions" : [
+
+  ],
+  "name" : "walletAlert",
+  "summary" : "The wallet accent for an alert."
+}

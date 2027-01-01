@@ -1,0 +1,250 @@
+test "a blank name does not leave the editor" {
+    set(first: " ", last: "")
+    handle("primary")
+    expect(invalid && !saving)
+}
+test "the note grows with its text" {
+    set(note: "")
+    set(note: "one")
+    expect(element("note").frame.height < 40)
+    set(note: "one\ntwo\nthree")
+    expect(element("note").frame.height > 40)
+}
+test "contact editor respects the window height" {
+    handle("windowSize", args: [1040, 950])
+    expect(!element("contactPhoto").exists || element("contactPhoto").frame.x == element("firstName").frame.x)
+    expect(element("firstName").frame.x == (element("contactPhoto").exists ? 19 : 0))
+    expect(element("lastName").frame.x == element("firstName").frame.x && element("note").frame.x == element("firstName").frame.x)
+    expect(!element("contactPhoto").exists || element("firstName").frame.width - element("note").frame.width == 30)
+    expect(contains([64, 178], element("firstName").frame.y))
+    expect(modalSize == [400, 780])
+    handle("windowSize", args: [1040, 600])
+    expect(modalSize == [400, 520])
+}
+
+test "opening and confirming unchanged contact data writes nothing" {
+    set(first: "Noor", last: "Ali", note: "Example", entities: [], draft: nil)
+    handle("appear")
+    expect(first == "Noor" && last == "Ali" && note == "Example")
+    handle("primary")
+    expectCall("ui.done", count: 1)
+    expect(!saving)
+}
+
+test "a note-only save sends its entities, survives a failure and closes once" {
+    set(first: "Noor", last: "Ali", note: "Example", entities: [], draft: nil)
+    handle("appear")
+    set(note: "Bold", entities: [["type": "bold", "offset": 0, "length": 4]])
+    handle("primary")
+    expectCall("app.contactSave", args: [nil, nil, "Bold", [["type": "bold", "offset": 0, "length": 4]]], count: 1)
+    handle("primary")
+    handle("cancel")
+    handle("perform", args: ["delete"])
+    expectCall("app.contactSave", count: 1)
+    expectCall("app.contactDelete", count: 0)
+    expectCall("ui.done", count: 0)
+    handle("failed")
+    expect(!saving && note == "Bold")
+    expectCall("ui.alert", count: 1)
+    expectCall("ui.done", count: 0)
+    handle("primary")
+    expectCall("app.contactSave", args: [nil, nil, "Bold", [["type": "bold", "offset": 0, "length": 4]]], count: 2)
+    handle("saved")
+    expectCall("ui.done", count: 1)
+}
+
+test "a note that is too long stays in the window until it is shortened" {
+    set(first: "Noor", last: "Ali", note: "", entities: [], draft: nil)
+    handle("appear")
+    set(first: "Noora", note: padStart("", 129, "a"))
+    handle("primary")
+    expectCall("app.contactSave", count: 0)
+    expectCall("ui.done", count: 0)
+    expectCall("ui.shake", args: ["note"], count: 1)
+    expect(!saving && count(note) == 129)
+    set(note: padStart("", 128, "a"))
+    handle("primary")
+    expectCall("app.contactSave", args: ["Noora", "Ali", padStart("", 128, "a"), []], count: 1)
+}
+
+test "formatting alone or clearing the note saves only the note" {
+    set(first: "Noor", note: "Example", entities: [], draft: nil)
+    handle("appear")
+    set(entities: [["type": "italic", "offset": 0, "length": 7]])
+    handle("primary")
+    expectCall("app.contactSave", args: [nil, nil, "Example", [["type": "italic", "offset": 0, "length": 7]]])
+    handle("failed")
+    set(note: "", entities: [])
+    handle("primary")
+    expectCall("app.contactSave", args: [nil, nil, "", []])
+}
+
+test "a last name alone becomes the first name only when edited" {
+    set(last: "Ali", draft: nil)
+    handle("appear")
+    handle("primary")
+    expectCall("ui.done", count: 1)
+    expectCall("app.contactSave", count: 0)
+    set(last: " Doe ")
+    handle("primary")
+    expectCall("app.contactSave", args: ["Doe", "", nil, []], count: 1)
+}
+
+test "renaming keeps the existing note" {
+    set(first: "Noor", last: "Ali", note: "Keep", entities: [], draft: nil)
+    handle("appear")
+    set(last: "Doe")
+    handle("primary")
+    expectCall("app.contactSave", args: ["Noor", "Doe", nil, []])
+}
+
+test "cancel closes without submitting" {
+    set(first: "Jane")
+    handle("cancel")
+    expectCall("ui.done", count: 1)
+    expect(!saving)
+}
+
+test "photo and birthday actions run without saving or closing" {
+    scenario("contact")
+    expect(!element("reset").exists)
+    tap("suggest")
+    expectCall("app.contactPhoto", args: [true], count: 1)
+    tap("set")
+    expectCall("app.contactPhoto", args: [false], count: 1)
+    tap("birthday")
+    expectCall("app.contactBirthday", count: 1)
+    expectCall("app.contactSave", count: 0)
+    expectCall("ui.done", count: 0)
+}
+
+test "a personal photo can be reset only over a profile photo" {
+    scenario("contact")
+    set(personalPhoto: true)
+    expect(!element("reset").exists)
+    set(personalPhoto: false, profilePhoto: true)
+    expect(!element("reset").exists)
+    set(personalPhoto: true)
+    tap("reset")
+    expectCall("app.contactPhotoReset", count: 1)
+    expectCall("ui.done", count: 0)
+    handle("windowSize", args: [900, 1000])
+    expect(modalSize == [400, 824])
+}
+
+test "a cancelled deletion keeps the editor and a confirmed one closes it" {
+    scenario("contact")
+    set(first: "Grace")
+    tap("delete")
+    expectCall("app.contactDelete", count: 1)
+    expectCall("ui.done", count: 0)
+    expect(first == "Grace" && !saving && !element("delete").disabled)
+    tap("delete")
+    expectCall("app.contactDelete", count: 2)
+    handle("deleted")
+    expectCall("ui.done", count: 1)
+    expectCall("app.contactSave", count: 0)
+}
+
+test "the Done button submits a single rename" {
+    scenario("contact")
+    set(first: "Grace")
+    tap("done")
+    expectCall("app.contactSave", args: ["Grace", "Quinn", nil, []])
+    expect(saving)
+}
+
+test "a short contact form omits unavailable photo actions" {
+    set(paid: true)
+    handle("windowSize", args: [900, 1000])
+    expect(modalSize == [400, 569])
+    expect(!element("set").exists && element("delete").exists)
+}
+
+test "a changed name or note counts as unsaved, also while it is being saved" {
+    scenario("contact")
+    expect(!hasDraft())
+    set(draft: ["firstName": " Nora ", "lastName": "Quinn"], first: " Nora ")
+    expect(!hasDraft())
+    set(first: first + "x")
+    expect(hasDraft())
+    handle("primary")
+    expect(saving && hasDraft())
+    handle("failed")
+    expect(!saving && hasDraft())
+}
+
+test "unavailable photo and birthday actions are ignored when paid, already set, or not resettable" {
+    scenario("contact")
+    set(paid: true, birthday: false, personalPhoto: true, profilePhoto: true)
+    handle("perform", args: ["birthday"])
+    handle("perform", args: ["suggest"])
+    handle("perform", args: ["set"])
+    handle("perform", args: ["reset"])
+    expectCall("app.contactBirthday", count: 0)
+    expectCall("app.contactPhoto", count: 0)
+    expectCall("app.contactPhotoReset", count: 0)
+    set(paid: false, birthday: true, personalPhoto: false, profilePhoto: true)
+    handle("perform", args: ["birthday"])
+    handle("perform", args: ["reset"])
+    expectCall("app.contactBirthday", count: 0)
+    expectCall("app.contactPhotoReset", count: 0)
+}
+
+test "moving a single name between first and last field is not treated as an unsaved draft" {
+    set(first: "", last: "Ali", note: "", entities: [], draft: nil)
+    handle("appear")
+    set(first: "Ali", last: "")
+    expect(!hasDraft())
+}
+
+test "a note of only spaces is not a change and is not saved" {
+    set(first: "Noor", last: "Ali", note: "", entities: [], draft: nil)
+    handle("appear")
+    set(note: "  \n ")
+    expect(!hasDraft())
+    handle("primary")
+    expectCall("app.contactSave", count: 0)
+    expectCall("ui.done", count: 1)
+}
+
+test "a note replaced by spaces is saved as no note" {
+    set(first: "Noor", last: "Ali", note: "Example", entities: [], draft: nil)
+    handle("appear")
+    set(note: "   ")
+    handle("primary")
+    expectCall("app.contactSave", args: [nil, nil, "", []], count: 1)
+}
+
+test "an existing blank note is unchanged even when its spaces were formatted" {
+    set(first: "Noor", last: "Ali", note: "  ", entities: [["type": "bold", "offset": 0, "length": 2]], draft: nil)
+    handle("appear")
+    expect(!hasDraft())
+    set(note: "", entities: [])
+    expect(!hasDraft())
+    handle("primary")
+    expectCall("app.contactSave", count: 0)
+    expectCall("ui.done", count: 1)
+}
+
+test "clearing a note also clears formatting on the remaining spaces" {
+    set(first: "Noor", last: "Ali", note: "Example", entities: [], draft: nil)
+    handle("appear")
+    set(note: "  ", entities: [["type": "bold", "offset": 0, "length": 2]])
+    expect(hasDraft())
+    handle("primary")
+    expectCall("app.contactSave", args: [nil, nil, "", []], count: 1)
+}
+
+test "a long note shows how many characters are left" {
+    set(note: "", first: "Noor")
+    expect(!element("note.counter").exists)
+    set(note: "note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note note ")
+    expect(element("note.counter").exists)
+}
+
+test "the note's emoji button asks the page, which opens the picker at it" {
+    expect(element("note.emoji").exists)
+    handle("richEmoji", args: ["note", "note.emoji"])
+    expectCall("ui.insertEmoji", args: ["note", "note.emoji", true], count: 1)
+}

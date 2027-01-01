@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletRequest",
+  "functions" : [
+
+  ],
+  "name" : "walletRequest",
+  "summary" : "The TON Connect request waiting for approval."
+}

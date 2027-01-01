@@ -1,0 +1,103 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "dictator.status",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the installed app (nil when absent), installer task and notice, assistant connection and enabled state, app management availability, and absolute data and home directory paths."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dictator.install",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Installs Dictator or opens its release. Replies to event before opening the release."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dictator.open",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the installed Dictator app."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dictator.check",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Checks for a new Dictator release and publishes the result to status."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dictator.update",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "build",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "build"
+      ],
+      "summary" : "Applies the available release if it matches build, or replies to event and opens the release when this app cannot manage installation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dictator.showInFinder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "showData",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "showData"
+      ],
+      "summary" : "Reveals the app in Finder, or its data folder when showData is true."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dictator.uninstall",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Moves Dictator to the Trash without removing its data. Confirm before calling."
+    }
+  ],
+  "name" : "dictator",
+  "summary" : "Installer state and controls for the Dictator desktop app on this Mac."
+}

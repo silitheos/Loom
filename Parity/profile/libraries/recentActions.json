@@ -1,0 +1,168 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "recentActions.history",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "flags",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "admins",
+          "nullable" : true,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "query",
+        "flags",
+        "admins"
+      ],
+      "summary" : "Streams raw admin events for this search and filter. Replacing the subscription cancels the old page."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "recentActions.messages",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "revealed",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "original",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "ids",
+        "revealed",
+        "query",
+        "original"
+      ],
+      "summary" : "Binds the selected event IDs to chat media, with event-specific spoiler access and search highlighting."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "recentActions.loadMore",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Requests the next older page of this log."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "recentActions.openFilters",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "selection",
+          "nullable" : true,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "selection"
+      ],
+      "summary" : "Loads the chat's administrators, opens the filter sheet with the current selection and resolves to nil once it is shown. Done in the sheet sends filtersApplied(selection). Leaving the screen first cancels the load and leaves the log unchanged."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "recentActions.menu",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "items",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "items"
+      ],
+      "summary" : "Opens the document menu with the chat's authorized participant actions."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "recentActions.openPeer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Pushes the profile of the participant whose packed peer id was tapped in a hosted event row."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "recentActions.focusMessage",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the chat at the message or quoted text targeted by the hosted row callback, using the focus request id passed to the screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "recentActions.playAudio",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Shows the inline player for the audio that a hosted event row just started playing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "recentActions.restoreAudio",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Updates the visible navigation audio header with the current inline player when Recent Actions appears."
+    }
+  ],
+  "name" : "recentActions",
+  "summary" : "A group's or channel's Recent Actions log and its filter sheet, bound to the chat that opened them. App-shipped screens only."
+}

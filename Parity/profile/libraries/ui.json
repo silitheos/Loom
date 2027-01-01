@@ -1,0 +1,2001 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "ui.attachmentMetrics",
+      "optional" : 4,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "style",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "action",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "width",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "text",
+        "style",
+        "action",
+        "width",
+        "revision"
+      ],
+      "summary" : "Asks the current native attachment renderer for layout metrics. Text alone requests intrinsic size. Styled content can supply a width and appearance revision."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.chooseSuggestion",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "complete",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "replacement",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "complete",
+        "replacement"
+      ],
+      "summary" : "Activates a suggestion in the focused input or completes its query without submitting."
+    },
+    {
+      "access" : "user",
+      "kind" : "action",
+      "name" : "ui.scrollTop",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "animated",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "animated"
+      ],
+      "summary" : "Scrolls the first list to the top."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.peekMedia",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Begins a press preview of the media under the pointer in the active picker."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.commitMedia",
+      "optional" : 0,
+      "parameters" : [
+        "event",
+        "media",
+        "kind",
+        "silent",
+        "schedule"
+      ],
+      "summary" : "Hands the selected sticker or custom emoji to the active composer. Reports whether the composer accepted it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.pickStatusEmoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "anchor"
+      ],
+      "summary" : "Opens the custom emoji picker (the emoji status set, without the Premium gate) under the element with id anchor, in the screen's analytics context. A pick closes it and replies to event with the custom emoji file id as a string."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let ids = await ui.pickChats([\"kinds\": [\"groups\"], \"exclude\": map(data.items, \"id\"), \"excludeSelf\": true, \"single\": true])"
+      ],
+      "kind" : "async",
+      "name" : "ui.pickChats",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "options",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "options"
+      ],
+      "returnType" : "list?",
+      "summary" : "Choose chats without sending. kinds: users (not bots), bots, groups, channels. Pass exclude (peer ids) and excludeSelf to omit chats, single to pick one immediately, canWrite to require send rights. Multiple selection accepts selected (ids or category names), categories (existingChats, newChats, contacts, nonContacts), categoriesTitle, chatsTitle, status (contact), limit (1–500) and limitText. Returns decimal-string ids and category names, or nil on dismissal."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "ui.pointerState",
+      "optional" : 0,
+      "parameters" : [
+        "elementID"
+      ],
+      "summary" : "Returns whether the pointer is inside a rendered element, whether the call window is key, and whether a context menu is open. An empty element ID queries only the window and menu."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "ui.hasScreencastPicker",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Returns whether this call already has a reusable screen capture picker."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.confirm(\"confirmed\", \"Delete\", \"Remove item?\", \"Delete\", true)"
+      ],
+      "kind" : "action",
+      "name" : "ui.confirm",
+      "optional" : 3,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "button",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "destructive",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "cancel",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "title",
+        "text",
+        "button",
+        "destructive",
+        "cancel"
+      ],
+      "summary" : "Shows a confirmation (title, text, an OK button named button); when the user agrees, runs the screen's `on <event>()` handler. destructive makes the button red. A nil title shows the app name, as legacy verifyAlert's default header; cancel names the cancel button (Cancel when omitted or empty)."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.confirmTable(\"confirmed\", title, text, \"Pay\", \"Cancel\", [[\"label\": \"Offer\", \"value\": \"250\", \"currency\": \"XTR\"]])"
+      ],
+      "kind" : "action",
+      "name" : "ui.confirmTable",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "button",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "cancel",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "rows",
+          "nullable" : false,
+          "type" : "[record]"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "title",
+        "text",
+        "button",
+        "cancel",
+        "rows"
+      ],
+      "summary" : "Shows a confirmation with a table under the text, one row per record with label, value and an optional currency (XTR or TON) drawn as its icon; when the user agrees, runs the screen's `on <event>()` handler."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "await ui.confirm(\"Delete\", \"Remove item?\")"
+      ],
+      "kind" : "async",
+      "name" : "ui.confirm",
+      "optional" : 3,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "button",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "destructive",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "cancel",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "text",
+        "button",
+        "destructive",
+        "cancel"
+      ],
+      "returnType" : "bool",
+      "summary" : "Shows a confirmation dialog and resolves to true when the user confirms or false when cancelled or dismissed. destructive makes the button red. A nil title shows the app name; cancel names the cancel button."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.choose(\"picked\", \"Save changes?\", \"Discard\", \"Unsaved\", \"Save\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.choose",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "option",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "button",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "text",
+        "option",
+        "title",
+        "button"
+      ],
+      "summary" : "Shows text with OK, Cancel and a third button named option (none when option is \"\"); runs `on <event>(choice)` with 0 for OK and 1 for the option, nothing on Cancel. title is the alert header (the app name when left out), as legacy verifyAlert_button(header:). button names the OK button (OK when left out or empty)."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "await ui.choose(\"Save changes?\", \"Discard\", nil, \"Save\")"
+      ],
+      "kind" : "async",
+      "name" : "ui.choose",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "option",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "button",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text",
+        "option",
+        "title",
+        "button"
+      ],
+      "returnType" : "int?",
+      "summary" : "Shows text with OK, Cancel and an optional third button named option; resolves to 0 for OK, 1 for the option, or nil when cancelled or dismissed. button names the OK button (OK when left out or empty)."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.confirmOption(\"cleared\", \"Clear cache?\", \"Clear\", \"Also delete drafts\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.confirmOption",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "button",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "option",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "checked",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "text",
+        "button",
+        "option",
+        "title",
+        "checked"
+      ],
+      "summary" : "Shows a confirmation with text, an OK button named button and an unchecked checkbox titled option, as legacy verifyAlert(option:); when the user agrees, runs `on <event>(checked)` with the checkbox state. Cancelling runs nothing. title, when given, is the alert header; checked: true starts with the checkbox ticked (legacy verifyAlert's default)."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "let deleteDrafts = await ui.confirmOption(\"Clear cache?\", \"Clear\", \"Also delete drafts\")"
+      ],
+      "kind" : "async",
+      "name" : "ui.confirmOption",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "button",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "option",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "checked",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "text",
+        "button",
+        "option",
+        "title",
+        "checked"
+      ],
+      "returnType" : "bool?",
+      "summary" : "Shows a confirmation with text, an OK button named button and a checkbox titled option; resolves to the checkbox state when the user agrees, or nil when cancelled or dismissed. title, when given, is the alert header; checked: true starts with the checkbox ticked."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "let answer = await ui.ask([\"title\": l10n(\"Chat.Delete.Title\"), \"text\": text, \"ok\": l10n(\"Chat.Delete\"), \"destructive\": true, \"option\": l10n(\"Chat.Delete.ForAll\")])"
+      ],
+      "kind" : "async",
+      "name" : "ui.ask",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "spec",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "spec"
+      ],
+      "returnType" : "any",
+      "summary" : "Shows the app alert (alerts.modal) over the calling screen's window and resolves when it closes, as legacy verifyAlert, verifyAlert_button and alert(for:). spec is a record: title (nil shows the app name, a missing key shows no header), text (reads **bold** and [label](target) markdown), ok and cancel button titles, destructive (red OK), single (OK only, legacy alert(for:)), closeButton (true adds a close button to the header), option (a checkbox title, with checked for its start state), third (a third button title instead of the checkbox, legacy verifyAlert_button), avatar (an image name the screen already shows, such as a peer record's avatar, drawn as the header), avatars (two such image names joined by an arrow, the ownership-transfer header of legacy ModalAlertData.Header(fromPeer:toPeer:)), disclaimer (a grey note under the text, legacy alert(for:disclaimer:)), palette (a named alert palette the app registers, such as \"wallet\" for the wallet's classic accent), plain (true for text a bot, web page or other party wrote: text and title are shown exactly as given, never read as markdown, so they can't make links or bold; bidi overrides and control characters are removed and text is cut at 16,384 characters, title at 256 and disclaimer at 1,024, whatever other keys are set; text may then be a list of runs, strings or [\"text\": t, \"bold\": true] records, for a trusted sentence around untrusted names). header (a record: screen, a bundled region document the app lets alerts show; state, its states by name; height in points; event, a handler that gets each event the region sends as `on <event>(name, args)`; replaces avatar), table (a list of [\"title\": t, \"value\": v] rows drawn as the alert's table footer, with optional badge, badgeColor \"#rrggbb\", valueColor (text, secondary, accent, red or \"#rrggbb\"), titleLines and valueLines; at most 32 rows; tableTitleColor colours every title), field (a record: placeholder, text and limit, at most 4,096 characters; a single-line text field under the text, as legacy ModalAlertData.footerField). Resolves to a record: button is \"ok\", \"third\" or \"cancel\" (the cancel button, or no button at all), ok is true for ok or third, checked is the checkbox state, dismissed is true when the alert closed without a button (Escape, a click outside, the window closing; legacy onDeinit without a result), so analytics can tell it from the cancel button. With a field, text is what the field holds when the alert closes."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.askUpdate(purchaseAsk(offer, currency))"
+      ],
+      "kind" : "action",
+      "name" : "ui.askUpdate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "spec",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "spec"
+      ],
+      "summary" : "Replaces the content of the alert this screen's ui.ask opened with spec (the same record), keeping it open and its answer pending: a header event can switch the price, the text and the buttons. Regions with the same screen keep their views. Does nothing when no ask of this screen is open. A ui.tooltip whose anchor is not on the screen looks in the open alert's regions."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.menu(\"picked\", [[\"title\": \"Copy\", \"id\": \"copy\"], [\"title\": \"Delete\", \"id\": \"del\", \"destructive\": true]])"
+      ],
+      "kind" : "action",
+      "name" : "ui.menu",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "items",
+          "nullable" : false,
+          "type" : "[any]"
+        },
+        {
+          "name" : "hoverEvent",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "options",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "items",
+        "hoverEvent",
+        "options"
+      ],
+      "summary" : "Shows the app's menu at the click that ran the handler: the right click of an onMenu, the mouse down of a tapOnPress row such as SelectorRow, or the focused element for the keyboard. items is a list of titles or records [\"title\": t, \"id\": x, \"destructive\": true, \"icon\": \"menu_delete\", \"separator\": true, \"checked\": true, \"enabled\": false, \"spans\": [rich title spans], \"detail\": \"1,250\", \"hover\": true, \"key\": \"⌘R\", \"wrap\": 240, \"items\": [submenu records], \"picks\": false, \"iconSpace\": true, \"slider\": [\"min\": 0.2, \"max\": 2.5, \"mid\": 1, \"value\": v, \"icon\": \"menu_speed\", \"iconOff\": \"menu_speaker_muted\"]] (icon names a menu animation; destructive draws the item red; checked draws the checkmark of the current choice; enabled false greys the item out and makes it unpickable; spans draws a rich title such as custom emoji, legacy attributedTitle, with title as its plain text; detail draws a second line under the title in the secondary colour, the title then taking the menu's full text ink and the row its two lines' height (a balance under its currency); key shows a key equivalent (⌘S, ⌘C, ⌘R or ⌘E) that also picks the item while the menu is open; wrap gives a row a fixed width and lets its title wrap over several lines (legacy removeTail: false with overrideWidth, e.g. an info row); items makes the item open a submenu of the same records, whose picks run the same handler). The pick runs `on <event>(value)`: the item's id, or its index in items when it has none. picks false keeps the row hoverable but makes a click or Return do nothing and leave the menu open (legacy ContextMenuItem without a handler); iconSpace reserves the icon column without drawing an icon (legacy empty itemImage), so the row's title lines up with its block's iconed rows; slider makes the row a legacy SliderContextMenuItem: a slider from min to max with ticks at both ends and at mid (default the middle), snapping to min, mid and max within 0.08, its icon (iconOff at the minimum) on the leading edge, title as its VoiceOver label; it never picks. options is a record of handler names: open runs `on <open>()` when the menu appears and close runs `on <close>()` when it goes away (after a pick's handler), so a screen can time how long its menu stays open; slide runs `on <slide>(id, value, final)` while a slider row moves (final is false while the knob is dragged, true for a click, a key step and the drag's end). more runs `on <more>(id)` when a scrolling menu level nears its end, id being the id of the row whose submenu scrolled or null for the top level, so a paged list can load its next page and pass it to ui.menuUpdate. With hoverEvent, an item with hover true runs `on <hoverEvent>(value)` once the pointer has rested on it for 0.5 s (legacy ContextMenuItem.hover, e.g. a sound preview). Row kinds: \"avatar\": an image name with \"status\", \"ring\" and \"lock\" draws a peer row; \"image\": an image name (peer:<id>, symbol:<name>:<size>:<color>) replaces the icon; \"accessory\": [\"spinner\": true, \"color\": c, \"width\": w, \"height\": h] or [\"text\": badge, \"color\": c] draws a trailing spinner or count badge, with \"gap\" before the checkmark and \"extra\" trailing space; \"slider\": [\"min\": a, \"max\": b, \"mid\": m, \"value\": v, \"icon\": lottie, \"mutedIcon\": lottie, \"onChange\": event] draws a slider row (mutedIcon aliases iconOff). Without options.slide its changes run `on <onChange>(value, final)`, final being false while it is dragged. A row with \"follow\": suffix shows the moving slider value with one decimal and the suffix as its title."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.menuUpdate(rateMenuItems(rate))"
+      ],
+      "kind" : "action",
+      "name" : "ui.menuUpdate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "items",
+          "nullable" : false,
+          "type" : "[any]"
+        }
+      ],
+      "parameters" : [
+        "items"
+      ],
+      "summary" : "Replaces the rows of the menu this screen's ui.menu(event, items) opened with items (the same records), keeping it open, its position and the hovered row; an open submenu takes the new items of the row with the same id. Nothing happens when no such menu is open. Use it to keep a row live while the menu shows, such as the speed title next to a slider row during on <slide>."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "let picked = await ui.menu([[\"title\": l10n(\"Chat.Context.Pinned.Hide\"), \"id\": \"hide\", \"icon\": \"menu_unpin\"]])"
+      ],
+      "kind" : "async",
+      "name" : "ui.menu",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "items",
+          "nullable" : false,
+          "type" : "[any]"
+        }
+      ],
+      "parameters" : [
+        "items"
+      ],
+      "returnType" : "any",
+      "summary" : "Shows the same app menu as ui.menu(event, items) at the same place (the right click of an onMenu, the mouse down of a tapOnPress row, or else the tapped or focused element) and resolves to the picked item's id (its index when it has none, a strip tile's id for a strip) or nil when the menu closes without a pick. Use it where a screen can't declare an `on` handler, such as an embedded part or a header document: branch on the result right in the closure, `if picked == \"hide\" { ... }`."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.popover(\"stickerRow\", \"sticker\", \"pickedSticker\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.popover",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "anchor",
+        "kind",
+        "event"
+      ],
+      "summary" : "Shows the app's popover of this kind under the element with id anchor, placed as legacy showPopover(for:, edge: .maxY, static: true) places it under a row's value. kind \"sticker\" is the sticker picker (the sticker panel in intro mode, nothing is sent): a pick closes it and runs `on <event>(sticker)` with sticker as the Media name \"sticker:<fileId>\", which the screen can show at once (Media(sticker)). Does nothing when no element has that id or a popover is already shown."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.pickDate(\"scheduled\", nil, \"Schedule\", \"Send\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.pickDate",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "current",
+          "nullable" : true,
+          "type" : "number"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "done",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ahead",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "reset",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "current",
+        "title",
+        "done",
+        "ahead",
+        "reset"
+      ],
+      "summary" : "Shows the app's date and time picker titled title, with a done button named done. It starts at current (a timestamp in seconds; nil or 0 starts an hour from now), moved to at least ahead seconds from now when ahead is given. The pick runs `on <event>(seconds)`. A nonempty reset label adds an action that sends nil."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.pickDay",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "current",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "futureDays",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "anchor",
+        "current",
+        "futureDays"
+      ],
+      "summary" : "Opens the future-only month calendar popover under anchor starting at current (Unix seconds), optionally limited to futureDays ahead, and runs `on <event>(seconds)` when a day is picked."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.pickPeers(\"added\", [\"kind\": \"users\", \"exclude\": ids, \"limit\": 100])"
+      ],
+      "kind" : "action",
+      "name" : "ui.pickPeers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "options",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "options"
+      ],
+      "summary" : "Opens the contacts and remote user picker with kind users, title, exclude and limit. Replies to event with the picked peer ids."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.pickNumber(\"countPicked\", uses, l10n(\"EditInvitation.NumberOfUsers\"), l10n(\"EditInvitation.EnterNumber\"), l10n(\"EditInvitation.Save\"))"
+      ],
+      "kind" : "action",
+      "name" : "ui.pickNumber",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "current",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "placeholder",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "done",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "current",
+        "title",
+        "placeholder",
+        "done"
+      ],
+      "summary" : "Shows the app's number entry sheet titled title, with placeholder in its field and a done button named done, starting at current (nil for an empty field). The entered whole number (at least 1, or nil when cleared) runs `on <event>(number)`."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.pickTimeRange(\"picked\", 540, 1080, title, [l10n(\"Modal.Save\"), opening, closing])"
+      ],
+      "kind" : "action",
+      "name" : "ui.pickTimeRange",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "from",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "to",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "labels",
+          "nullable" : false,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "from",
+        "to",
+        "title",
+        "labels"
+      ],
+      "summary" : "Shows the app's opening and closing time picker titled title for a range of the day (from and to in minutes from midnight); labels are the localized save button, opening time and closing time captions, in that order. Save runs `on <event>(from, to)` with the picked minutes, in the order they were picked."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.pickLocation(\"picked\", point.lat, point.lon)"
+      ],
+      "kind" : "action",
+      "name" : "ui.pickLocation",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "lat",
+          "nullable" : true,
+          "type" : "number"
+        },
+        {
+          "name" : "lon",
+          "nullable" : true,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "lat",
+        "lon"
+      ],
+      "summary" : "Shows the app's map location picker, centred on lat and lon when both are set; the pick runs `on <event>(lat, lon)`."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.toast(l10n(\"Chat.Archived\"), nil, [\"button\": l10n(\"Chat.Undo\"), \"event\": \"undo\"])"
+      ],
+      "kind" : "action",
+      "name" : "ui.toast",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "options",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "text",
+        "title",
+        "options"
+      ],
+      "summary" : "Shows the app toast over the calling screen's window (alerts.toast, drawn by Loom): text reads **bold** and [label](target) markdown; title, when not nil or empty, is a medium line above it. options is a record: button names a trailing button, event is the handler run as `on <event>()` when that button is clicked, link is the handler run as `on <link>(url)` when a markdown link is clicked, tap is the handler run when the body or a link without a link handler is clicked, value is the one argument event and tap handlers receive (`on <tap>(value)`), seconds overrides the reading time (5 to 10 s by length), dark draws it dark on every theme, answer true makes the toast the calling screen's answer: the screen stays until the toast goes away and then finishes as ui.done(value) with the clicked value (\"action\" for the button, \"\" for the body, the url for a link; only a toast with a button takes clicks) or ui.done(nil) when it timed out, was closed or replaced, or its window closed (a notice screen opened by LoomScreens.notice shows such a toast and needs no ui.done of its own; its caller acts on the answer after the screen is gone). A click on the body closes it. A new toast replaces the one on screen."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.modal(\"community.create\", [:], \"created\", [\"source\": \"createRow\", \"style\": \"alert\"])"
+      ],
+      "kind" : "action",
+      "name" : "ui.modal",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "screen",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "state",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "options",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "screen",
+        "state",
+        "event",
+        "options"
+      ],
+      "summary" : "Show a registered modal and send its result to the opener as event(result) when the child finishes. options: source is the id of the element the modal morphs from and back to; style is sheet (default), alert, fade or overlay. stickers lists registered sticker names to pass to the child."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.forward(\"invite.edit\", [:], \"edited\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.forward",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "screen",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "state",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "tag",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "screen",
+        "state",
+        "tag"
+      ],
+      "summary" : "Replaces this modal with another and passes [tag, result] to the original presenter on completion."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.pickContact(\"picked\", title, ids)"
+      ],
+      "kind" : "action",
+      "name" : "ui.pickContact",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "exclude",
+          "nullable" : false,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "title",
+        "exclude"
+      ],
+      "summary" : "Pick one contact, allowing remote search and excluding bots and the supplied ids. Sends the selected peer id to the event."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.pickPeer(\"picked\", title, [\"contacts\", \"remote\", \"bots\"], ids)"
+      ],
+      "kind" : "action",
+      "name" : "ui.pickPeer",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "kinds",
+          "nullable" : false,
+          "type" : "[string]"
+        },
+        {
+          "name" : "exclude",
+          "nullable" : false,
+          "type" : "[string]"
+        },
+        {
+          "name" : "version",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "title",
+        "kinds",
+        "exclude",
+        "version"
+      ],
+      "summary" : "Pick one chat of these kinds (contacts, bots, groups, channels; remote adds global search), excluding the supplied ids. Sends the chosen peer's id and raw name (user with firstName, lastName, phone and anonymous, or title) to the event, followed by the request version when supplied."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.pickMember(\"picked\", peerId, title)"
+      ],
+      "kind" : "action",
+      "name" : "ui.pickMember",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id",
+        "title",
+        "mode"
+      ],
+      "summary" : "Pick one member of the group or channel with this id, titled title, to remove: an administrator the account cannot demote is refused with the app's alert. Sends the chosen member's id to the event, or nil on cancellation. In restrict mode the second argument is the existing ban or nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let confirmed = await ui.confirmDestructive(title, text, l10n(\"InactiveChannels.OK\"))"
+      ],
+      "kind" : "async",
+      "name" : "ui.confirmDestructive",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ok",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "text",
+        "ok"
+      ],
+      "returnType" : "bool",
+      "summary" : "Asks before a destructive action (leaving, deleting) with the app alert over the calling screen's window, a red ok button and the Lockdown Mode check for destructive actions (refused while Lockdown blocks them); resolves to true when the user confirmed."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.confetti()"
+      ],
+      "kind" : "action",
+      "name" : "ui.confetti",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "stars",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "stars"
+      ],
+      "summary" : "Plays the confetti celebration over this screen's window."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.pickFolder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Opens the folder picker. On selection, runs on <event>(folder) with a record containing the selected directory path. Cancelling sends no reply."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.dragPoint",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "elementID",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "elementID",
+        "event"
+      ],
+      "summary" : "Reads the current mouse-drag point in coordinates of elementID and sends {x, y} to event when inside the visible element."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.pickCalendarDay",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "row",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "current",
+          "nullable" : true,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "row",
+        "current"
+      ],
+      "summary" : "Opens the date-only calendar attached to the given date-range row. Pass the current selection's Unix timestamp in seconds, or nil to open at today. Replies to event with a record containing start (the selected local day's start) and next (the next local day's start). Both timestamps are in Unix seconds."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "ui.request",
+      "optional" : 0,
+      "parameters" : [
+        "command"
+      ],
+      "summary" : "Awaits a host interaction scoped to this screen. The list begins with the command name, followed by its arguments."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.publish(peerId)"
+      ],
+      "kind" : "action",
+      "name" : "ui.publish",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "value"
+      ],
+      "summary" : "Passes a value to the presenting screen's onResult callback and keeps this screen open."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.done(result)"
+      ],
+      "kind" : "action",
+      "name" : "ui.done",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "value"
+      ],
+      "summary" : "Finishes the screen: hands value to whoever presented it (LoomScreens.make onResult) and closes it (its modal, or back in navigation)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.push(\"settings.archive\", [\"enabled\": true], \"archiveDone\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.push",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "screen",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "state",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "screen",
+        "state",
+        "event"
+      ],
+      "summary" : "Pushes the bundled Loom screen with id screen as a page over this one, with legacy's push animation. Inside a modal it goes into the same modal with a back arrow and the page's own title (Escape and the arrow pop it); on a pushed screen it goes onto the navigation stack. The page starts with state (a record of initial slot values) and gets this screen's libraries, account, media and images. `ui.done(value)` on the page pops it and then runs `on <event>(value)` here; back and Escape pop it without an event. The modal button stays with the root screen."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.open(\"settings.privacy\", [\"focus\": \"lockdown\"])"
+      ],
+      "kind" : "action",
+      "name" : "ui.open",
+      "optional" : 3,
+      "parameterDetails" : [
+        {
+          "name" : "screen",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "state",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "presentation",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "screen",
+        "state",
+        "presentation",
+        "event"
+      ],
+      "summary" : "Opens the screen registered under id screen (LoomScreenRegistry) with its own libraries, starting with state as its initial slot values. presentation is \"push\", \"modal\" or \"automatic\" (the default). When event is given, `ui.done(value)` on the opened screen runs `on <event>(value)` here."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.closeModals(true)"
+      ],
+      "kind" : "action",
+      "name" : "ui.closeModals",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "currentWindowOnly",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "currentWindowOnly"
+      ],
+      "summary" : "Closes open modals, including the one this screen is in. Pass true to close only modals presented in the screen's window."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.reveal(\"row.privacy\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.reveal",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "flash",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "animated",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "flash",
+        "animated"
+      ],
+      "summary" : "Scrolls the element with that id (a row's `.id`) to the centre and flashes it, like settings search does. Waits until the element exists when the screen's data comes later. Pass false for flash to only scroll. Pass false for animated to centre an existing element immediately."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.revealMinimal(selectedId, \"top\", prevId)"
+      ],
+      "kind" : "action",
+      "name" : "ui.revealMinimal",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "edge",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "previous",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "edge",
+        "previous"
+      ],
+      "summary" : "Scrolls the row with this `.id` like TableView keyboard selection. Pass \"top\" for Down or \"bottom\" for Up, including when selection wraps. A fully visible row stays in place. Otherwise the row aligns to the requested viewport edge within the scroll limits. Pass the previously highlighted row's id as `previous` to leave that row's measured height of space at the requested edge. An unrealised previous row is measured on demand. Selection uses zero extra space when `previous` is omitted or its id is absent. Any other edge value does nothing. A missing target can arrive on the next list data update. The request expires if that update still omits it, the user scrolls, or another reveal is requested. The action leaves keyboard focus in place and adds no flash."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.alert(\"Saved successfully\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.alert",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "button",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text",
+        "button",
+        "event"
+      ],
+      "summary" : "Shows a notice with one button; when dismissed, runs `on <event>()` if given."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.tooltip(\"info\", l10n(\"Poll.Quiz.Hint\"))"
+      ],
+      "kind" : "action",
+      "name" : "ui.tooltip",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "options",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "anchor",
+        "text",
+        "options"
+      ],
+      "summary" : "Shows the app tooltip (app.tooltip: a glass bubble with an arrow, one glass shape) above the element with id anchor. It hides after seconds (default 3), on the next click, scroll or key. options is a record: button and event add a trailing button that runs `on <event>()`, seconds sets the timeout (0.5 to 30), width the maximum text width (default 350, 40 to 600), alignment \"left\", \"center\" (default) or \"right\" aligns the text inside the bubble, rect [\"x\": x, \"y\": y, \"width\": w, \"height\": h] points the arrow at that part of the anchor element instead of its whole frame (in the element's own coordinates, top-left origin), link names a handler: the text then reads **bold** and [label](url) markdown, and a click on a link runs `on <link>(url)`. For the hover help tag use the .tooltip(text) modifier instead."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.info(\"Please enter a valid username.\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.info",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text"
+      ],
+      "summary" : "Shows an alert with the text and an OK button, as legacy screens report an error (AlertsUI alert(for:info:)). ui.alert is a different, toast-like notice."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.shake(\"field.name\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.shake",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "silent",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "silent"
+      ],
+      "summary" : "Shakes the text field of the InputRow with this id, as a legacy row does when validation fails: it selects all and beeps. ui.shake(id, true) shakes it without selecting and without the beep, as a legacy filter correction (a clamped amount) does. An id without a text field shakes that element and beeps, as a legacy view's shake(beep: true)."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.shakeWhole(\"card.input\")"
+      ],
+      "kind" : "action",
+      "name" : "ui.shakeWhole",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Shakes the element with this id together with every native view inside it (its text fields and Media), then beeps once, as a legacy row that owns a native text view shakes its whole card (View.shake(beep: true)). Nothing is selected and the focus stays where it is. Use ui.shake(id) to shake only a field."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.structuralAnimation(searching ? 0 : 0.2)"
+      ],
+      "kind" : "action",
+      "name" : "ui.structuralAnimation",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "seconds"
+      ],
+      "summary" : "Sets how long the calling view animates a structural change (rows added, removed or resized), replacing meta structuralAnimation until the screen reloads; 0 makes the next update jump. It takes effect at once, so the update the same handler causes already uses it (legacy SettingsViewController dropped the animation while its search was active). Seconds are clamped to 0...2."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.focus(\"field.name\", true)"
+      ],
+      "kind" : "action",
+      "name" : "ui.focus",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "selectAll",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "selectAll"
+      ],
+      "summary" : "Puts the keyboard focus in the text field of the InputRow (or the SearchField of the SearchRow) with this id, as a legacy form focuses the first invalid field after a failed validation. selectAll: true then selects the field's whole text, as legacy makeFirstResponder followed by selectAll(_:). Does nothing when there is no such field."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.unfocus()"
+      ],
+      "kind" : "action",
+      "name" : "ui.unfocus",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Takes the keyboard focus away from the screen's focused text field, so no field is first responder (legacy window.makeFirstResponder(nil) after the last field of a form is filled). Does nothing when no field has focus."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.pass()"
+      ],
+      "kind" : "action",
+      "name" : "ui.pass",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Inside `on key(name)` or `on fieldKey(name, id, send)`: the screen doesn't take this key press, so it goes on to `on key(name)` (from fieldKey), the focused text field or the next handler (legacy `.default`). Inside `on paste(id, text)`: the field pastes as usual. Without it the screen takes the key or the paste. Call it for every key the handler doesn't act on, so Backspace still edits the search field."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.success(1.5)"
+      ],
+      "kind" : "action",
+      "name" : "ui.success",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "seconds"
+      ],
+      "summary" : "Shows the success check over the calling screen's window (alerts.toast in its success kind, drawn by Loom), fading after seconds (default 1). Replaces legacy showModalSuccess and showSuccess."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "ui.beep()"
+      ],
+      "kind" : "action",
+      "name" : "ui.beep",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Plays the system alert sound, as legacy screens do when Done or Return is pressed while a request is still running."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "state ready = false from ui.after(5)"
+      ],
+      "kind" : "source",
+      "name" : "ui.after",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "seconds"
+      ],
+      "returnType" : "bool",
+      "summary" : "Source: false, then true once seconds have passed since the screen started it (one-shot; no timer runs afterwards). For gates like 'read this for 10 seconds before continuing'."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "state unsaved = false from ui.unsaved(name != savedName)"
+      ],
+      "kind" : "source",
+      "name" : "ui.unsaved",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "edited",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "edited"
+      ],
+      "returnType" : "bool",
+      "summary" : "Source: delivers edited back and tells the screen's window whether something typed is not saved yet. While it is true, closing the window (its cross, Escape, a click beside it) and going back ask 'Discard Changes' first, and swipe-back is off. 'Discard' then runs on close() or on back() if the screen has it, or leaves. ui.done, navigate.back and a screen's own Cancel button leave without asking. Keep passing true while a save is on its way, until it has succeeded."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state pressed = nil from ui.recordKeys(recording != \"\")"
+      ],
+      "kind" : "source",
+      "name" : "ui.recordKeys",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: while on is true, captures every key press in the screen's window while no modal covers the screen (no input-monitoring permission), before it reaches the focused view or a menu, and delivers {key, press} for each: key is the combination, or \"\" for a key that can't be bound, and press a number that grows with every press, so the same combination twice is two deliveries. A combination is written ctrl+opt+shift+cmd+Key with KeyboardKey names (cmd+K, shift+cmd+UpArrow). Nothing is delivered and nothing captured while on is false or after the screen closes; handle the presses in on change(name)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.copy(link, l10n(\"Conversation.LinkCopied\"))"
+      ],
+      "kind" : "action",
+      "name" : "ui.copy",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "toast",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text",
+        "toast"
+      ],
+      "summary" : "Copies text to the Mac clipboard; when toast is not empty, shows it as a short notice over the calling screen's window (pass l10n(\"Share.Link.Copied\"), l10n(\"Conversation.TextCopied\") or a screen's own text). Use it instead of a per-screen copy action."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "ui.share(link)"
+      ],
+      "kind" : "action",
+      "name" : "ui.share",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Opens Telegram's share picker for url (or any text) over the calling screen's window, so the user can send it to chats. Use it instead of a per-screen share action."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.pickValue",
+      "optional" : 0,
+      "parameters" : [
+        "event",
+        "title",
+        "selected",
+        "items"
+      ],
+      "summary" : "Shows a searchable list of title and id records and sends the selected id to the event."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.communityChatMenu",
+      "optional" : 0,
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Sends rowMenu with the chat list row menu facts of the linked chat with this packed peer id (see chatlist.row-menu.loom); the picked item comes back through rowMenuPick."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.rowMenuPick",
+      "optional" : 0,
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Runs the item picked from the last linked chat menu, a list id from chatlist.row-menu.loom such as [\"pin\"] or [\"muteFor\", 3600]."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.rowMenuHover",
+      "optional" : 0,
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Runs the hover action of a linked chat menu item: a [\"sound\", id] item previews the notification sound."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.communitySearchMenu",
+      "optional" : 0,
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Sends rowMenu with the search peer menu facts of a linked chat with this packed peer id (kind searchPeer: open in a new window, profile, read state, mute, pin, folders; see chatlist.row-menu.loom); the picked item comes back through rowMenuPick."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.pickCommunityChat",
+      "optional" : 0,
+      "parameters" : [
+        "title"
+      ],
+      "summary" : "Opens a group and channel picker with the given title, excluding chats already linked to the caller's community. Sends communityViewChatPicked(peerId) with the selected decimal-string peer id."
+    },
+    {
+      "access" : "user",
+      "kind" : "action",
+      "name" : "ui.balanceHaptic",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Give a level-change haptic when a transaction slider reaches the available balance."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.showAdMenu",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the native sponsored-message menu for the ad that opened this screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.confirmDissolve",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Dissolves the confirmation slider sheet into dust and replies to event."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.confirmSlide",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "target",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "duration",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "target",
+        "duration",
+        "event"
+      ],
+      "summary" : "Moves the confirmation slider to target (0...1) over duration seconds and replies to event when non-empty."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.confirmInteracting",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "active",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "active"
+      ],
+      "summary" : "Sets whether a drag or horizontal scroll is actively driving the confirmation slider."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.confirmGiftSale",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "amount",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "currency",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "amount",
+        "currency"
+      ],
+      "sensitive" : "money",
+      "summary" : "Confirms a new listing for the bound collectible with its artwork and attributes, then sends the approved amount and currency to the event."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.insertEmoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "field",
+        "anchor"
+      ],
+      "summary" : "Opens the emoji picker at element id anchor. A picked emoji goes into the rich field at its caret, over its selection; one that would pass the field's limit shakes the field instead."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ui.focusVisible",
+      "optional" : 0,
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Reveal and focus a field after the current layout pass."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "ui.checkSecret",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "field"
+      ],
+      "sensitive" : "security",
+      "summary" : "Runs the check attached to this screen on the text in the named secret field, which never enters the document. Resolves when accepted or fails with a structured error record; closing the screen cancels the check."
+    }
+  ],
+  "name" : "ui",
+  "summary" : "Dialogs and notices shown by the app on behalf of a screen. Replies come back as `on` handlers."
+}

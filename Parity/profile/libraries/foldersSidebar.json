@@ -1,0 +1,103 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "foldersSidebar.select",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "selected",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "selected"
+      ],
+      "summary" : "Opens the folder with this id in the chat list. selected says that the folder is already open, so the tap is not counted as a selection."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "foldersSidebar.allMuted",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "bool",
+      "summary" : "Resolves to true when every chat listed in the folder with this id is muted, false otherwise."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "foldersSidebar.perform",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "action",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "action"
+      ],
+      "summary" : "Runs a folder menu action on the folder with this id: edit, editFolders, addChats, markRead, mute, unmute, share or delete."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "foldersSidebar.move",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "from",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "to",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "from",
+        "to"
+      ],
+      "summary" : "Moves a folder between the column indexes and saves the new folder order."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "foldersSidebar.edit",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the chat folders settings screen."
+    }
+  ],
+  "name" : "foldersSidebar",
+  "summary" : "The chat folders column on the left of the chat list."
+}

@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.GiftAlbumAssets",
+  "functions" : [
+
+  ],
+  "name" : "giftAlbums",
+  "summary" : "The gift cards and albums of the profile the screen opens for."
+}

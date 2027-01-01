@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.StarInvoice",
+  "functions" : [
+
+  ],
+  "name" : "starInvoice",
+  "summary" : "The invoice a stars payment confirms."
+}

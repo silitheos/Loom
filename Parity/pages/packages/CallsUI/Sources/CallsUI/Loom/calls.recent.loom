@@ -1,0 +1,219 @@
+title "Telegram.LayoutRecentCallsViewController"
+meta assistantTitle = "Telegram.LayoutRecentCallsViewController"
+meta analytics = "call.history"
+meta background = "clear"
+meta containerCornerRadius = 0
+meta ready = "data"
+meta widthState = "width"
+meta cancelButton = "Navigation.Close"
+meta boxMenu = "boxMenu"
+meta barHeight = 0
+meta host = "CallsUI.CallPage"
+requires account
+
+import calls
+import dates from "telegram:dates"
+import nameMark from "telegram:peerStatus"
+import people from "telegram:people"
+import scroll
+import account
+import ui
+import time
+
+state limit = 100
+state data = ["ready": false, "calls": []] from calls.recent(limit)
+state conferenceLimit = nil from account.config("conference_call_size_limit")
+state width = 380
+state pending = ""
+state clearing = false
+state now = 0 from time.now(60000)
+state boxMenu = ["image": "icon.chatActions", "label": "VoiceOver.Common.More"]
+
+let phoneMissed = 0
+let phoneBusy = 3
+
+func callWhen(ts, now, locale, zone) {
+    let p = dateParts(ts, zone)
+    let n = dateParts(floor(now), zone)
+    let diff = dates.dayDiff(p, n)
+    let time = dates.clock(p, dates.style(locale))
+    return diff == 0 ? time
+        : diff == -1 ? l10n("Time.YesterdayAt", time)
+        : p.year == n.year ? l10n("Time.PreciseMediumDate_m" + str(p.month), str(p.day), time)
+        : l10n("Time.PreciseDate_m" + str(p.month), str(p.day), str(p.year), time)
+}
+
+func recentFirst(calls) = reverse(calls)
+
+func conference(c) = c.action.kind == "conference"
+
+func conferenceEnded(c) = conference(c) && c.action.duration != nil
+
+func missed(c) = conference(c) ? c.action.isMissed : c.action.kind == "phone" && (c.action.discardReason == phoneMissed || c.action.discardReason == phoneBusy)
+
+func peerTitle(peer) {
+    let user = peer.user
+    if user == nil { return (peer.title ?? "") != "" ? peer.title : " " }
+    return people.noNames(user) || ((user.firstName ?? "") != "" && (user.lastName ?? "") != "")
+        ? people.longName(user) : people.shortName(user)
+}
+
+func callPresentation(c) {
+    let first = c.first ?? []
+    let last = c.last ?? []
+    let peer = c.peer ?? []
+    let title = peerTitle(peer)
+    let incoming = last.incoming ?? c.incoming
+    let firstIncoming = first.incoming ?? c.firstIncoming
+    return [
+        ...c,
+        "title": c.title ?? title,
+        "peerName": c.peerName ?? (peer.user == nil ? title : people.shortName(peer.user)),
+        "incoming": incoming,
+        "timestamp": last.timestamp ?? c.timestamp,
+        "conference": conference(c),
+        "missed": missed(c),
+        "outgoing": (c.action.kind == "phone" ? incoming : firstIncoming) == false,
+        "durationSeconds": (conference(c) ? c.action.duration : first.duration ?? c.firstPhoneDuration) ?? 0,
+    ]
+}
+
+func call(id) = first(data.calls, c => c.id == id)
+
+func callFailed(c) = c.incoming && c.missed
+
+func callTitle(c) = c.title + (count(c.messageIds) > 1 ? " (\(count(c.messageIds)))" : "")
+
+func callDurationSeconds(c) = !callFailed(c) && count(c.messageIds) == 1 ? c.durationSeconds : 0
+
+func callDisplay(c) = [
+    "title": callTitle(c),
+    "failed": callFailed(c),
+    "durationSeconds": callDurationSeconds(c),
+]
+
+func callDuration(seconds) = seconds < 60 ? l10nPlural("Call.ShortSeconds", seconds) : l10nPlural("Call.ShortMinutes", floor(seconds / 60))
+
+func callStatus(c, failed, duration, groupLabel, missedLabel, outgoingLabel, incomingLabel) =
+    failed ? missedLabel :
+    (c.conference ? groupLabel : c.outgoing ? outgoingLabel : incomingLabel) + (duration > 0 ? " (\(callDuration(duration)))" : "")
+
+func callIcon(c) = c.outgoing ? "icon.callOutgoing" : ""
+
+on open(id) {
+    let c = call(id)
+    if c != nil && !conferenceEnded(c) && pending == "" {
+        pending = id
+        try { await calls.redial(id) } catch err {
+            if err != "cancelled" { emit("callFailed", err) }
+        }
+        pending = ""
+    }
+}
+on menu(c) {
+    if count(c.messageIds) > 0 {
+        let group = ["messageIds": c.messageIds, "peerName": c.peerName]
+        ui.menu("menuAction", [["title": l10n("RecentCalls.Delete"), "id": group, "destructive": true, "icon": "menu_delete"]] + clearItem())
+    }
+}
+on menuAction(id) { if id == "clear" { emit("clear", id) } else { emit("deleteGroup", id) } }
+on deleteGroup(group) {
+    let callCount = count(group.messageIds)
+    if callCount > 0 {
+        let answer = await ui.ask([
+            "title": l10n("RecentCalls.DeleteHeader"),
+            "text": callCount == 1 ? l10n("RecentCalls.DeleteCalls") : l10nPlural("RecentCalls.DeleteCallCount", callCount),
+            "ok": l10n("RecentCalls.Delete"),
+            "cancel": l10n("Modal.Cancel"),
+            "option": l10n("RecentCalls.DeleteForMeAnd", group.peerName),
+            "checked": true,
+        ])
+        if answer.ok {
+            calls.deleteRecent(group.messageIds, answer.checked)
+        }
+    }
+}
+on newCall() { if data.ready { calls.newConference() } }
+
+func canClear() = data.ready && !clearing && (count(data.calls) > 0 || hasOlderCalls())
+
+func clearItem() = canClear() ? [["title": l10n("RecentCalls.DeleteAll"), "id": "clear", "destructive": true, "icon": "menu_delete"]] : []
+
+on boxMenu() { ui.menu("boxMenuAction", [["title": l10n("CallSettings.Title"), "id": "settings", "icon": "menu_gear"]] + clearItem()) }
+on boxMenuAction(id) { if id == "settings" { ui.open("calls.settings") } else { emit("clear", id) } }
+on clear(id) {
+    if canClear() {
+        let answer = await ui.ask([
+            "title": l10n("RecentCalls.DeleteAll"),
+            "text": l10n("RecentCalls.DeleteAll.Confirm"),
+            "ok": l10n("RecentCalls.Delete"),
+            "cancel": l10n("Modal.Cancel"),
+            "option": l10n("Chat.Confirm.DeleteMessagesForEveryone"),
+            "checked": false,
+        ])
+        if answer.ok && canClear() {
+            clearing = true
+            try { await calls.clearRecent(answer.checked) } catch err { ui.toast(l10n("UnknownError")) }
+            clearing = false
+        }
+    }
+}
+on willDisappear() { pending = ""; clearing = false; time.cancelAwaits() }
+on callFailed(code) {
+    if code == "flood" {
+        ui.toast(l10n("Login.FloodWait"))
+    } else if code == "doesNotExist" {
+        ui.toast(l10n("GroupCall.Invite.NotAvailable"))
+    } else if code == "generic" {
+        ui.toast(l10n("UnknownError"))
+    } else {
+        ui.info(l10n("Error.AnError"))
+    }
+}
+
+component CallRow(c, separator, groupLabel, missedLabel, outgoingLabel, incomingLabel, deleteLabel) {
+    let display = callDisplay(c)
+    CallListRow(id: c.id, call: c, avatar: c.avatar, title: display.title, failed: display.failed, outgoing: c.outgoing, statusIcon: callIcon(c),
+                status: callStatus(c, display.failed, display.durationSeconds, groupLabel, missedLabel, outgoingLabel, incomingLabel),
+                date: dates.messageListDateIn(c.timestamp, now, nil, nil), when: callWhen(c.timestamp, now, nil, nil), pending: pending == c.id, divider: separator,
+                nameMarks: nameMark.rowBadges(c, false, env.reduceMotion || c.liteEmoji == true, false), deleteLabel: deleteLabel)
+}
+
+component StartCall(empty) {
+    let limit = conferenceLimit ?? 10
+    CallListStart(title: l10n("RecentCalls.NewCall"), heading: l10n("RecentCalls.RecentCalls"),
+                  startTitle: l10n("RecentCalls.Start"), detail: l10n("RecentCalls.Limit_other", limit),
+                  emptyText: l10n("RecentCalls.Empty"), width: width, empty: empty)
+}
+
+func hasOlderCalls() = data.more == true && data.limit < 5000
+
+on loadMore(id) { if hasOlderCalls() && data.limit == limit { limit = limit + 100 } }
+
+on scrollToTop() { scroll.toOffset("recentCalls", 0, true) }
+
+ColumnPage(title: l10n("RecentCalls.RecentCalls"), edge: data.ready) {
+    if !data.ready {
+        Spacer()
+    } else if count(data.calls) == 0 && !hasOlderCalls() {
+        StartCall(empty: true)
+    } else {
+        ScrollView {
+            VStack(spacing: 0) {
+                StartCall(empty: false)
+                let calls = recentFirst(data.calls)
+                let lastIndex = count(calls) - 1
+                let groupLabel = l10n("Call.Status.GroupCall")
+                let missedLabel = l10n("Call.Recent.Missed")
+                let outgoingLabel = l10n("Call.Recent.Outgoing")
+                let incomingLabel = l10n("Call.Recent.Incoming")
+                let deleteLabel = l10n("RecentCalls.Delete")
+                List(spacing: 0) {
+                    for c, i in calls key c.id {
+                        CallRow(c: callPresentation(c), separator: i < lastIndex, groupLabel: groupLabel, missedLabel: missedLabel, outgoingLabel: outgoingLabel, incomingLabel: incomingLabel, deleteLabel: deleteLabel)
+                    }
+                }.loadMore(hasMore: hasOlderCalls(), loading: data.limit != limit, token: data.limit)
+            }.fillWidth()
+        }.id("recentCalls").fillWidth().fillHeight()
+    }
+}

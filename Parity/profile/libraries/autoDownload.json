@@ -1,0 +1,86 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "autoDownload.state",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "category",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "category"
+      ],
+      "summary" : "Live privateChats, groupChats, channels, fileSize in bytes, preload and ready."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "autoDownload.toggle",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "category",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "category",
+        "field"
+      ],
+      "summary" : "Flips privateChats, groupChats or channels in the named category."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "autoDownload.setSize",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "category",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "bytes",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "category",
+        "bytes"
+      ],
+      "summary" : "Sets the byte limit for the named category."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "autoDownload.setPreload",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Turns preloading the first seconds of larger videos on or off for the account."
+    }
+  ],
+  "name" : "autoDownload",
+  "summary" : "Account download preferences for photo, video and file."
+}

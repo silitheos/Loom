@@ -1,0 +1,160 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "examples" : [
+        "state models = [\"ready\": false] from transcription.settings()"
+      ],
+      "kind" : "source",
+      "name" : "transcription.settings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the on-device speech settings of this Mac as a record with ready, available (true when on-device speech is offered), autoDetect, enabledLanguages (base codes in screen order), picked (a record of the chosen variant code by language), liveText, localTranscriptionPremium and localTranscriptionFree (the stored on-device choices of each Premium state, nil when never chosen), hasDownloads, and languages: one record per language in screen order with language (base code), bytes (the model size), state (notDownloaded, downloading, paused, downloaded or updateAvailable), progress (0 to 1), modelDownloading (true while the model downloads from any row), downloadGivenUp and variants (the variant codes such as uz-Latn, the default first; empty when the language has one code). A document that needs the Premium state reads account.me()."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "transcription.refresh",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Asks for the speech model list again."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "transcription.setSelection",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "autoDetect",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "languages",
+          "nullable" : false,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "autoDetect",
+        "languages"
+      ],
+      "summary" : "Stores the language choice in one write: Auto-Detect on or off and the checked languages in screen order."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "transcription.setVariant",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "language",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "code",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "language",
+        "code"
+      ],
+      "summary" : "Stores the variant code used for a language."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "transcription.setLiveText",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Turns Transcribe While Recording on or off."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "transcription.setLocalTranscription",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "onDevice",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "isPremium",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "onDevice",
+        "isPremium"
+      ],
+      "summary" : "Chooses On Device (true) or Cloud-based (false) voice message transcription; the value is stored for the given Premium state only."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "transcription.download",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "language",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "language"
+      ],
+      "summary" : "Starts, resumes or updates the model of a language on any network; that language's row shows the progress."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "transcription.pause",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "language",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "language"
+      ],
+      "summary" : "Pauses the running download of a language's model."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "transcription.deleteModels",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels the downloads, clears paused ones and deletes the downloaded speech models. Ask the user first with ui.confirm."
+    }
+  ],
+  "name" : "transcription",
+  "summary" : "On-device speech recognition on this Mac: the speech models, the languages they cover and the transcription choices behind Settings > Speech to Text."
+}

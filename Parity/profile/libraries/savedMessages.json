@@ -1,0 +1,155 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "savedMessages.list",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: ready, accountPeerId, privateSpace (Hidden Chats), clock (now and the DateUtils settings for telegram:dates) and items, the visible Saved Messages dialogs in engine order. Items have id (packed peer id string), title or peerKind (account, anonymous or deleted), avatar (image name), threadId (a string or nil), text (the last message preview), messageDate (the last message's local timestamp, or nil), pinned and muted. Updates when the list or a peer changes."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "savedMessages.search",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query"
+      ],
+      "returnType" : "record",
+      "summary" : "Visible local saved chats matching a query, with raw peer names."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "savedMessages.togglePin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Toggle a saved message topic pin. A pin limit failure includes the limit."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "savedMessages.reorder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Reorder visible saved topics while preserving unrelated pins."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "savedMessages.unhide",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Restore a private saved chat to the main list."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "savedMessages.delete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Remove a confirmed saved message topic and close its open chat."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "savedMessages.setTagTitle(reaction, title)"
+      ],
+      "kind" : "action",
+      "name" : "savedMessages.setTagTitle",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "reaction",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "reaction",
+        "title"
+      ],
+      "summary" : "Sets the text label of the Saved Messages tag for reaction without waiting, as the async form does (see its summary); nil or an empty title removes the label."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await savedMessages.setTagTitle([\"builtin\": \"👍\"], \"Ideas\")"
+      ],
+      "kind" : "async",
+      "name" : "savedMessages.setTagTitle",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "reaction",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "reaction",
+        "title"
+      ],
+      "returnType" : "any",
+      "summary" : "Sets the text label of the Saved Messages tag for reaction, a record with one of builtin (an emoji string), custom (a custom emoji file id) or stars (true); nil or an empty title removes the label. Resolves to nil; fails with \"invalid\" or \"failed\". TDLib setSavedMessagesTagLabel."
+    }
+  ],
+  "name" : "savedMessages",
+  "summary" : "Saved Messages of the current account. App-shipped screens only."
+}

@@ -1,0 +1,34 @@
+title "Wallet.ReplaceController.Title"
+meta presentation = "modal"
+meta closeButton = true
+meta width = 360
+meta analytics = "wallet.replace"
+requires account
+
+import walletTheme
+import ui
+import payments
+import "./wallet.error.text.loom"
+
+state creating = false
+state importing = false
+
+on open(id) {
+    if id == "create" && !creating && !importing { creating = true; payments.createWallet() }
+    if id == "import" && !creating && !importing { importing = true; ui.done("import") }
+}
+on walletCreated() { payments.resetWalletTooltip() }
+on walletTooltipReset() { ui.done("created") }
+on createFailed(error) {
+    creating = false
+    if error != nil {
+        let notice = walletErrorMessage(error) ?? ["title": l10n("Wallet.ReplaceController.ReplaceFailedTitle"), "text": l10n("Wallet.ReplaceController.CheckConnection")]
+        let answer = await ui.ask(walletAlertSpec([...notice, "title": notice.title ?? "Telegram"], nil))
+    }
+}
+
+FormPage(sections: [
+    ["gap": sectionGap, "header": l10n("Wallet.ReplaceController.Header"), "rows": [
+        ["kind": "action", "id": "create", "title": l10n("Wallet.ReplaceController.CreateNew"), "enabled": !creating, "loading": creating],
+        ["kind": "action", "id": "import", "title": l10n("Wallet.ReplaceController.ImportExisting"), "enabled": !creating]]]
+])

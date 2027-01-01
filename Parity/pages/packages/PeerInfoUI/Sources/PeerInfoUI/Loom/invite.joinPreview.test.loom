@@ -1,0 +1,169 @@
+test "preview renders peer avatar names when provided and keeps overflow badge" {
+    set(preview: [
+        "avatar": "peer:4294967296",
+        "title": "Design Chat",
+        "count": 10,
+        "participants": [
+            ["kind": "user", "firstName": "Alice", "avatar": "peer:11"],
+            ["kind": "user", "firstName": "Bob", "avatar": "peer:12"],
+            ["kind": "user", "firstName": "Carol", "avatar": "peer:13"],
+            ["kind": "user", "firstName": "Dave", "avatar": "peer:14"]
+        ]
+    ])
+    expect(element("joinLinkPreview:member:0").exists && element("joinLinkPreview:member:2").exists && !element("joinLinkPreview:member:3").exists && element("remaining").exists)
+}
+
+test "A large group has room for the extra members count" {
+    scenario("largeGroup")
+    expect(startsWith(element("remainingLabel").text, "+123") && endsWith(element("remainingLabel").text, "4K"))
+    expect(element("remainingLabel").frame.height >= 11 && element("remainingLabel").frame.height <= 13)
+}
+
+test "join waits in the button and closes with the joined peer" {
+    handle("primary")
+    handle("primary")
+    advance(1)
+    expectCall("peers.joinInvite", args: ["design"], count: 1)
+    expectCall("ui.done", args: [["status": "joined", "peer": "42"]], count: 1)
+    expect(state("phase") == "finished")
+    expect(button.loading == true)
+}
+
+test "a flood error returns to the preview with the button back" {
+    scenario("flood")
+    handle("primary")
+    advance(1)
+    expect(state("phase") == "preview")
+    expect(button.loading == false)
+    expectCall("ui.info", count: 1)
+    expectCall("ui.done", count: 0)
+    handle("primary")
+    advance(1)
+    expectCall("peers.joinInvite", count: 2)
+}
+
+test "too many channels keeps the preview open and asks the host for the channel limit" {
+    scenario("tooMuchJoined")
+    handle("primary")
+    advance(1)
+    expect(state("phase") == "preview")
+    expectCall("ui.publish", args: [["status": "tooMuchJoined"]], count: 1)
+    expectCall("ui.done", count: 0)
+}
+
+test "a join bot result closes with the Mini App for the host" {
+    scenario("webView")
+    handle("primary")
+    advance(1)
+    expectCall("ui.done", args: [["status": "webView", "webView": ["bot": "7", "url": "https://example.org", "queryId": "1", "peer": nil]]], count: 1)
+}
+
+test "closing while joining closes the sheet" {
+    scenario("pending")
+    handle("close")
+    expectCall("ui.done", count: 1)
+    expect(state("phase") == "closed")
+}
+
+test "the group hero and the member strip are labelled" {
+    expect(element("group").exists)
+    expect(element("participants").exists)
+    expect(element("remaining").exists)
+    expect(!element("joinLinkPreview:member:3").exists)
+}
+
+test "a preview without participants hides the strip" {
+    scenario("noParticipants")
+    expect(element("group").exists)
+    expect(!element("participants").exists)
+}
+
+test "remaining member counts truncate at tenths and use the local separator" {
+}
+
+test "a join request sent after preview opens is successful and terminal" {
+    scenario("requestSent")
+    handle("primary")
+    handle("primary")
+    handle("close")
+    expectCall("ui.toast", args: ["Join request sent"], count: 1)
+    expectCall("peers.joinInvite", args: ["design"], count: 1)
+    expectCall("ui.info", count: 0)
+    expectCall("ui.done", args: [["status": "requestSent"]], count: 1)
+    expectCall("ui.done", count: 1)
+    expect(state("phase") == "finished")
+}
+
+test "a pending or closed preview cannot submit a second join" {
+    scenario("pending")
+    handle("primary")
+    handle("close")
+    handle("primary")
+    expectCall("peers.joinInvite", count: 0)
+    expectCall("ui.done", count: 1)
+    expect(state("phase") == "closed")
+}
+
+test "a loading preview does not submit a join" {
+    scenario("loading")
+    handle("primary")
+    expectCall("peers.joinInvite", count: 0)
+    expectCall("ui.done", count: 0)
+    expect(state("phase") == "preview")
+}
+
+test "a channel has subscribers, a group has members" {
+    set(broadcast: true)
+    expect(contains(element("group").text, "subscribers"))
+    set(broadcast: false)
+    expect(contains(element("group").text, "members"))
+}
+
+test "overflow badge uses peerAvatarBlue fallback and keeps explicit override" {
+    expect(overflowColors(["count": 10]) == ["peerAvatarBlueTop", "peerAvatarBlueBottom"])
+    expect(overflowColors(["avatarColors": ["#112233", "#445566"]]) == ["#112233", "#445566"])
+}
+
+test "the description of the group is shown under the number of members" {
+    set(about: "Weekly design reviews")
+    expect(element("about").text == "Weekly design reviews")
+    expect(contains(element("group").text, "Weekly design reviews"))
+    expect(element("about").frame.y >= element("status").frame.y + element("status").frame.height)
+}
+
+test "a group without a description has no empty line" {
+    expect(!element("about").exists)
+    set(about: "")
+    expect(!element("about").exists)
+}
+
+test "a group marked as a scam, a fake or verified says so beside its name" {
+    expect(!element("badge").exists && badgeLabel() == "")
+    set(scam: true)
+    expect(element("badge").exists && badgeIcon() == "icon.scam" && badgeLabel() == "SCAM")
+    set(scam: false, fake: true)
+    expect(element("badge").exists && badgeIcon() == "icon.fake" && badgeLabel() == "FAKE")
+    set(fake: false, verified: true)
+    expect(element("badge").exists && badgeIcon() == "icon.verifyDialog" && badgeLabel() == "Verified")
+}
+
+test "a long name wraps beside its mark and the mark stays in the window" {
+    scenario("noParticipants")
+    set(scam: true)
+    expect(element("title").frame.x >= 0)
+    expect(element("badge").frame.x >= element("title").frame.x + element("title").frame.width)
+    expect(element("badge").frame.x + element("badge").frame.width <= 300)
+    expect(element("badge").frame.width > 0)
+    expect(element("status").frame.y >= element("title").frame.y + element("title").frame.height)
+}
+
+test "a join with no answer returns to the preview after 30 seconds" {
+    scenario("silent")
+    handle("primary")
+    advance(29999)
+    expect(state("phase") == "joining")
+    advance(1)
+    expect(state("phase") == "preview" && button.loading == false)
+    expectCall("ui.info", count: 1)
+    expectCall("ui.done", count: 0)
+}

@@ -1,0 +1,49 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "channelWallpapers.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Streams the chooser data: ready when boost information is available, loaded when wallpaper choices arrive, boostLevel and requiredLevel for the custom wallpaper badge, badgeWidth, iconWidth, dark (the theme is dark), the installed custom tile or nil, the installed theme ID, and the available theme tiles in display order. Tiles contain an ID, emoji, optional sticker and wallpaper image, the background colors as packed RGB integers (plain true for the theme background), rotation, phase, and for a pattern its imageWidth, imageHeight and signed intensity (nil for the default); the document lays the pattern out."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "channelWallpapers.importFile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "selected",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "selected",
+        "event"
+      ],
+      "summary" : "Opens a photo picker and the wallpaper crop preview, using the selected tile ID to identify the previous wallpaper. Replies with invalid and nil if the file cannot be used, or applied and a new custom tile after the crop is confirmed. Cancelling either picker leaves the selection unchanged."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "channelWallpapers.cancelImport",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels pending photo decoding and discards file picker or crop preview replies when this chooser finishes."
+    }
+  ],
+  "name" : "channelWallpapers",
+  "summary" : "The wallpaper chooser opened from a channel or group's appearance settings."
+}

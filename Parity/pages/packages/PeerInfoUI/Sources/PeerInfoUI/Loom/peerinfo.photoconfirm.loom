@@ -1,0 +1,59 @@
+title "UserInfo.Suggest.Title"
+requires account
+meta avatarFont = 20
+meta presentation = "modal"
+meta titleState = "headerTitle"
+meta buttonState = "button"
+meta button = "UserInfo.Suggest.Confirm.OK"
+meta closeButton = true
+meta returnKey = "primary"
+meta ready = "preview"
+meta width = 300
+meta height = 300
+meta analytics = "peer_info.photo_suggestion"
+
+import peers
+import ui
+import people from "telegram:people"
+import markdown from "telegram:markdown"
+
+state setPhoto = false
+state headerTitle = "UserInfo.Suggest.Title"
+state button = ["title": "UserInfo.Suggest.Confirm.OK"]
+
+on appear() {
+    if setPhoto {
+        headerTitle = "UserInfo.SetPhoto.Title"
+        button = ["title": "UserInfo.SetPhoto.Confirm.OK"]
+    }
+}
+state peerId = ""
+state proposed = nil
+state preview = nil from peers.peer(proposed == nil ? "" : peerId)
+state submitted = false
+
+on primary() {
+    if (preview.kind == "user" || preview.kind == "bot") && proposed != nil && !submitted {
+        submitted = true
+        ui.done()
+    }
+}
+
+Screen {
+    Spacer().frame(height: 10)
+    if (preview.kind == "user" || preview.kind == "bot") && proposed != nil {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Picture(name: preview.avatar).frame(width: 50, height: 50).contentMode("fill").accessibility(role: "none")
+                HStack { Icon(name: "theme:Icon_ContactPhoto_Chevron:grayIcon").flipsForRightToLeft() }
+                    .frame(width: 50).justify(.center)
+                Avatar(image: proposed, size: 50, shape: .circle).contentMode("fit")
+                    .accessibility(l10n("VoiceOver.Common.Photo"), role: "image")
+            }.frame(width: 150, height: 50)
+            let name = people.shortName(preview)
+            let template = setPhoto ? l10n("UserInfo.SetPhoto.Confirm", "{{name}}", "{{name}}") : l10n("UserInfo.Suggest.Confirm", "{{name}}")
+            let spans = map(markdown.spans(template, [:]), run => [...run, "text": replace(run.text, "{{name}}", name)])
+            RichLabel(spans: spans, role: .primary, tone: .muted).textAlign(.center).fillWidth().padding(h: 34, top: 12)
+        }.id("preview").fillWidth()
+    }
+}

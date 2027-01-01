@@ -1,0 +1,208 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "monetization.stars",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer"
+      ],
+      "summary" : "Observes Stars revenue and the all, incoming and outgoing transaction pages for peer."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "monetization.revenue",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "onlyTon",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "onlyTon"
+      ],
+      "summary" : "Watches peer's TON and Stars rewards, charts, transaction history and withdrawal settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "monetization.adControls",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "active",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "active"
+      ],
+      "summary" : "When active, watches whether ads are restricted on channel peer and its boost level against the threshold."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "monetization.loadMore",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "scope",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "scope"
+      ],
+      "summary" : "Requests the next transaction page for peer and scope (all, incoming, outgoing, TON or XTR)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "monetization.openTransaction",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "id"
+      ],
+      "summary" : "Opens details for a transaction id from monetization.stars or monetization.revenue."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "monetization.setAdsRestricted",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "restricted",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "restricted"
+      ],
+      "summary" : "Sets channel peer's ad restriction when its boosts meet the required level."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "monetization.checkWithdrawal",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Checks the account's eligibility to withdraw rewards; resolves when eligible or fails with password, tooFresh or unknown."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "monetization.authorizeWithdrawal",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "amount",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "description",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "floodText",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "failedText",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "minError",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "event",
+        "amount",
+        "title",
+        "description",
+        "floodText",
+        "failedText",
+        "minError"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the two-step password prompt to request a Fragment withdrawal URL for peer (nil amount for full TON balance, or a positive Stars amount). Replies to event with the URL."
+    }
+  ],
+  "name" : "monetization",
+  "summary" : "A peer’s TON and Stars revenue, withdrawals, transaction history and advertising settings."
+}

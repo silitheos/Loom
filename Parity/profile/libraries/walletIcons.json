@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletAppIcons",
+  "functions" : [
+
+  ],
+  "name" : "walletIcons",
+  "summary" : "The icons of the connected apps."
+}

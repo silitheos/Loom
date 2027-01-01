@@ -1,0 +1,27 @@
+{
+  "functions" : [
+    {
+      "access" : "user",
+      "kind" : "action",
+      "name" : "walletAmount.replayDiamond",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Plays the hero diamond's animation again (a click on the diamond)."
+    },
+    {
+      "access" : "user",
+      "kind" : "action",
+      "name" : "walletAmount.spinDiamond",
+      "optional" : 0,
+      "parameters" : [
+        "velocity",
+        "decay"
+      ],
+      "summary" : "Spins the hero diamond with this angular velocity, slowing down by decay."
+    }
+  ],
+  "name" : "walletAmount",
+  "summary" : "The diamond of the transaction amount hero (prelude WalletAmountHero) of the wallet transaction sheet."
+}

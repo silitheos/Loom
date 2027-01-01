@@ -1,0 +1,174 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "examples" : [
+        "let slugs = await aiStyles.customSlugs()"
+      ],
+      "kind" : "async",
+      "name" : "aiStyles.customSlugs",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Resolves to the slugs of the account's custom AI Editor styles, loaded once, in the calling screen's analytics context."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let example = await aiStyles.example(slug, 0)"
+      ],
+      "kind" : "async",
+      "name" : "aiStyles.example",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "slug",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "slug",
+        "index"
+      ],
+      "returnType" : "record?",
+      "summary" : "Resolves to the numbered rewrite example of the style with this slug ({before, after}), or nil when the server has none, in the calling screen's analytics context. index is 0 to 99; account.config(\"aicompose_tone_examples_num\") says how many exist."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let id = await aiStyles.create(name, prompt, false, fileId, 5)"
+      ],
+      "kind" : "async",
+      "name" : "aiStyles.create",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "prompt",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "displayAuthor",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "fileId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "savedLimit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "name",
+        "prompt",
+        "displayAuthor",
+        "fileId",
+        "savedLimit"
+      ],
+      "returnType" : "string?",
+      "summary" : "Creates a custom AI Editor style with this name, instructions, author link and custom emoji icon (fileId), in the calling screen's analytics context. Fails with \"savedLimit\" when the account already has savedLimit custom styles or the server asks for Premium, otherwise with \"generic\". Resolves to the new style's id."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await aiStyles.edit(styleId, accessHash, name, prompt, true, fileId)"
+      ],
+      "kind" : "async",
+      "name" : "aiStyles.edit",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "accessHash",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "prompt",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "displayAuthor",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "fileId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "accessHash",
+        "name",
+        "prompt",
+        "displayAuthor",
+        "fileId"
+      ],
+      "summary" : "Saves the custom style with this id and access hash with a new name, instructions, author link and icon, in the calling screen's analytics context. Fails with \"generic\"."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await aiStyles.delete(styleId, accessHash, false)"
+      ],
+      "kind" : "async",
+      "name" : "aiStyles.delete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "accessHash",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "forAll",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "accessHash",
+        "forAll"
+      ],
+      "summary" : "Deletes the custom style for everyone when forAll is true (its author only), or removes it from the account's saved styles, in the calling screen's analytics context. The request outlives the screen; fails when Telegram refuses."
+    }
+  ],
+  "name" : "aiStyles",
+  "summary" : "AI Editor writing styles of the account: the custom styles and rewrite examples of a style."
+}

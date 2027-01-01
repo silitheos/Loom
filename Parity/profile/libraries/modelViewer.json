@@ -1,0 +1,36 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "modelViewer.open",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the model file in the system's default app, after preparing a readable copy off the main thread. Does nothing when the chat forbids saving the file."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "modelViewer.showInFinder",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Reveals the model file in Finder, when the chat allows it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "modelViewer.saveAs",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Shows the save panel for the model file, when the chat allows it."
+    }
+  ],
+  "name" : "modelViewer",
+  "summary" : "The 3D model viewer opened from a model file in a chat: the file actions the chat allows."
+}

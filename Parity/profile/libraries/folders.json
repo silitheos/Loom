@@ -1,0 +1,383 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "folders.list",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: a record ready (false until the first load), sidebar (tabs on the left), showTags, filters (records id, title (the custom folder name, or nil for All Chats), spans (custom emoji spans for the custom name), all (the All Chats folder, not editable), icon (image name of the folder icon), iconWidth, count (chats in the folder, 0 hides it), tag (image name of the colour tag and\/or shared mark, \"\" for none), tagWidth, tagHeight, shared) and suggested (records index, title, text)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.open",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the folder editor for the folder with this id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.create",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the editor for a new folder."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.limitReached",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Shows the Premium folder limit screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "folders.memberCounts",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Participant counts for peers in the bound folder invitation."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "folders.invitations",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Invitations of the bound shared folder. Each contains the link, title, revocation state and peer count."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "folders.joinInvite",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "returnType" : "record",
+      "summary" : "Join the selected peers of the bound folder invitation or update."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.leave",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Remove the bound folder and leave the selected chats."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.reorder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "from",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "to",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "from",
+        "to"
+      ],
+      "summary" : "Move an account chat folder between absolute zero-based tab indexes, including All Chats. Invalid indexes have no effect."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.dismissUpdates",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "folderId",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "folderId"
+      ],
+      "summary" : "Dismiss the bound shared folder update or the specified folder notice."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "folders.exportLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "deleting",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "deleting"
+      ],
+      "returnType" : "string?",
+      "summary" : "Create a new invitation when limits allow. Returns its slug, or nil if no chat can be shared."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "folders.removeLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "slug",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "slug"
+      ],
+      "summary" : "Delete a known link of this shared folder."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "folders.linkPeers",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Visible peers of the bound folder and invitation, with sharing eligibility."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "folders.editLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "selected",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "selected"
+      ],
+      "returnType" : "string",
+      "summary" : "Update the bound invitation and preserve hidden members. Returns saved."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "folders.deleteLink",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "string",
+      "summary" : "Delete the bound folder invitation. Returns deleted."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.addRecommended",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "index"
+      ],
+      "summary" : "Adds the recommended folder at this index of list().suggested."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.move",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "from",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "to",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "from",
+        "to"
+      ],
+      "summary" : "Moves a folder of list().filters from one index to another and saves the order."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.setSidebar",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Shows the folder tabs on the left (true) or at the top (false)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.setTags",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Shows or hides folder tags in the chat list (Premium)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.tagsPremium",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the Premium feature page for folder tags (the Learn More button of the document's notice that tags need Premium)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.addChats",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the chat picker that adds chats to the folder with this id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.share",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the sharing of the shared folder with this id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.deleteShared",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Starts deleting the shared folder with this id (its own confirmation, leaving its chats)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "folders.remove",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Deletes the folder with this id; ask first with ui.confirm."
+    }
+  ],
+  "name" : "folders",
+  "summary" : "Chat folders of the current account (Settings > Chat Folders): the folder list with chat counts, recommended folders, the tab bar position and folder tags."
+}

@@ -1,0 +1,64 @@
+test "Folder menu applies custom emoji at UTF-16 offsets and keeps the frame source" {
+    expect(foldersItem([["title": "😀 x", "id": 24, "entities": [["type": "customEmoji", "offset": 3, "length": 1, "fileId": "123"]]]])[0].items[0].spans[1].emoji == "123")
+    expect(foldersItem([["title": "😀 x", "id": 24, "entities": [["type": "customEmoji", "offset": 3, "length": 1, "fileId": "frames:a:still:rate=30:tint"]]]])[0].items[0].spans[1].emoji == "frames:a:still:rate=30:tint")
+}
+
+test "topics and menus without a row key cannot start selection" {
+    expect(count(where(rowMenu(["kind": "chat", "peer": true, "folders": [], "cloudSounds": []]), "title", "Select chats")) == 0)
+    expect(count(where(rowMenu(["kind": "topic", "peer": true, "selectionKey": "row"]), "title", "Select chats")) == 0)
+    expect(count(where(rowMenu(["kind": "chat", "peer": false, "selectionKey": "row", "folders": []]), "title", "Select chats")) == 0)
+}
+
+test "a channel offers to clear its history only to who may delete its messages" {
+    expect(destructItems("broadcast", true)[0].id[0] == "clearHistory" && destructItems("broadcast", true)[1].id[0] == "delete")
+    expect(count(destructItems("broadcast", false)) == 1 && destructItems("broadcast", false)[0].id[0] == "delete")
+    expect(count(destructItems("publicGroup", true)) == 1)
+}
+
+test "clearing, leaving and deleting a group have icons of their own" {
+    expect(destructItems("group", false)[0].icon == "menu_clear_history" && destructItems("group", false)[1].icon == "menu_delete")
+    expect(destructItems("megagroup", false)[0].icon == "menu_clear_history" && destructItems("megagroup", false)[1].icon == "menu_leave")
+    expect(destructItems("publicGroup", false)[0].icon == "menu_leave")
+}
+
+test "Pinning a topic is offered with the right to manage topics, not the right to pin messages" {
+    expect(count(where(rowMenu(["kind": "topic", "pinMessages": true, "manageTopics": false]), "title", "Pin")) == 0)
+    expect(count(where(rowMenu(["kind": "topic", "pinMessages": false, "manageTopics": true]), "title", "Pin")) == 1)
+}
+
+test "a person in the direct messages of a channel is marked as read or unread and is not pinned" {
+    expect(rowMenu(["peerId": true, "saved": true, "root": true, "direct": true, "folders": [], "unread": true])[0].title == "Mark As Read" && rowMenu(["peerId": true, "saved": true, "root": true, "direct": true, "folders": [], "unread": true])[0].id[0] == "read")
+    expect(rowMenu(["peerId": true, "saved": true, "root": true, "direct": true, "folders": []])[0].title == "Mark As Unread" && rowMenu(["peerId": true, "saved": true, "root": true, "direct": true, "folders": []])[0].id[0] == "unread")
+    expect(count(where(rowMenu(["peerId": true, "saved": true, "root": true, "direct": true, "folders": []]), "title", "Pin")) == 0)
+    expect(count(where(rowMenu(["peerId": true, "saved": true, "root": true, "direct": true, "folders": [], "pinned": true]), "title", "Unpin")) == 1)
+    expect(count(where(rowMenu(["peerId": true, "saved": true, "root": true, "direct": true, "folders": []]), "title", "Preview")) == 1)
+    expect(count(where(rowMenu(["peerId": true, "saved": true, "root": true, "direct": true, "folders": []]), "title", "Delete")) == 1)
+}
+
+test "topics, Saved Messages chats and ordinary chats are still pinned" {
+    expect(count(where(rowMenu(["peerId": true, "saved": true, "root": true, "direct": false, "folders": [], "unread": true]), "title", "Pin")) == 1)
+    expect(count(where(rowMenu(["peerId": true, "saved": true, "root": true, "direct": false, "folders": [], "unread": true]), "title", "Mark As Read")) == 0)
+    expect(count(where(rowMenu(["peer": true, "peerId": true, "root": true, "folders": [], "cloudSounds": []]), "title", "Pin")) == 1)
+    expect(count(where(rowMenu(["kind": "topic", "manageTopics": true]), "title", "Pin")) == 1)
+    expect(count(where(rowMenu(["kind": "savedPeer", "direct": true]), "title", "Pin")) == 0)
+    expect(count(where(rowMenu(["kind": "savedPeer", "direct": false]), "title", "Pin")) == 1)
+}
+
+test "a muted chat is unmuted with one click, a chat with sound offers for how long" {
+    expect(muteItem(["muted": true]).title == "Unmute" && muteItem(["muted": true]).id[0] == "mute" && muteItem(["muted": true]).items == nil)
+    expect(muteItem(["muted": false, "sound": "default", "cloudSounds": []]).title == "Mute")
+    expect(count(where(muteItem(["muted": false, "sound": "default", "cloudSounds": []]).items, "title", muteItems([])[0].title)) == 1 && muteItems([])[0].id[1] == 3600)
+    expect(count(where(muteItem(["muted": false, "sound": "default", "cloudSounds": []]).items, "title", "Sound")) == 1)
+}
+test "birthday menus use a shared frame and keep ordinary peer entries intact" {
+    expect(birthdayMenu([["id": 1, "nameMarks": ["emojiStatusId": "40", "emojiStatusGiftColor": 1122867]], ["id": 2]], true)[0].nameMark.source == "frames:status.40:still:tint")
+    expect(birthdayMenu([["id": 1, "nameMarks": ["emojiStatusId": "40", "emojiStatusGiftColor": 1122867]], ["id": 2]], false)[0].nameMark.gift == "#112233")
+    expect(birthdayMenu([["id": 2]], true)[0] == ["id": 2])
+}
+
+test "birthday menus draw verified marks beside the peer title" {
+    expect(birthdayMenu([["nameMarks": ["isVerified": true]]], false)[0].nameMark.icon == "icon.peerVerified")
+    expect(birthdayMenu([["nameMarks": ["isVerified": true]]], false)[0].nameMark.width == 16)
+    expect(birthdayMenu([["nameMarks": ["isVerified": true]]], false)[0].nameMark.height == 16)
+    expect(birthdayMenu([[:]], false)[0].nameMark == nil)
+}

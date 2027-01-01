@@ -1,0 +1,1146 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.emojiWindow",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the emoji picker's raw records. Host facts (ready, mode, isPremium, userIsPremium, ignorePremium, isSelfChat, isGlass, showsGlassSurface, dark, customTint, bottomInset, canDrag, canSendLarge, debugFocusFilter), packs (group, installed and featured, each with its items, cover facts and premium flag), previewBudget, categories with identifiers, messageEffects, Unicode segments with recentEmoji and skins, recentAnimated, topics, topicIcon, topReactions, recentReactions, reactions, statusDefaults, recentStatus, featuredStatus, statusSearch, gifts, expirationDate and timestamp. Items are keyed by namespace_fileId. The document derives tabs, sections and states."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.emojiKeywords",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query"
+      ],
+      "summary" : "Emoji matching the typed query in the account's keyword languages, as {query, values}, 0.15 seconds after the last change. Nil for an empty query."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.emojiFound",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "values",
+          "nullable" : false,
+          "type" : "[string]"
+        },
+        {
+          "name" : "tokens",
+          "nullable" : false,
+          "type" : "[string]"
+        },
+        {
+          "name" : "remote",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "query",
+        "values",
+        "tokens",
+        "remote"
+      ],
+      "summary" : "Custom emoji for these emoji values in the active picker: local (installed, featured and group items with one of the index tokens) and, when remote is true, paged server items with matching pack infos and entries. Echoes query and values, and reports loading and more. Nil without values and query."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.setSkinTone",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "emoji",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "modifier",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "recentSource",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "emoji",
+        "modifier",
+        "recentSource"
+      ],
+      "summary" : "Saves the preferred skin-tone modifier (empty string resets to default) for unmodified Unicode emoji in Postbox, also updating recentSource when non-empty."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.forgetEmoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "source",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "source"
+      ],
+      "summary" : "Removes the Unicode emoji source string from the account's recently used emoji in Postbox."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.forgetAnimatedEmoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "itemId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "itemId"
+      ],
+      "summary" : "Removes the custom emoji identified by itemId from the account's recently used animated emoji in Postbox."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.clearRecentEmoji",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Clears the account's recently used Unicode and custom emoji and keeps the chosen skin tones."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.moreEmoji",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Requests the next page of custom emoji search results from the active search context."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.grid",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "live",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "live"
+      ],
+      "summary" : "While live, streams raw saved and recent file lists (nil if the ordered list has no entries), the optional group pack with its flat items list, installed packs in account order, premiumBlocked and the two favourite limits. Pack records carry packId, title, items and shortName or group avatar; installed packs also carry cover, the raw facts resource, fileId and firstItem (whether the pack has a thumbnail resource, a thumbnail file id and a first sticker). Files carry string id, optional raw pixel w and h, premium, label and set; saved, recent and group files also carry staticSticker and animatedSticker. Installed files are listed in each set's original order, including Premium stickers."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.featuredState",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "live",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "live"
+      ],
+      "summary" : "In common mode while live, streams the featured pack count, loaded and unread. Loading waits one second after the picker appears."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.categories",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Streams sticker search groups with their string id, title, identifiers, premium and greeting flags in engine order. Empty in the avatar picker."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.search",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "generation",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "category",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "previewLimit",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "options",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "generation",
+        "query",
+        "category",
+        "previewLimit",
+        "options"
+      ],
+      "summary" : "Searches for the query, or for the category with this ID when it is not empty, and replies with generation, raw results, and the media revision. options holds premium (include the Premium sticker list), packs (search local and remote packs and related stickers), completeMatch (match whole keywords only) and stickerQuery (the text sent with the related search, or nil). Results contain local and remote pack info and file entries (each pack's entries limited to the requested number across both pages), related results and their completion state, and the Premium result list. File records carry a revision-local token."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.cancelSearch",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels the running search."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.retainSearch",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "files",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "packs",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "revision",
+        "files",
+        "packs"
+      ],
+      "summary" : "Keeps the selected media tokens in the document's order and preloads the selected pack IDs for the current result revision. Discards calls for older media revisions."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "stickers.installSet",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "packId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "packId"
+      ],
+      "summary" : "Loads and installs this sticker pack and resolves to its packId, or to nil when the pack can't be loaded. Await it directly and show the wait in the button that started it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.clearRecent",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Clears the recent stickers."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.removeRecent",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "media",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "media"
+      ],
+      "summary" : "Removes this sticker from the recent stickers."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.addFavorite",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "media",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "media",
+        "limit"
+      ],
+      "summary" : "Adds this sticker to the favourites with this limit (the oldest favourite is replaced past it). Runs `on <event>(ok)`; ok is false when it failed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.removeFavorite",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "media",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "media"
+      ],
+      "summary" : "Removes this sticker from the favourites."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.emojiCatalog",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Live installed and featured emoji sets, status files, reactions, collectible items and search categories. Keys are scoped to the current picker."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.clearReactions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Clears the recent reactions list."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.setFocusEmoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Assigns a selected status emoji to Focus on supported Debug systems."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.loadSets",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "revision"
+      ],
+      "summary" : "Subscribes to the supplied sets in order. Returns a snapshot id and fetching, missing or found status for each reference."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.setContents",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "snapshot",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "snapshot"
+      ],
+      "summary" : "Resolves the current snapshot to sets and files with opaque ids, dimensions, labels, premium, mask and ownership facts. Older snapshots are ignored."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.install",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Installs the loaded sets with these ids."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.deletePack",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id"
+      ],
+      "summary" : "Deletes an owned sticker set after confirmation and reports success."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.rename",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id",
+        "title"
+      ],
+      "summary" : "Edits the title of an owned set and reports the submitted title."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.editFile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "operation",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "file",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id",
+        "operation",
+        "file"
+      ],
+      "summary" : "Picks an existing sticker or creates or replaces an image in an owned set. Reports pending and final upload status."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.deleteFile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "file",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id",
+        "file"
+      ],
+      "summary" : "Deletes a sticker in an owned set and reports success."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.moveFile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "file",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id",
+        "file",
+        "index"
+      ],
+      "summary" : "Moves a sticker inside an owned set to a zero-based index and reports success."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.inlineEmoji",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "fileId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "defaultStatusOnly",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "fileId",
+        "defaultStatusOnly"
+      ],
+      "summary" : "The resolved custom emoji file ID, or nil until available. With defaultStatusOnly, returns only a file from the default status packs."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.animatedEmoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "texts",
+          "nullable" : false,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "texts"
+      ],
+      "summary" : "Animated emoji matching the requested texts. Returns requested and candidates in sticker pack order with id, media, stickerText and customEmojiText."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.statusEmoji",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "File ids of the default status emoji in pack order. Retains the latest list during a refresh."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.topicEmoji",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "File ids of the default free forum topic emoji in pack order. Retains the latest list during a refresh. TDLib getForumTopicDefaultIcons."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.preferences",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Live sticker preferences with suggest (all, installed or none), loop and dynamicOrder."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.quickReaction",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "The custom file id or built-in reaction, its media handle, and the first enabled reaction as a fallback."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state greeting = nil from stickers.greeting()"
+      ],
+      "kind" : "source",
+      "name" : "stickers.greeting",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "string",
+      "summary" : "Source: a random greeting sticker's media name for Media(...), \"\" when the server has none; nil until loaded. The screen gets the sticker file automatically."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.setSuggest",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "mode"
+      ],
+      "summary" : "Sets emoji sticker suggestions to all, installed or none."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.setLoop",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "summary" : "Enables or disables animated sticker looping."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.toggleDynamicOrder",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Toggles dynamic sticker pack order."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.setQuickReaction",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "reaction",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "reaction"
+      ],
+      "summary" : "Sets the quick reaction from a builtin emoji or custom file id."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state packs = nil from stickers.packs(\"emoji\")"
+      ],
+      "kind" : "source",
+      "name" : "stickers.packs",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind"
+      ],
+      "returnType" : "list",
+      "summary" : "Source: the installed packs of this kind in the user's order, as records {id, kind, title, shortName, count, stored, thumbnail, official}: id is the pack id as a decimal string, kind is stickers, emoji or masks, count the pack's size (the stored count when the server sent none), stored the number of items on this device, thumbnail the image name to pass to Media (empty when the pack has none). Updates on every install, removal and reorder. TDLib getInstalledStickerSets + updateInstalledStickerSets."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state featured = nil from stickers.featured()"
+      ],
+      "kind" : "source",
+      "name" : "stickers.featured",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Source: the trending sticker packs in server order, as stickers.packs records plus installed (true when the pack is installed) and unread. TDLib getTrendingStickerSets + updateTrendingStickerSets."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "stickers.markFeaturedSeen(map(shown, p => p.id))"
+      ],
+      "kind" : "action",
+      "name" : "stickers.markFeaturedSeen",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Marks the trending sticker packs with these ids as seen: stickers.featured and stickers.featuredState then stop reporting them as unread. TDLib viewTrendingStickerSets."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state archived = nil from stickers.archived(\"stickers\")"
+      ],
+      "kind" : "source",
+      "name" : "stickers.archived",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind"
+      ],
+      "returnType" : "list",
+      "summary" : "Source: nil until the server answers, then the archived packs of this kind as stickers.packs records plus installed (true once the pack is installed again). Loaded once per subscription and again after stickers.removeArchived succeeds. TDLib getArchivedStickerSets."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "stickers.remove(\"emoji\", pack.id)"
+      ],
+      "kind" : "action",
+      "name" : "stickers.remove",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "archive",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "id",
+        "archive"
+      ],
+      "summary" : "Removes the installed pack with this id, or archives it when archive is true. Ask first with ui.confirm. TDLib changeStickerSet."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await stickers.remove(\"stickers\", pack.id, true)"
+      ],
+      "kind" : "async",
+      "name" : "stickers.remove",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "archive",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "id",
+        "archive"
+      ],
+      "returnType" : "any",
+      "summary" : "Removes or archives the installed pack with this id and resolves when done; fails with invalid for a malformed kind or id. TDLib changeStickerSet."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "stickers.reorder(\"emoji\", map(items, p => p.id))"
+      ],
+      "kind" : "action",
+      "name" : "stickers.reorder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "ids"
+      ],
+      "summary" : "Puts the installed packs of this kind in the order of ids (pack ids as decimal strings); packs missing from ids keep their relative order after them, and unknown ids are ignored. TDLib reorderInstalledStickerSets."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await stickers.reorder(\"stickers\", ids)"
+      ],
+      "kind" : "async",
+      "name" : "stickers.reorder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "ids"
+      ],
+      "returnType" : "any",
+      "summary" : "Reorders the installed packs of this kind as the action does and resolves when stored. TDLib reorderInstalledStickerSets."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await stickers.removeArchived(\"stickers\", pack.id)"
+      ],
+      "kind" : "async",
+      "name" : "stickers.removeArchived",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "id"
+      ],
+      "returnType" : "any",
+      "summary" : "Deletes the archived pack with this id from the account and resolves when the server confirms; stickers.archived then reloads without it. Fails with failed when the pack is no longer archived or the server refuses. TDLib changeStickerSet(is_installed: false, is_archived: false)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.groupPack",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "returnType" : "record",
+      "summary" : "Watches the group's specific sticker pack as {ready, pack}, with pack nil when none is set. TDLib getSupergroupFullInfo + getStickerSet."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.pack",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "accessHash",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "accessHash"
+      ],
+      "returnType" : "record",
+      "summary" : "Loads one sticker or emoji pack by id and access hash, or nil until loaded or when empty. TDLib getStickerSet."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.resolve",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "shortName",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "shortName"
+      ],
+      "returnType" : "record",
+      "summary" : "Resolves a sticker or emoji pack by short name as {shortName, status, pack} (status fetching, none or result), or nil for an empty name. TDLib searchStickerSet."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.searchEmojiPacks",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query"
+      ],
+      "returnType" : "record",
+      "summary" : "Searches remote custom emoji packs for query, returning {query, items} or nil while loading or empty. TDLib searchStickerSets."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "stickers.setGroupPack",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "returnType" : "any",
+      "summary" : "Updates a supergroup's specific sticker set to the known pack id (empty string removes it). TDLib setSupergroupStickerSet."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "stickers.previewEmojiPack",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "remove",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "remove"
+      ],
+      "summary" : "Opens the group emoji pack preview modal for this known pack id with Set or Remove as primary action, sending previewApplied(pack, remove) on confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.availableReactions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Watches the server's available reactions in server order as [{id, title, isEnabled, isPremium, fileId, reaction}], registering their activation stickers. TDLib getEmojiReaction."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "stickers.avatarDefaults",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "emojiText",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "emojiText"
+      ],
+      "returnType" : "record",
+      "summary" : "Watches avatar constructor defaults for peerId and default emojiText: {ready, names, emojis, stickers, patterns}, registering default sticker files. TDLib getChat, getAnimatedEmoji, getFavoriteStickers, getRecentStickers, getInstalledStickerSets, getInstalledBackgrounds."
+    }
+  ],
+  "name" : "stickers",
+  "summary" : "Installed, trending and archived sticker and emoji packs of the current account, and the changes Stickers settings make to them. Kinds are \"stickers\", \"emoji\" and \"masks\". App-shipped screens only."
+}

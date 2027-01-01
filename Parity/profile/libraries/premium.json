@@ -1,0 +1,44 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "premium.boarding",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Watches the offer that the Premium page was opened for: {revision, source, isPremium, header, gift, periods, optionPrices, perkOrder, newPerks, limits, statusText, statusEntities, adsEnabled, stickerCount}. TDLib getPremiumState, getPremiumStickers, getUser, getStickerSet, canPurchaseFromStore."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "premium.dismissPerk",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Marks a Premium perk id as seen so its NEW badge is dismissed. Local preference."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "premium.logAccept",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Logs promo_screen_accept when the user starts Premium checkout. Local analytics event."
+    }
+  ],
+  "name" : "premium",
+  "summary" : "Premium subscription onboarding data and analytics."
+}

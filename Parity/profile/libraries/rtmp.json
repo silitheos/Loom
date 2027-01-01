@@ -1,0 +1,70 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "rtmp.groupCredentials",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Active group stream credentials, as a screen-local reference and key length."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "rtmp.revokeGroupKey",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Rotate the active group stream key and refresh the credential reference."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "rtmp.credentials",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Fetches the RTMP server URL and stream key for the group or channel identified by peerId (a packed Telegram peer id). Publishes nil while loading, a record containing a temporary reference and keyLength (characters) on success, or a record with failed set to true on error. Leaves the existing key valid. Closing the screen cancels the request and invalidates the reference."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "rtmp.credential",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "reference",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "reference",
+        "field"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Reads one credential from a reference returned by rtmp.credentials. Field is \"server-url\" or \"stream-key\". Returns an empty string for an expired reference or an unknown field. Use only to display a visible credential or copy it at the user's request."
+    }
+  ],
+  "name" : "rtmp",
+  "summary" : "Credentials for broadcasting a Telegram live stream from external streaming software."
+}

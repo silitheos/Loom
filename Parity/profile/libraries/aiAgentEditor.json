@@ -1,0 +1,35 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAgentEditor.save",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "instructions",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "callNotes",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "name",
+        "instructions",
+        "callNotes"
+      ],
+      "summary" : "Creates the new agent, or saves the edited one, with this name and these instructions. callNotes true makes it the agent that takes call notes; false stops it doing so. Replies saved(error): nil on success, or the error text to show."
+    }
+  ],
+  "name" : "aiAgentEditor",
+  "summary" : "Creates or edits a custom AI agent from the agent template picker and the basic agent editor. Every function changes the user's agents, so only app-shipped screens may use them."
+}

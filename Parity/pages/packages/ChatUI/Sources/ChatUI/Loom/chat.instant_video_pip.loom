@@ -1,0 +1,113 @@
+import "./chat.video_message.layout.loom"
+meta background = "clear"
+meta acceptsFocus = false
+meta keepsTimers = true
+meta widthState = "width"
+meta heightState = "height"
+meta structuralAnimation = 0
+
+state ring = ["state": "none", "progress": 0, "force": false]
+state videoSource = "videoPip:video"
+state videoLayout = nil
+state eventIndex = nil
+state width = 0
+state height = 0
+state corner = "topRight"
+state outside = true
+state drag = nil
+state opacity = 1
+state leaving = nil
+
+func isRight(c) = c == "topRight" || c == "bottomRight"
+func isTop(c) = c == "topRight" || c == "topLeft"
+func cornerX(c, w) = isRight(c) ? w - 200 - 20 : 20
+func cornerY(c, h) = isTop(c) ? 130 : h - 200 - 100
+func outsideX(c, w) = isRight(c) ? w : -200
+func bubbleX() = outside ? outsideX(corner, width) : drag == nil ? cornerX(corner, width) : drag[0]
+func bubbleY() = drag == nil ? cornerY(corner, height) : drag[1]
+func edgeOpacity(x, w) = x + 200 > w ? 1 - (x + 200 - w) / 200 : (x < 0 ? 1 - abs(x) / 200 : 1)
+func nearestCorner(x, y, w, h) = x + 100 > w / 2 ? (y + 100 < h / 2 ? "topRight" : "bottomRight") : (y + 100 < h / 2 ? "topLeft" : "bottomLeft")
+func playbackRing(playback) {
+    let active = playback.phase == "playing" || playback.phase == "paused"
+    let visible = (playback.state ?? (active ? "impossible" : "none")) == "impossible"
+    let progress = visible ? clamp(playback.progress ?? 0, 0, 1) : 0
+    let force = visible && (playback.force ?? (playback.phase == "paused"))
+    return ["visible": visible, "progress": progress, "force": force]
+}
+func bubbleName() = l10n(ring.phase == "playing" ? "VoiceOver.Common.Pause" : "VoiceOver.Common.Play")
+
+on videoChanged(source, layout) {
+    videoSource = source
+    videoLayout = layout
+    eventIndex = nil
+}
+
+on videoIndex(index) {
+    eventIndex = index > 0 ? index : nil
+}
+
+on playback(value) {
+    ring = value
+}
+
+on show(animated) {
+    leaving.cancel()
+    opacity = 1
+    if animated { withAnimation(0.2) { outside = false } } else { outside = false }
+}
+
+on hide(animated) {
+    if animated && !outside {
+        withAnimation(0.2) { outside = true drag = nil }
+        leaving = after(0.2) { emit("left") }
+    } else if !animated {
+        leaving.cancel()
+        outside = true
+        drag = nil
+        emit("left")
+    }
+}
+
+on dragged(dx, dy, ended) { move(dx, dy, ended) }
+
+func move(dx, dy, ended) {
+    if !outside {
+        let x = cornerX(corner, width) + dx
+        let y = cornerY(corner, height) + dy
+        if !ended {
+            drag = [x, y]
+            opacity = edgeOpacity(x, width)
+        } else if edgeOpacity(x, width) < 0.5 {
+            emit("stop")
+            withAnimation(0.2) { opacity = 1 }
+        } else {
+            withAnimation(0.2) {
+                corner = nearestCorner(x, y, width, height)
+                drag = nil
+                opacity = 1
+            }
+        }
+    }
+}
+
+ZStack(alignment: .topLeading) {
+    ZStack {
+        let frame = videoMessageFrameAt(videoLayout, eventIndex)
+        let progress = playbackRing(ring)
+        VideoMessagePicture(source: videoSource, side: 200, layout: frame).id("video")
+        VideoPipProgress(progress: [...progress, "shape": frame.shape ?? 0])
+            .aboveNatives()
+            .accessibility(role: "none")
+            .id("progress")
+    }
+        .frame(width: 200, height: 200)
+        .accessibility(bubbleName(), role: "button", value: "\(round(playbackRing(ring).progress * 100))%")
+        .onTap { emit("playOrPause") }
+        .onDrag { move(dx, dy, ended) }
+        .dragThreshold(4)
+        .opacity(opacity)
+        .offset(x: bubbleX(), y: bubbleY())
+        .id("bubble")
+}
+    .frame(width: width, height: height)
+    .layoutDirection(.leftToRight)

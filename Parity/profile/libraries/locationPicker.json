@@ -1,0 +1,167 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "locationPicker.venues",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "location",
+          "nullable" : true,
+          "type" : "record"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ready",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "location",
+        "query",
+        "ready"
+      ],
+      "summary" : "Source: nearby places from the @foursquare inline bot around location (a record latitude, longitude, or nil) matching query. Emits loading, cached, the query of this answer and its items in bot order. Each item carries its id and reference (internal or external). External references also carry optional title, address, icon, type and colorHash (signed persistentHash32 of type). Map messages carry message = mapLocation. While ready is false emits loading with no items. Answers are cached per query for this screen (per coordinate and query when the picker was opened for a story). The document decides when to display a new result."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "locationPicker.storyChoices",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "location",
+          "nullable" : true,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "location"
+      ],
+      "summary" : "Source: the story location choices for location (a record latitude, longitude, or nil): {exact, city}, each nil or a record with id, latitude, longitude and optional placemark (street, city and country). exact is the point itself (titled by its street and city once reverse geocoding answers), city is the centre of its city when that is within 1000 km."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "locationPicker.address",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "location",
+          "nullable" : true,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "location"
+      ],
+      "summary" : "Reverse geocodes a coordinate. Emits nil while it looks, then a record with the placemark's optional street, city and country, all nil when no address was found."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "locationPicker.focus",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "target",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "span",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "animated",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "target",
+        "span",
+        "animated"
+      ],
+      "summary" : "Centres the map: \"user\" on the user's location, or a record latitude, longitude. The document supplies the degree span and animation flag. Waits until the map is laid out."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "locationPicker.zoom",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "factor",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "factor"
+      ],
+      "summary" : "Scales the picker camera altitude by factor, keeping its centre."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "locationPicker.confirm",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "venue",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "venue"
+      ],
+      "summary" : "Asks the chat's send confirmation (the paid-message prompt when the chat charges Stars; nothing otherwise) and replies on event(venue) when the user confirms."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "locationPicker.storyVenue",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "location",
+          "nullable" : true,
+          "type" : "record"
+        },
+        {
+          "name" : "venue",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "location",
+        "venue"
+      ],
+      "summary" : "Prepares the story location sticker for location (a record latitude, longitude) or the place id venue from venues: reverse geocodes it (2 s at most), keeps the sticker's place and country code for the screen's result, and replies on event(venueTitle, placemark) where placemark has optional street, city and country."
+    }
+  ],
+  "name" : "locationPicker",
+  "summary" : "The location picker modal (send a location to a chat, pick one for a poll or a business, or place a location sticker on a story). The interactive map is Media(\"locationPicker:<mode>:<height>:<layer>:<mapY>:<pinY>:<duration>\"): mode is normal or expanded (the map moves up so only a 50 pt strip around its centre shows), height is the modal height the map spans; the document draws the pin (centred on the map's centre, 70 pt tall, its dot at the centre), the close button and the locate button above it. Its onChange reports records with an event field: user (latitude, longitude, accuracy in metres: the user's location updated), drag (the first left-mouse drag of a press that starts on the map), will (the region starts changing), did (latitude, longitude under the pin: the region stopped changing), denied (latitude, longitude under the pin; request: true when the location permission request failed, false when the map could not locate the user), collapse (latitude, longitude under the pin: a click or scroll on the map strip while expanded); the close and locate buttons are drawn by the document, which raises the close and locate events itself."
+}

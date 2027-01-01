@@ -1,0 +1,69 @@
+meta background = "clear"
+meta acceptsFocus = false
+meta ready = "data"
+meta analytics = "auth.qr"
+
+import auth
+import time
+
+state data = ["ready": false, "token": nil, "updatedAt": 0, "passkeyAvailable": false] from auth.step("qr")
+state qrLoad = ["ready": false, "token": nil, "loadingCycle": 0, "loadingStartedAt": nil, "loadingElapsed": nil]
+state shell = ["proxyConnection": "online", "proxyHasActiveServer": false] from auth.state()
+state revealed = false
+state matrixVisible = true
+state revealTick = 0 from time.tick(revealDelay() * 1000, 1, qrLoad.loadingCycle, !loading() && !revealed)
+state matrixTick = 0 from time.tick(1200, 1, qrLoad.loadingCycle, revealed && matrixVisible)
+
+func loading() = data.token == nil
+func revealDelay() = max(1, 3 - (qrLoad.loadingElapsed ?? 2))
+func waiting() = !loading() ? "" : shell.proxyConnection == "waitingForNetwork" ? l10n("ConnectionStatus.WaitingForNetwork") : shell.proxyConnection != "connecting" ? "" : shell.proxyHasActiveServer ? l10n("ConnectionStatus.ConnectingToProxy") : l10n("ConnectionStatus.Connecting")
+func imageName() = loading() ? "" : "authQr:tg://login?token=\(replace(replace(data.token, "+", "-"), "/", "_"))"
+func nextQrLoad(prev, token, updatedAt) {
+    let startsNew = token == nil && (!prev.ready || prev.token != nil)
+    let cycle = startsNew ? prev.loadingCycle + 1 : prev.loadingCycle
+    let startedAt = startsNew ? updatedAt : prev.loadingStartedAt
+    let elapsed = token != nil && prev.token == nil && prev.loadingStartedAt != nil ? updatedAt - prev.loadingStartedAt : prev.loadingElapsed
+    return [
+        "ready": true,
+        "token": token,
+        "loadingCycle": cycle,
+        "loadingStartedAt": startedAt,
+        "loadingElapsed": elapsed,
+    ]
+}
+
+on change(name) {
+    if name == "data" && data.ready {
+        let next = nextQrLoad(qrLoad, data.token, data.updatedAt ?? 0)
+        let cycleChanged = next.loadingCycle != qrLoad.loadingCycle
+        qrLoad = next
+        if cycleChanged {
+            revealed = false
+            matrixVisible = true
+        }
+    }
+    if name == "revealTick" && revealTick > 0 { revealed = true }
+    if name == "matrixTick" && matrixTick > 0 { matrixVisible = false }
+}
+
+ScrollView {
+    if data.ready {
+        VStack(spacing: 0) {
+            QrLoginCard(image: imageName(), cycle: qrLoad.loadingCycle, revealed: revealed, matrix: matrixVisible, loading: loading(), title: l10n("Login.QR.Title"), steps: [l10n("Login.QR1.Help1"), l10n("Login.QR2.Help2"), l10n("Login.QR1.Help3")])
+            if waiting() != "" {
+                Label(text: waiting(), role: "authInfo").textAlign(.center).margin(top: 16).id("connection")
+            }
+            TextButtonFrame(title: l10n("Login.QR.Cancel")) {
+                Label(text: l10n("Login.QR.Cancel"), role: "authAction").lineLimit(1).textAlign(.center)
+            }.spacing(0).pressScale(1.03).pressOpacity(1).margin(top: 20).id("cancel")
+                .accessibility(l10n("Login.QR.Cancel"), role: "button")
+                .onTap { auth.cancelQr() }
+            TextButtonFrame(title: l10n("Auth.LoginWithPasskey")) {
+                Label(text: l10n("Auth.LoginWithPasskey"), role: "authAction").lineLimit(1).textAlign(.center)
+            }.spacing(0).pressScale(1.03).pressOpacity(1).margin(top: 10).id("passkey")
+                .opacity(data.passkeyAvailable ? 1 : 0).disabled(!data.passkeyAvailable)
+                .accessibility(l10n("Auth.LoginWithPasskey"), role: data.passkeyAvailable ? "button" : "none")
+                .onTap { if data.passkeyAvailable { auth.passkey() } }
+        }.justify(.center).pixelCenter("round").fillWidth().fillHeight()
+    }
+}.fillWidth().fillHeight().elastic("none").id("qr-scroll")

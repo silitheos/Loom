@@ -1,0 +1,146 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "audioPlaylist.tracks",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Streams the displayed queue window, with mode (chat, own, or profile), profile title, initial anchor id, reorder capability, earlier and later history availability, and items containing track id, saved music id, title, artist, duration in seconds, byte size, music and artwork flags and message index fields."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "audioPlaylist.savedIds",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Watches the active account's saved music ids as decimal strings, so the current song and track menus follow server changes."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlaylist.play",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "track",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "track"
+      ],
+      "summary" : "Plays the track with this id from a profile queue, or pauses it when it is already playing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlaylist.searchArtist",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "artist",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "artist"
+      ],
+      "summary" : "Prefills the active player's account-wide search with this artist's name and focuses it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlaylist.page",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "direction",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "direction"
+      ],
+      "summary" : "Requests the next anchored chat history window toward top (newer) or bottom (earlier). For a profile, bottom requests more saved music."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlaylist.setSaved",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "add",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "fromRow",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "add",
+        "fromRow"
+      ],
+      "summary" : "Adds or removes a song from the active user's profile. A row supplies its message id and uses the file in that row. The current-track affordance supplies the current saved music id and uses its original media reference."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlaylist.sendToSelf",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "track",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "track"
+      ],
+      "summary" : "Enqueues a copy of the audio file in the selected playlist row in the active account's Saved Messages."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "audioPlaylist.move",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "track",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "after",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "track",
+        "after"
+      ],
+      "summary" : "Moves one track in the active user's own profile playlist after the given track id, or to the start when after is nil."
+    }
+  ],
+  "name" : "audioPlaylist",
+  "summary" : "The audio queue sheet opened from the inline player or from music on a Telegram profile. Its library belongs to the open sheet and uses the queue and account that opened it."
+}

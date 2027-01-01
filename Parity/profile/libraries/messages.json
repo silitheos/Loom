@@ -1,0 +1,978 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.prepareDraft",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Snapshots the attached draft and sends (snapshotId, kind) to the event. The kind requests direct delivery, confirmation, deletion or an empty-draft alert."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.commitDraft",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "snapshotId",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "snapshotId",
+        "mode"
+      ],
+      "summary" : "Submits a prepared draft once, using direct, secretFallback or stripFormatting. The attached composer retains scheduling and paid confirmation."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.mediaInfo",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "The bound attachment's audio flags, message direction, authorship and playback permission."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.mediaExists",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Whether the message attached to this player still exists, including local messages."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.consumeMedia",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Marks only the attached message as consumed if playback is authorized."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.moderate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "selection",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "selection"
+      ],
+      "summary" : "Apply a confirmed moderation selection to the current screen's messages and authors. Sends applied with applied, cancelled or blocked."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.composeRich",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "edited",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "request",
+        "edited"
+      ],
+      "summary" : "Generate a rich message for a request with id and prompt. A nil request cancels generation. The result contains id and hasPage or an error code. The native preview belongs to the requesting screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.moderationChats",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Watch the selected participant's linked community permissions, joined chats, creator chats and member counts."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.moderation",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Read the current selection's message count, authors, group title and moderation permissions."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.attachmentDraft",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: live composer state for the open attachment composer. Publishes ready (false until initial options and media prepare), isAppFile, acceptsMoreMedia (false once sent or while an app file that is neither animated nor a video is open, so a drag adds nothing), mode (\"media\", \"file\" or \"archive\"), isCollage, sort (\"down\" or \"up\"), payAmount (integer Stars or nil), canMedia, mediaOnlyOptions, urlsCanCollage, spoilerEligibleCount, spoilerHiddenCount, totalCount, mediaCount, firstCanHaveCaption, firstIsVideo, firstHasVideoCover, firstIsImage, chatComposer, hasPeer, isSecretChat, isChannel, isUserPeer, paidMediaAllowed, isPreparing, canCancelRender, pendingRenderSend, captionLength, hasChanges, composerHeight (points, 40...180), isPremium, captionLimitDefault and captionLimitPremium (UTF-16 caption limits for free and Premium accounts), peerTitle (the chat title, \"\" without a peer), paidMessageStarsPerItem, effectId (custom emoji file id string or \"\"), sendMode (\"normal\", \"scheduled\" or \"disabled\"), slowModeLocked, slowModeActive, isNormalState, isSelfChat, canScheduleWhenOnline, historyOrThread, rows (list of records id, key, height, album, canHaveCaption) and empty (true after the last attachment is removed)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.prepareAttachments",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "First step of every send: checks that the preview still belongs to the chat that opened it, queues the send while an edit is rendering or attachments change, and runs any pre-send AI caption rewrite with glow. Replies `on <event>(status, detail)` with \"ready\" (validate and call app.send), \"resend\" (a queued render or caption rewrite finished: call messages.prepareAttachments again with the same arguments) or \"sourceInvalid\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.sendAttachments",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "silent",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "schedule",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "spoiler",
+          "nullable" : true,
+          "type" : "bool"
+        },
+        {
+          "name" : "via",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "silent",
+        "schedule",
+        "spoiler",
+        "via"
+      ],
+      "summary" : "Commits a send that passed messages.prepareAttachments and the screen's checks: opens the schedule date picker when schedule is \"pick\" or schedules when online for \"online\", checks slow mode, archive readiness and peer media permissions (shaking offending rows or caption), confirms paid-message Stars when required, launches the send flight animation and enqueues the messages. Replies `on <event>(status, detail)` with status \"sent\", \"confirmPayment\" (detail is a record of messages, the message count, and stars, the total price; answer with app.confirmPayment), \"permissionError\" (detail is the notice text), \"boostNeeded\" (detail is the required boost count), \"archiveFailed\", \"archiveTooLarge\", \"sourceInvalid\" or \"blocked\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "messages.setSponsoredEnabled",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "summary" : "Sets the account preference for sponsored messages; resolves to nil once saved and fails when the server refuses it."
+    },
+    {
+      "access" : "app",
+      "kind" : "pure",
+      "name" : "messages.linkAddress",
+      "optional" : 0,
+      "parameters" : [
+        "address"
+      ],
+      "summary" : "Normalize an HTTP, HTTPS or TON Site link or return an empty string for an invalid address."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.linkPreview",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "url"
+      ],
+      "summary" : "Resolved webpage with a revision and optional preview. Updates when the thumbnail arrives. A new URL cancels the old request."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.game",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "source",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "source"
+      ],
+      "summary" : "Game attached to the current message, including a story or invoice attachment. Returns ready, shareUser, gameName and linkPrefix."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.authorizeLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "source",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "source",
+        "request"
+      ],
+      "summary" : "Resolve a one-use login request issued by the active browser document. The URL, page origin and login confirmation stay bound to that document."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.shareGameScore",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "source",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "source"
+      ],
+      "summary" : "Choose recipients and forward the active game message with the player's score and original thread."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.audioTracks",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "source",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "source"
+      ],
+      "summary" : "Active music collection. Saved profile audio, savedLoading and shared tracks from visible chats. Each track supplies a scoped id, title, performer, filename, byte size, duration, resource and optional artwork resource."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.searchAudio",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "source",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "source",
+        "query"
+      ],
+      "summary" : "Search visible music and configured inline audio results. Returns query, tracks (null while waiting) and the count of chat matches before global tracks."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.loadAudio",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "source",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "searching",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "section",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "source",
+        "searching",
+        "section"
+      ],
+      "summary" : "Request the next music page for saved or shared audio, or chats or global results when searching. Pass nil for both sections."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.pollAttachments",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Media by draft slot (description, solution or option id). Each record contains isSticker, isVideo, isFile, isLocation, hasFilePreview, hasThumbnail, the image or registered sticker resource name, uploading and progress (0...1)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.removePollMedia",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "slot",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "slot"
+      ],
+      "summary" : "Cancels any preparation or upload in progress for slot and removes its attached media from messages.pollAttachments."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.rewritePoll",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "draft",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "draft"
+      ],
+      "summary" : "Runs any configured pre-send AI rewrite on draft with glow on the question card. Answers with rewriteFinished(replacement) with [\"question\": text, \"options\": [text]] when rewritten, or nil when unchanged or unavailable."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.sendPoll",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "draft",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "draft"
+      ],
+      "summary" : "Sends a new poll or quiz built from draft (question, questionEntities, description, descriptionEntities, options, mode, isAnonymous, explanation, explanationEntities, allowAddingOptions, allowRevoting, shuffleOptions, limitDuration, deadlineTimeout, deadlineDate, hideResults, restrictToSubscribers, limitByCountry, countries) together with the media stored in this session. Sanitizes non-premium custom emoji, delivers the poll to the chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.addPollOption",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "option",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "option"
+      ],
+      "summary" : "Builds a poll option from option (id, text, entities) and any media attached to option.id, sanitizing non-premium custom emoji, and appends it to the open poll message that opened this modal."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.cancelPollRewrite",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels any in-flight pre-send AI rewrite and dismisses its glow effect. Call before showing the discard confirmation or closing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.uploadPollMedia",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "slot",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "slot"
+      ],
+      "summary" : "Uploads the prepared local media in this draft slot. Progress and completion update messages.pollAttachments."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.pollVoters",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "summary" : "Live poll question, copy permission and voter pages keyed by option id. Each page includes count, loaded, loading, canLoadMore and voters with id, name, date and trust flags."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.loadPollVoters",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "option",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id",
+        "option"
+      ],
+      "summary" : "Loads the next voter page for an option of an observed poll."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.copyPollText",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id",
+        "field"
+      ],
+      "summary" : "Copies the observed poll question or option with its custom emoji if copying is allowed. Pass question or the option id."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.pollTimeline",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "summary" : "Live poll vote statistics for a cloud message. Returns graphState (nil, onDemand or available) and chart, or nil in a hidden chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.loadPollTimeline",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "summary" : "Load an on-demand vote graph while subscribed to messages.pollTimeline."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.history",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "cursor",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "limit",
+        "cursor"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: a live page of cloud messages, newest first, as {items, nextCursor}. Each item has the messages.get fields. Pass nextCursor for older messages. Limit defaults to 50 and is capped at 200. Hidden chats return nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state message = nil from messages.get(peerId, messageId)"
+      ],
+      "kind" : "source",
+      "name" : "messages.get",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the message with this id in the chat with this packed decimal peer id as {id, peerId, authorId, date, editDate, text, entities, factCheck, outgoing, media, replyTo, forwarded, views}: date and editDate are Unix times (editDate 0 when never edited), entities are the text's formatting records {type, offset, length, …} in UTF-16 units as rich inputs take them, factCheck is {text, entities} once the message has a loaded fact check and nil otherwise, authorId is empty for anonymous channel posts, media is \"\" or one of photo, video, gif, sticker, voice, audio, file, poll, location, contact, story, gift, other, replyTo is the replied message id or 0, views is nil outside channels. Nil until the message is known locally. A peer in a hidden chat reads as nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "messages.setFactCheck(peerId, id, text, entities)"
+      ],
+      "kind" : "action",
+      "name" : "messages.setFactCheck",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id",
+        "text",
+        "entities"
+      ],
+      "summary" : "Saves the fact check of a channel post without waiting, as the async form does (see its summary)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await messages.setFactCheck(peerId, id, text, entities)"
+      ],
+      "kind" : "async",
+      "name" : "messages.setFactCheck",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id",
+        "text",
+        "entities"
+      ],
+      "returnType" : "any",
+      "summary" : "Saves text (1 to 4096 bytes) with its rich-input entities as the fact check of the cloud message id in the chat with this packed decimal peer id; resolves to nil, or fails with invalid, hidden or failed."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "messages.removeFactCheck(peerId, id)"
+      ],
+      "kind" : "action",
+      "name" : "messages.removeFactCheck",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "summary" : "Removes the fact check of a channel post without waiting, as the async form does."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await messages.removeFactCheck(peerId, id)"
+      ],
+      "kind" : "async",
+      "name" : "messages.removeFactCheck",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "returnType" : "any",
+      "summary" : "Removes the fact check of the cloud message id in the chat with this packed decimal peer id; resolves to nil, or fails with invalid, hidden or failed."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.paidReactions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "sensitive" : "money",
+      "summary" : "Watches the opening message or live stream snapshot. Returns the target and own peer, and leaders with peer, amount, mine and anonymous fields."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.sendPaidReaction",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "amount",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "identity",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "origin",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "amount",
+        "identity",
+        "origin"
+      ],
+      "sensitive" : "money",
+      "summary" : "Sends Stars once to the bound message or live stream as the given peer, or anonymously with nil. Origin identifies the element for the send animation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "messages.setPaidReactionPrivacy",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "identity",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "identity"
+      ],
+      "sensitive" : "money",
+      "summary" : "Changes the bound message's paid reaction identity to the current account, a channel or nil for anonymous. Live streams are unaffected."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state receipt = nil from messages.receipt(peerId, 42)"
+      ],
+      "kind" : "source",
+      "name" : "messages.receipt",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Payment receipt for a cloud message. Returns botTitle, currency, prices, shipping, tip, credentialsTitle, requested fields and customer info, or only failed when the server refuses."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "messages.calendar",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "month",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "month"
+      ],
+      "returnType" : "record",
+      "summary" : "Chat media calendar previews for month (Unix seconds) and whether peerId supports date-range clearing: {canSelect, previews}."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "messages.prepareCalendarClear",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "start",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "end",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "start",
+        "end"
+      ],
+      "returnType" : "record",
+      "summary" : "Validates the local date range [start, end] for peerId and returns deletion confirmation details {scope, days, peerName?, canDeleteForAllMembers?} or nil."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "messages.clearCalendarRange",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "start",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "end",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "everyone",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "start",
+        "end",
+        "everyone"
+      ],
+      "returnType" : "record",
+      "summary" : "Deletes messages in [start, end] for peerId and resolves to {outcome, count} (both, local, messages or empty)."
+    }
+  ],
+  "name" : "messages",
+  "summary" : "Messages of the current account read by id, and the fact check app-shipped screens edit."
+}

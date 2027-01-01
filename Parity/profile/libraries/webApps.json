@@ -1,0 +1,57 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "webApps.page",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Live Mini App controls, progress, caption, buttons, and presentation for an open page."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "webApps.tabs",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Live tab records including page metadata and loading state. Web view credentials and keep-alive handles stay in the browser session."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "webApps.findResult",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Live status, match count and selection for page search."
+    }
+  ],
+  "name" : "webApps",
+  "summary" : "Browser tabs, page search and Mini App page state scoped to the open screen."
+}

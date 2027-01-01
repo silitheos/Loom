@@ -1,0 +1,144 @@
+test "Close restores the composer for an unchanged paste and keeps subsequent edits" {
+    handle("closeRequested", args: [true])
+    expectCall("ui.publish", args: ["discard"], count: 1)
+    expectCall("ui.publish", args: ["cancel"], count: 0)
+    handle("closeRequested", args: [false])
+    expectCall("ui.publish", args: ["cancel"], count: 1)
+}
+
+test "Close asks before it drops a changed message" {
+    set(isEditing: true)
+    handle("closeRequested", args: [true])
+    expectCall("ui.publish", args: ["discard"], count: 1)
+    handle("closeRequested", args: [false])
+    expectCall("ui.confirm", count: 1)
+    expectCall("ui.publish", args: ["cancel"], count: 0)
+}
+
+test "toolbar routes each icon and Return to the editor" {
+    tap("ai")
+    expectCall("ui.publish", args: ["ai"], count: 1)
+    tap("format")
+    tap("list")
+    tap("quote")
+    tap("table")
+    tap("attach")
+    expectCall("ui.publish", args: ["format"])
+    expectCall("ui.publish", args: ["list"])
+    expectCall("ui.publish", args: ["quote"])
+    expectCall("ui.publish", args: ["table"])
+    expectCall("ui.publish", args: ["attach"])
+    tap("link")
+    tap("emoji")
+    expectCall("ui.publish", args: ["link"], count: 1)
+    expectCall("ui.publish", args: ["emoji"])
+    key("return")
+    expectCall("ui.publish", args: ["return"], count: 1)
+    tap("send")
+    expectCall("messages.prepareDraft", args: ["sendReady"])
+    tap("close")
+    expectCall("ui.publish", args: ["close"])
+}
+
+test "premium badges keep the toolbar hit targets" {
+    set(isPremium: false)
+    expect(element("ai").frame.width == 30 && element("ai").frame.height == 30)
+    tap("ai", x: 26, y: 26)
+    expectCall("ui.alert", count: 1)
+    expectCall("ui.publish", args: ["ai"], count: 0)
+    tap("list", x: 26, y: 26)
+    tap("table", x: 26, y: 26)
+    expectCall("ui.publish", args: ["list"])
+    expectCall("ui.publish", args: ["table"])
+    set(isSecretChat: true)
+    expect(!element("ai").exists && !element("attach").exists)
+    tap("quote")
+    expectCall("ui.publish", args: ["quote"])
+}
+
+test "locked send keeps its action and context menu" {
+    set(status: ["needsPremium": true, "contentHeight": 300])
+    tap("send", x: 8, y: 30)
+    expectCall("messages.prepareDraft", args: ["sendReady"])
+    menu("send")
+    expectCall("ui.publish", args: ["sendMenu"])
+}
+
+test "a direct draft commits its own snapshot" {
+    handle("sendReady", args: [7, "direct"])
+    expectCall("messages.commitDraft", args: [7, "direct"], count: 1)
+}
+
+test "a secret draft waits for confirmation and uses the fallback once" {
+    handle("sendReady", args: [8, "secretFallback"])
+    expectCall("messages.commitDraft", count: 0)
+    handle("confirmSecretSend")
+    handle("confirmSecretSend")
+    expectCall("messages.commitDraft", args: [8, "secretFallback"], count: 1)
+}
+
+test "a draft with restricted formatting only strips it after confirmation" {
+    handle("sendReady", args: [9, "needsPremium"])
+    expectCall("messages.commitDraft", count: 0)
+    handle("confirmPremiumSend", args: [true])
+    expectCall("messages.commitDraft", args: [9, "stripFormatting"], count: 1)
+}
+
+test "Closing while composing lets the input handle Escape before confirming discard" {
+    set(status: ["needsPremium": true, "contentHeight": 300])
+    handle("close")
+    expectCall("ui.publish", args: ["close"])
+    expectCall("ui.confirm", count: 0)
+    handle("closeRequested", args: [false])
+    expectCall("ui.confirm", count: 1)
+    handle("confirmDiscard")
+    expectCall("ui.publish", args: ["discard"])
+}
+
+test "Close and Send stay on screen when the formatting controls need their own row" {
+    scenario("narrow")
+    expect(element("close").frame.x >= 0)
+    expect(element("send").frame.x + element("send").frame.width <= 300)
+    expect(abs(element("close").frame.y - element("send").frame.y) <= 5)
+    expect(element("format").frame.y > element("send").frame.y + element("send").frame.height)
+    tap("send")
+    expectCall("messages.prepareDraft", args: ["sendReady"], count: 1)
+    tap("close")
+    expectCall("ui.publish", args: ["close"], count: 1)
+}
+
+test "Every formatting control stays reachable in a very narrow editor" {
+    scenario("very-narrow")
+    expect(element("format").frame.x >= 0 && element("format").frame.x + element("format").frame.width <= 160)
+    tap("format")
+    expectCall("ui.publish", args: ["format"], count: 1)
+    expect(element("list").frame.x >= 0 && element("list").frame.x + element("list").frame.width <= 160)
+    tap("list")
+    expectCall("ui.publish", args: ["list"], count: 1)
+    expect(element("quote").frame.x >= 0 && element("quote").frame.x + element("quote").frame.width <= 160)
+    tap("quote")
+    expectCall("ui.publish", args: ["quote"], count: 1)
+    expect(element("table").frame.x >= 0 && element("table").frame.x + element("table").frame.width <= 160)
+    tap("table")
+    expectCall("ui.publish", args: ["table"], count: 1)
+    expect(element("attach").frame.x >= 0 && element("attach").frame.x + element("attach").frame.width <= 160)
+    tap("attach")
+    expectCall("ui.publish", args: ["attach"], count: 1)
+    expect(element("link").frame.x >= 0 && element("link").frame.x + element("link").frame.width <= 160)
+    tap("link")
+    expectCall("ui.publish", args: ["link"], count: 1)
+    expect(element("emoji").exists)
+    expect(element("emoji").frame.x >= 0 && element("emoji").frame.x + element("emoji").frame.width <= 160)
+    tap("emoji")
+    expectCall("ui.publish", args: ["emoji"], count: 1)
+    expect(element("emoji").frame.y > element("format").frame.y)
+    expect(element("editor").frame.y > element("emoji").frame.y + element("emoji").frame.height)
+}
+
+test "The premium notice and canvas clear the last toolbar row" {
+    scenario("narrow")
+    expect(element("emoji").frame.x + element("emoji").frame.width <= 300)
+    expect(element("premiumToast").exists)
+    expect(element("premiumToast").frame.y > element("emoji").frame.y + element("emoji").frame.height)
+    expect(element("editor").frame.y >= element("premiumToast").frame.y + element("premiumToast").frame.height)
+}

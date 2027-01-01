@@ -1,0 +1,244 @@
+import "./chat.video_message.layout.loom"
+import text
+import "./chat.history.media-format.loom"
+import "./chat.history.drawn.visual.loom"
+import "./chat.history.drawn.interaction.loom"
+import "./chat.history.drawn.chrome.loom"
+import "./chat.history.drawn.markup.loom"
+import "./chat.history.drawn.hosttext.loom"
+import sizes from "telegram:sizes"
+import timer from "telegram:timer"
+
+func audioRunning(playback) = playback.state == "playing" && playback.duration > 0 && playback.at != nil
+
+func audioTimeline(p, voice) {
+    let rate = p.rate ?? 1
+    let running = audioRunning(p) && p.since != nil && rate > 0
+    let shift = voice ? 0.5 : 0
+    let steps = running && p.duration <= 60 ? range(ceil(p.duration + shift)) : []
+    return !running ? nil : ["since": p.since - p.time / rate, "duration": p.duration / rate, "loop": p.loop == true,
+        "labels": map(steps, second => timer.clock(second)), "times": map(steps, second => max(0, second - shift) / p.duration)]
+}
+
+func audioNeedsSeconds(p, reduced) = audioRunning(p) && (reduced || p.since == nil || p.duration > 60)
+
+func audioPosition(playback, now) {
+    let played = playback.time + max(0, now - playback.at) * (playback.rate ?? 1)
+    let current = playback.loop ? played % playback.duration : min(played, playback.duration)
+    return audioRunning(playback) ? [...playback, "time": current, "progress": current / playback.duration, "since": playback.since == nil ? nil : playback.since + (current - playback.time) / max(0.01, playback.rate ?? 1)] : playback
+}
+
+func audioTransferring(state) = state == "fetching" || state == "paused"
+
+func audioTransfer(facts, state, minimum) {
+    let progress = facts.progress ?? 0
+    let complete = progress == 1 && facts.grouped && (facts.sending || facts.unsent)
+    return audioTransferring(state) ? [complete ? "success" : "fetching", max(progress, minimum)] :
+        [state == "remote" ? "remote" : "icon", 0]
+}
+
+func audioWaveState(playback) {
+    let active = playback.state == "playing" || playback.state == "paused" || playback.state == "fetching"
+    let width = active ? floor(playback.width * playback.progress * playback.scale) / playback.scale : playback.width
+    return ["cur": active || !playback.consumed, "w": width]
+}
+
+func audioVoicePresentation(a, v) {
+    let f = v.transfer
+    let fallback = !f.failed && (f.sending || f.unsent) ? "fetching" : "local"
+    let radial = audioTransfer(f, f.state == "unknown" ? fallback : f.state, 0)
+    let playback = v.playback
+    let playing = playback.state == "playing"
+    let hasTime = playing || playback.state == "paused"
+    let wave = audioWaveState(playback)
+    return playback == nil ? v :
+        [...v, "st": radial[0], "p": radial[1], "ic": playing ? a.pause : a.play, "io": playing ? 0 : 1,
+            "cur": wave.cur, "w": wave.w, "timeline": audioTimeline(playback, true), "d": hasTime ? timer.clock(round(playback.time)) : nil]
+}
+
+func audioMusicPresentation(v) {
+    let f = v.transfer
+    let show = audioTransferring(f.state) && (!v.bars || (f.unsent && !f.failed))
+    let radial = audioTransfer(f, f.state, 0)
+    return show ? [...v, "prog": true, "st": radial[0], "p": radial[1]] : v
+}
+
+func audioFileTransferText(f, size) {
+    let progress = f.progress ?? 0
+    return f.unsent && !f.failed ? l10n("Messages.File.State.FetchingOut_2", str(floor(audioSingle(progress * 100))) + "%")
+        : sizes.precise(floor(audioSingle(audioSingle(size) * progress))) + " / " + sizes.text(size)
+}
+
+func audioFileArchiveText(f, archive) =
+    archive == nil ? nil
+        : archive.state == "progress" ? (f.state != "fetching" ? nil : archive.progress == 0 ? l10n("Message.Status.ArchivePreparing")
+            : l10n("Message.Status.Archiving1", str(floor(archive.progress * 100)) + "%"))
+        : archive.state == "none" || archive.state == "waiting" ? l10n("Message.Status.ArchivePreparing") : nil
+
+func audioFileStateText(f, archive, size) =
+    audioTransferring(f.state) ? audioFileTransferText(f, size) : f.state == "local" && archive != nil ? l10n("Message.Status.Archived") : nil
+
+func audioFilePresentation(a, v) {
+    let f = v.transfer
+    let radial = audioTransfer(f, f.state, a.thumb ? 0 : 0.1)
+    let archived = f == nil || v.archive == nil ? nil : audioFileArchiveText(f, v.archive)
+    let text = archived != nil ? archived : f == nil || (v.archive == nil && !audioTransferring(f.state)) ? nil : audioFileStateText(f, v.archive, v.size)
+    let archiving = archived != nil && v.archive.state == "progress"
+    let action = text != nil ? "text" : f.state == "local" ? "finder" : "download"
+    return f == nil ? v : a.thumb ?
+        ["tst": f.state == "local" ? nil : radial[0], "tp": radial[1], "a": action, "at": text] :
+        ["ic": v.ic, "st": radial[0], "p": archiving ? 0.1 : radial[1], "a": action, "at": text]
+}
+
+func audioRoundIdle(v) = v.playback == nil && v.completeAt == nil && (v.transfer.state == "unknown" || (v.transfer.state == "local" && !v.spoiler))
+
+func audioRoundPresentation(v) = v.duration == nil ? v : audioRoundIdle(v) ? ["d": timer.clock(round(v.duration)), "mute": true, "unread": !v.consumed] : audioRoundState(v)
+
+func audioRoundState(v) {
+    let f = v.transfer
+    let playback = v.playback
+    let completing = f.state == "local" && v.completeAt != nil
+    let shown = !completing && f != nil && f.state != "unknown" && !(f.state == "local" && !v.spoiler)
+    let status = completing ? "fetching" : !shown ? nil : audioTransferring(f.state) ? "fetching" : f.state == "local" ? "play" : "remote"
+    let playing = playback.state == "playing"
+    let active = playing || playback.state == "paused"
+    let seconds = active ? playback.time : v.duration
+    return ["st": status, "p": completing ? 1 : status == "fetching" ? f.progress : nil, "completeAt": completing ? v.completeAt : nil,
+        "badge": shown && v.spoiler && v.cloud, "ring": active ? playback.progress : nil, "ringForce": playback.state == "paused", "timeline": audioTimeline(playback, false),
+        "d": timer.clock(seconds < 0 ? ceil(seconds) : floor(seconds)), "mute": !playing, "unread": !v.consumed]
+}
+
+func transcribeTitle(tc) = tc.state == "collapsed" ? l10n("Chat.Voice.ShowTranscript")
+    : startsWith(tc.state ?? "", "expanded") ? l10n("VoiceOver.Common.Collapse") + " — " + l10n("AIAssistant.BuiltInCard.Transcript")
+    : l10n("ChatRecorder.OverlayWindow.ConvertToText")
+
+func transcribeValue(tc) = tc.pending ? l10n("VoiceOver.Common.Loading") : tc.state == "locked" ? l10n("VoiceOver.Common.Locked") : ""
+
+func namedTranscribe(a) = a.tc ? [...a, "tc": [...a.tc, "label": transcribeTitle(a.tc), "value": transcribeValue(a.tc)]] : a
+
+func transcriptActions(a) = a == nil || !a.tc ? []
+    : (a.transcript.preview ? [["title": l10n("Chat.Voice.ShowTranscript"), "audio": a.id, "part": "expandTranscript"]] : [])
+    + (a.tc.state == "possiblePending" ? [] : [["title": transcribeTitle(a.tc) + (a.tc.state == "locked" ? ", " + transcribeValue(a.tc) : ""), "audio": a.id, "part": "transcribe"]])
+
+func transcriptSpoken(b) = b.audio == nil || !b.audio.tc ? "" : join(filter([
+    join(map(filter(b.texts ?? [], p => p.k == "tr"), p => join(map(p.s ?? [], span => span.text ?? ""), "")), "\n"),
+    b.audio.tc.pending ? l10n("ChatRecorder.OverlayWindow.ConvertToText") + ", " + transcribeValue(b.audio.tc) : ""
+], part => part != ""), "\n")
+
+component AudioVoice(a, live, m = null, fl = nil, ft = false) {
+    let v = audioVoicePresentation(a, live)
+    VoiceMessage(a: a.tc ? [...namedTranscribe(a), "ch": a.bs ?? 40] : a, m: m, v: fl || ft ? voiceFlight(v, fl, ft) : v)
+}
+
+func voiceFlight(v, fl, ft) = [...v, "fl": fl, "ft": ft && v.transfer.unsent && !v.transfer.failed, "rv": fl ? fl.since : v.rv]
+
+component AudioMusic(a, live) {
+    let v = audioMusicPresentation(live)
+    MusicFile(a: a, v: v)
+}
+
+component AudioFile(a, live) {
+    let v = audioFilePresentation(a, live)
+    DocumentFile(a: a, v: v)
+        .onTap { emit("chatAudio", a.id, "thumb") }.id("document.\(a.id)")
+}
+
+component AudioRound(a, live, ins = 0, m = null) {
+    let v = audioRoundPresentation(live)
+    let frame = videoMessageFrameAt(a.layout, live.eventIndex)
+    RoundVideoPlayer(a: namedTranscribe(a), v: frame == nil ? v : [...v, "frame": frame], ins: ins, m: m)
+}
+
+component AudioSlot(a, v) {
+    if a.kind == "voice" {
+        AudioVoice(a: a, live: v)
+    } else if a.kind == "music" {
+        AudioMusic(a: a, live: v)
+    } else if a.kind == "file" {
+        AudioFile(a: a, live: v)
+    }
+}
+
+func transcriptChipWidth(title, width) = min(width, ceil(text.measure(title, ["size": 13, "weight": "medium"])[0]) + 47)
+
+component VoiceTranscript(p, a, motion = nil) {
+    let panel = a.transcript ?? ["w": a.cw, "h": 0, "textH": 0, "preview": false]
+    let title = l10n("Chat.Voice.ShowTranscript")
+    let pill = panel.preview ? ["title": title, "width": transcriptChipWidth(title, panel.w), "ink": a.tc.pc, "background": a.tc.c] : nil
+    ZStack(alignment: .topLeading) {
+        TranscriptText(p: ["s": p.s ?? [], "sh": p.sh, "x": a.cx, "y": a.cy + a.bs + 5, "panel": panel, "pill": pill], motion: motion)
+        if panel.preview {
+            HitArea(width: panel.w, height: panel.h)
+                .offset(x: a.cx, y: a.cy + a.bs + 5).id("transcript.expand." + a.id).accessibility(role: "button", label: title)
+                .onTap { emit("chatAudio", a.id, "expandTranscript") }
+        }
+    }.frame(width: a.cx + panel.w, height: a.cy + a.bs + 5 + panel.h)
+}
+
+func audioRowStatus(a, generation, row, published, now) {
+    let patch = row[a.id]
+    let status = patch && patch.g == generation ? patch : published && published.g == generation ? published : a.l
+    return now != nil && audioRunning(status.playback) ? [...status, "playback": audioPosition(status.playback, now)] : status
+}
+
+func audioProgressing(a, row, all, reduced) = a.kind == "group" ?
+    any(a.slots, slot => audioNeedsSeconds(audioRowStatus(slot, a.g, row, all[slot.id], nil).playback, reduced)) :
+    audioNeedsSeconds(audioRowStatus(a, a.g, row, all[a.id], nil).playback, reduced)
+
+component AudioRow(b, s, row = nil, now = nil, all = nil, x = nil, hovered = false, ins = 0, upd = null, fl = nil, ft = false) {
+    let transcriptMotion = b.audio.tc ? upd : nil
+    ZStack(alignment: .topLeading) {
+        if b.bubble {
+            BubblePaint(b: b.audio.tc ? [...b.bubble, "direct": false] : b.bubble, m: transcriptMotion, selected: x && x.ck && x.ck.s == true)
+        }
+        if b.audio.kind == "voice" {
+            AudioVoice(a: b.audio, live: audioRowStatus(b.audio, b.audio.g, row, s, now), m: transcriptMotion, fl: fl, ft: ft)
+        } else if b.audio.kind == "music" {
+            AudioMusic(a: b.audio, live: audioRowStatus(b.audio, b.audio.g, row, s, now))
+        } else if b.audio.kind == "file" {
+            AudioFile(a: b.audio, live: audioRowStatus(b.audio, b.audio.g, row, s, now))
+        } else if b.audio.kind == "round" {
+            AudioRound(a: b.audio, live: audioRowStatus(b.audio, b.audio.g, row, s, now), ins: ins, m: transcriptMotion)
+        } else if b.audio.kind == "group" {
+            for slot in b.audio.slots key slot.id {
+                AudioSlot(a: slot, v: audioRowStatus(slot, b.audio.g, row, all[slot.id], now))
+            }
+        }
+        for x, pos in b.boxes key pos {
+            ChromeBox(x: x, m: transcriptMotion)
+        }
+        if b.pill {
+            RoundStampPill(p: b.pill, m: transcriptMotion)
+        }
+        if x && (x.qh || x.sp) {
+            DrawnSelection(x: x)
+        }
+        if b.chrome {
+            for m in b.chrome.um key m.n {
+                MessageMark(m: m, motion: transcriptMotion)
+            }
+        }
+        let voicePanel = b.audio.kind == "voice" && b.audio.tc
+        if voicePanel {
+            VoiceTranscript(p: first(filter(b.texts, p => p.k == "tr")), a: b.audio, motion: transcriptMotion)
+        }
+        for p in (voicePanel ? filter(b.texts, p => p.k != "tr") : b.texts) key p.k {
+            if p.f.h {
+                HostTextBlock(s: p.s, x: p.x, y: p.y, f: p.f, m: transcriptMotion)
+            } else {
+                TranscriptText(p: p, motion: transcriptMotion)
+            }
+        }
+        content
+        for m in b.marks key m.n {
+            MessageMark(m: m, motion: transcriptMotion)
+        }
+        for m in b.media key m.s {
+            Media(m.s).frame(width: m.w, height: m.h).offset(x: m.x, y: m.y)
+        }
+        if b.chrome {
+            DrawnRowChrome(c: b.chrome, hovered: hovered, ins: ins, upd: transcriptMotion)
+        }
+        RichMarkupKeyboard(buttons: b.audio.mk, titles: b.audio.mkt)
+    }
+}

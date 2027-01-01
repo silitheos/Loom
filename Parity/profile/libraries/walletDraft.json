@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletSendSession",
+  "functions" : [
+
+  ],
+  "name" : "walletDraft",
+  "summary" : "The draft of a Gram transfer."
+}

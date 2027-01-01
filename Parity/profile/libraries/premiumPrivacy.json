@@ -1,0 +1,31 @@
+{
+  "binding" : "PremiumUI.PremiumPrivacy",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "premiumPrivacy.update",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "readTime",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "readTime",
+        "peerId"
+      ],
+      "returnType" : "bool?",
+      "summary" : "Shares the user's read time when readTime is true. Otherwise shows Last Seen to everybody but the people under Never Share With, from which peerId is removed. Resolves once the server has it: true if peerId was on that list, nil if the change was not saved."
+    }
+  ],
+  "name" : "premiumPrivacy",
+  "summary" : "Last Seen and read time privacy changes from the Premium privacy upsell."
+}

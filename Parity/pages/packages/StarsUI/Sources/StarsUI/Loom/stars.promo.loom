@@ -1,0 +1,51 @@
+meta presentation = "modal"
+meta button = "Fragment.AdsInfo.OK"
+meta width = 370
+meta modalBackground = "card"
+meta analytics = "stars.about"
+requires account
+
+import ui
+import markdown from "telegram:markdown"
+
+on key(name) {
+    if name == "return" { emit("primary") } else { ui.pass() }
+}
+
+on primary() { ui.done() }
+
+component PromoOption(id, icon, title, info, hasLink = false) {
+    HStack(spacing: 0, alignment: .top) {
+        ZStack(alignment: .topLeading) {
+            Picture(name: icon).accessibility(role: "none")
+        }.frame(width: 40)
+        VStack(spacing: 5, alignment: .leading) {
+            Label(text: title, role: .headline)
+            if hasLink {
+                RichLabel(spans: markdown.spans(info, ["link": ["weight": "regular"]]), role: .headline, tone: .secondary).accessibility(role: "")
+                    .selectable().onLink { ui.open("stars.app_examples", [:], "modal") }.id("examples")
+            } else {
+                Label(text: info, role: .primary, tone: .secondary)
+            }
+        }.fillWidth()
+    }.id(id)
+}
+
+InfoSheet(card: true, bottom: 30, blocks: [
+    ["kind": "scene", "gap": sectionGap],
+    ["kind": "heading", "title": l10n("Stars.Promo.Header"), "text": l10n("Stars.Promo.HeaderInfo"), "font": "title2", "split": "\n\n"],
+    ["kind": "promo", "gap": 20]
+]) {
+    slot custom(b) {
+        if b.kind == "scene" {
+            StarsScene(role: "promo", shown: true)
+        } else {
+            VStack(spacing: 20, alignment: .leading) {
+                PromoOption(id: "gifts", icon: "theme:Icon_StarInfo_Gift:text", title: l10n("Stars.Promo.Option1.Title"), info: l10n("Stars.Promo.Option1.Info"))
+                PromoOption(id: "miniApps", icon: "theme:Icon_StarInfo_Bot:text", title: l10n("Stars.Promo.Option2.Title"), info: l10n("Stars.Promo.Option2.Info"), hasLink: true)
+                PromoOption(id: "paidContent", icon: "theme:Icon_StarInfo_Lock:text", title: l10n("Stars.Promo.Option3.Title"), info: l10n("Stars.Promo.Option3.Info"))
+                PromoOption(id: "reactions", icon: "theme:Icon_StarInfo_Cash:text", title: l10n("Stars.Promo.Option4.Title"), info: l10n("Stars.Promo.Option4.Info"))
+            }.padding(h: infoInset).fillWidth()
+        }
+    }
+}

@@ -1,0 +1,61 @@
+test "copy copies the full link and closes" {
+    tap("copy")
+    expectCall("ui.copy", args: ["https://t.me/weatherbot?start=_tgr_abcdef123456", ""], count: 1)
+    expectCall("ui.done", count: 1)
+}
+
+test "the recipient pill opens the menu and a pick connects" {
+    tap("recipient")
+    expectCall("ui.menu", count: 1)
+    handle("recipientPicked", args: ["2002"])
+    expectCall("peers.connectAffiliate", args: ["2002", "501"], count: 1)
+    expect(!state("connecting"))
+    expect(state("link").url == "https://t.me/weatherbot?start=_tgr_news")
+    expect(recipient().id == "2002")
+}
+
+test "The new recipient gets the terms of the returned link" {
+    set(commission: 250, months: 3)
+    handle("recipientPicked", args: ["2002"])
+    expect(recipient().id == "2002")
+    expect(commission == 150 && months == 12)
+}
+
+test "a single recipient has no menu and no participants badge" {
+    scenario("single")
+    expect(!element("participants").exists)
+    expect(element("recipient").exists)
+    handle("openRecipientMenu")
+    expectCall("ui.menu", count: 0)
+}
+
+test "Referral recipient retains the branch name" {
+    set(owner: ["id": "1"], targets: [["id": "1", "title": "International Office East"], ["id": "2", "title": "International Office West"]])
+    expect(targetRow(targets[1]).title == "International Office West")
+}
+
+test "without a link only the close button shows" {
+    scenario("noLink")
+    expect(!element("copy").exists)
+    expect(!element("url").exists)
+    tap("dismiss")
+    expectCall("ui.done", count: 1)
+}
+
+test "the shown link keeps at most 16384 characters" {
+    expect(displayLink("https://t.me/bot?start=x") == "https://t.me/bot?start=x")
+    expect(count(displayLink(padStart("", 17000, "a"))) == 16384)
+}
+
+test "a whole commission has no decimal and a fraction has the mark of the region" {
+    set(commission: 150)
+    expect(commissionText() == "15%")
+    set(commission: 25)
+    expect(commissionText() == formatNumber(2.5) + "%")
+}
+
+test "the number of people who opened a link has its thousands separator" {
+    set(link: ["url": "https://t.me/weatherbot?start=_tgr_x", "participants": 1234])
+    expect(startsWith(element("opened").text, formatNumber(1234) + " users opened"))
+    expect(contains(element("participants").text, formatNumber(1234)))
+}

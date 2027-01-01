@@ -1,0 +1,175 @@
+title "Group.EmojiPack.Title"
+meta host = "ChannelSettingsUI.DiscussionPage"
+meta analytics = "peer_info.emoji_pack"
+meta search = "searching"
+meta rightButton = "searchButton"
+meta priority = "medium"
+
+import searchField from "telegram:searchfield"
+import groupPack from "./channel.grouppack.loom"
+import account
+import navigate
+import stickers
+import ui
+
+state searchButton = ["image": "icon.chatSearch", "label": "VoiceOver.Common.Search"]
+state searching = false
+state query = ""
+state mark = nil
+state input = ""
+state shortName = ""
+state selected = nil
+state applied = nil
+state seeded = false
+state published = nil
+state meUrlPrefix = nil from account.config("me_url_prefix")
+state installed = [] from stickers.packs("emoji")
+state initial = nil from stickers.pack(selected.id ?? "", selected.accessHash ?? "")
+state results = nil from stickers.searchEmojiPacks(searching ? query : "")
+state resolution = nil from stickers.resolve(shortName)
+
+func urlPrefix() = (meUrlPrefix ?? "https://t.me/") + "addemoji/"
+func linkLimit() = utf16(urlPrefix()) + 64
+func searchingPacks() = searching && query != ""
+func searchLoading() = results.query != query
+func linkLoading() = shortName != "" && (resolution.shortName != shortName || resolution.status == "fetching")
+func appliedPack() = applied != nil && applied.id == initial.id ? initial : applied
+func resolvedPack() = resolution.pack != nil && resolution.pack.kind == "emoji" && resolution.pack.stored > 0 ? resolution.pack : nil
+func shownPack() = shortName == "" ? appliedPack() : (linkLoading() ? nil : resolvedPack())
+func listedPack() = linkLoading() ? appliedPack() : shownPack()
+func localPacks() {
+    let listed = listedPack()
+    return listed != nil && !any(installed, pack => pack.id == listed.id) ? [listed] + installed : installed
+}
+func visiblePacks() = searchingPacks() ? results.items : localPacks()
+
+on appear() {
+    if !seeded && selected != nil {
+        seeded = true
+        applied = selected
+        input = applied.shortName ?? ""
+    }
+}
+
+on input(id, text) {
+    if id == "packLink" {
+        let name = groupPack.shortName(text, groupPack.displayPrefix(urlPrefix()))
+        input = name
+        shortName = name == applied.shortName ? "" : name
+    }
+}
+
+on rightButton() {
+    searching = !searching
+    emit("search", "")
+}
+
+on search(text) { if query != text { query = text; mark = nil } }
+
+on key(name, modifiers, repeated) {
+    if name == "search" {
+        emit("rightButton")
+    } else {
+        let ids = searchingPacks() && !searchLoading() ? map(results.items, "id") : []
+        let hit = searchField.pressResult(name, modifiers, repeated, ids, mark, query)
+        if hit == nil {
+            ui.pass()
+        } else if hit.open != nil {
+            emit("open", hit.open)
+        } else if hit.mark != nil {
+            mark = hit.mark
+            ui.revealMinimal(mark.id, hit.edge)
+        }
+    }
+}
+
+on link(url) { navigate.username("stickers") }
+
+on open(id) {
+    if id == "currentPack" && shownPack() != nil {
+        stickers.previewEmojiPack(shownPack().id, shownPack().id == applied.id)
+    } else if any(visiblePacks(), pack => pack.id == id) {
+        stickers.previewEmojiPack(id, id == applied.id)
+    }
+}
+
+on removePack() {
+    if shownPack() != nil && shownPack().id == applied.id {
+        applied = nil
+        published = ["id": ""]
+        ui.publish("")
+    }
+    shortName = ""
+    input = applied.shortName ?? ""
+}
+
+on previewApplied(pack, remove) {
+    applied = remove ? nil : pack
+    input = remove ? "" : pack.shortName
+    shortName = ""
+    searching = false
+    emit("search", "")
+    published = ["id": remove ? "" : pack.id]
+    ui.publish(remove ? "" : pack.shortName)
+}
+
+component PackLink(separator) {
+    ZStack(alignment: .bottomLeading) {
+        InputRow(text: $input, id: "packLink", label: l10n("Group.EmojiPack.Title"), limit: linkLimit(), prefix: urlPrefix())
+        if separator { RowSeparator(inset: 2) }
+    }.fillWidth()
+}
+
+component PackRow(pack, id, checked = false, removable = false, separator = false) {
+    ZStack(alignment: .bottomLeading) {
+        groupPack.PackRow(pack: pack, id: id, emoji: true, checked: checked, removable: removable, separator: separator)
+    }.fillWidth()
+}
+
+component PackList(packs) {
+    groupPack.PackSection {
+        Header(text: l10n("Group.EmojiPack.Header"))
+        let packCount = count(packs)
+        let listedId = listedPack().id
+        List(spacing: 0) {
+            for pack, i in packs key pack.id {
+                let isFirst = packCount <= 1 || i == 0
+                let isLast = packCount <= 1 || i == packCount - 1
+                GroupStickerPackRowFrame(grouped: true, roundTop: isFirst, roundBottom: isLast) {
+                    Surface(role: searchField.marksResult(mark, query, pack.id) ? "selection" : "plain") {
+                        PackRow(pack: pack, id: pack.id, checked: pack.id == listedId, separator: !isLast)
+                    }
+                }
+            }
+        }.frame(height: packCount * 50).padding(h: pageInset).fillWidth()
+    }
+}
+
+FillScreen(bottom: 0) {
+    Spacer().frame(height: searching ? 70 : 20)
+    if !searchingPacks() {
+        groupPack.PackSection {
+            Card(trailing: 0) {
+                PackLink(separator: linkLoading() || shownPack() != nil)
+                if linkLoading() {
+                    LoadingRow(height: 51).id("linkLoading")
+                } else if shownPack() != nil {
+                    PackRow(pack: shownPack(), id: "currentPack", removable: true)
+                } else if shortName != "" {
+                    groupPack.LinkNotFound(headerKey: "GroupStickers.EmptyHeader.Emoji", descKey: "GroupStickers.EmptyDesc.Emoji")
+                }
+            }
+            Footer(text: l10n("Group.EmojiPack.CreateInfo"))
+        }
+    }
+    SectionGap()
+    if searchingPacks() && searchLoading() {
+        LoadingState().id("searchLoading")
+    } else if searchingPacks() && count(results.items) == 0 {
+        SearchEmpty(query: results.query).id("searchEmpty")
+    } else {
+        let packs = visiblePacks()
+        if count(packs) > 0 { PackList(packs: packs) }
+        Spacer().frame(height: sectionGap)
+    }
+}

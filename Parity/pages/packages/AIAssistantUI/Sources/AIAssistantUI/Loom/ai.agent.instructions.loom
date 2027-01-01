@@ -1,0 +1,48 @@
+title "AIAgent.ProfileController.Instructions"
+
+import "./ai.error.loom"
+import ui
+import ai
+meta priority = "medium"
+meta modalBack = "pop"
+
+state agentId = 0
+state name = ""
+state instructions = ""
+state saving = false
+state submitted = nil
+state opened = nil
+state unsaved = false from ui.unsaved(hasDraft())
+
+func hasDraft() = opened != nil && trim(instructions) != trim(opened)
+
+on appear() { if opened == nil { opened = instructions } }
+on submit(id) { emit("save") }
+on save() {
+    if trim(instructions) == "" {
+        ui.shake("instructions")
+    } else if !saving {
+        submitted = instructions
+        saving = true
+        ai.saveAgent("saved", agentId, name, trim(instructions), nil)
+    }
+}
+on open(id) { emit("save") }
+on disabled(id) { emit("save") }
+on saved(error, agent) {
+    saving = false
+    let message = assistantErrorText(error)
+    if message != "" {
+        ui.info(message)
+    } else if submitted != nil && instructions != submitted {
+        opened = submitted
+    } else {
+        ui.done(agent)
+    }
+}
+
+SettingsPage(sections: [
+    ["header": l10n("AIAgent.ProfileController.InstructionsHeader"), "rows": [
+        ["kind": "input", "id": "instructions", "value": $instructions, "placeholder": l10n("AIAgent.ProfileController.InstructionsPlaceholder"), "limit": 8000, "multiline": true]]],
+    ["rows": [["kind": "action", "id": "save", "title": saving ? l10n("AIAgent.ProfileController.Saving") : l10n("AIAgent.ProfileController.Save"), "enabled": !saving, "loading": saving]]]
+])

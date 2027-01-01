@@ -1,0 +1,34 @@
+meta background = "clear"
+meta acceptsFocus = false
+meta ready = "data"
+meta analytics = "auth.reset_wait"
+
+import time
+import auth
+import timeUnits from "telegram:countdown"
+import markdown from "telegram:markdown"
+
+state data = ["ready": false, "protectedUntil": nil, "number": "", "resetting": false] from auth.step("awaitingReset")
+state now = 0 from time.now(1000, data.ready && deadline() > now)
+
+func deadline() = data.protectedUntil ?? 0
+func remaining() = max(0, deadline() - floor(now))
+func part(text) = [["text": text, "size": 13, "weight": "semibold", "color": "secondary"]]
+func gap() = [["text": " ", "size": 14, "weight": "medium", "mono": true, "color": "secondary"]]
+func timer(r) {
+    let texts = timeUnits.units(r)
+    return part(texts[0]) + (count(texts) > 1 ? gap() + part(texts[1]) : []) + (count(texts) > 2 ? gap() + part(texts[2]) : [])
+}
+func infoSpans(text) = markdown.spans(text, ["base": ["size": 13.5, "weight": "regular", "color": "secondary"], "bold": ["size": 15.0, "weight": "medium"]])
+
+VStack(spacing: 0) {
+    if data.ready {
+        AuthHeader(title: l10n("Login.New.Reset.Header"), animation: "lottie:keychain:once", centered: true)
+        RichLabel(spans: infoSpans(l10n("Login.New.Reset.Info", data.number, l10n(remaining() > 0 ? "Login.New.Reset.WillAble" : "Login.New.Reset.Able")))).textAlign(.center).padding(top: 10)
+        RichLabel(spans: timer(remaining())).opacity(remaining() > 0 ? 1 : 0).padding(top: 20).id("countdown")
+        AuthButton(title: l10n("Login.New.Reset.Button"), enabled: remaining() <= 0, loading: data.resetting == true)
+            .busy(data.resetting == true).margin(top: 20).id("reset")
+            .onTap { if remaining() <= 0 && data.resetting != true { auth.requestReset() } }
+        Spacer().frame(height: 40)
+    }
+}.pixelCenter("round").fillWidth().fillHeight()

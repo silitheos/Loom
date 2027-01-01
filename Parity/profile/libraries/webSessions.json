@@ -1,0 +1,47 @@
+{
+  "binding" : "SettingsUI.SessionsPage",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "webSessions.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Source: a record with ready, loading, count (all sessions the server reports) and items, the connected websites without bots hidden by Hidden Chats or disconnected here. Each item has id (the session hash as a string), the raw name (user with firstName, lastName, phone and anonymous, or title), avatar (an image name for the bot's photo), domain, browser, platform, ip, region and dateActive (when it was last active, seconds since 1970). Updates as sessions change."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "webSessions.remove",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : true,
+          "type" : "int64"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Disconnects the website session with this id; resolves to true, or fails when the server refuses, and the session leaves the list on success. Ask first with ui.confirm, then await it directly and show the wait in the button that started it (TextButton loading)."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "webSessions.removeAll",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "sessions",
+      "summary" : "Disconnects every website; resolves to true, or fails when the server refuses. Ask first with ui.confirm, then await it directly and show the wait on the row that started it (ActionRow pending)."
+    }
+  ],
+  "name" : "webSessions",
+  "summary" : "Websites the current account logged in to with Telegram."
+}

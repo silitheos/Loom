@@ -1,0 +1,1008 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.unlisted",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "offerable",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "offset",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "offerable",
+        "offset"
+      ],
+      "sensitive" : "money",
+      "summary" : "Loads an off-market page under the current collection and attribute filters. Returns cards and next offset, or nil on failure."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.nextUpgrade",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Loads the next upgrade preview and payment form together. Resolves to false when the preview did not load."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.unlist",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Removes the current gift from sale after confirmation, including a Stars resale listing of a gift managed on the blockchain (then refreshes it from the server). Resolves when Telegram accepts it; fails with failed. Once sent, the change isn't cancelled when the call is: keep the modal open until it answers."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.detail",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Watches the gift modal's live data. Returns ready, mode, converted, acceptsOnchainGift, isConfirmingOnchainSale, transactionTitle, analytics, canManageOwner, hasNextUpgrade, buyPrice (resale price as currency grams, ton or stars and its raw value, or nil), hasUpgradeForm, upgradePricing (stars, next [date, stars], last and now for the upgrade button), hasUniqueGift, header (uniqueTitle, uniqueNumber, wearPeerTitle, onSale with ton, value and nanos, senderName, artwork, and quick-action capabilities), menu (ownership, pin status, sale and offer capabilities), giftAddress, hasHostPeer, ownerIsAddress, profileSaved (nil when profile visibility is unavailable), and table (owner, blockchain owner and owner addresses, collectible attributes with kind, value and rarity, raw issued and total counts, appraisal, original details as sender and recipient names and peer ids, date, now, date settings and comment spans, and gift-message spans)."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.upgrade",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "keepOriginalInfo",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "keepOriginalInfo"
+      ],
+      "sensitive" : "money",
+      "summary" : "Upgrades the gift in the upgrade mode (keeping the original details when the name toggle is on) or pays for the prepaid upgrade in the giftUpgrade mode. Resolves to upgraded (the modal switches to the new collectible), prepaid (the recipient's chat is open), topup (the balance was short and the Stars top-up opened instead) or unavailable (nothing to do); fails with failed. Once sent, the payment isn't cancelled when the call is: keep the modal open and the button spinning until it answers."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.wear",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Wears the previewed collectible as the owner's emoji status in the previewWear mode. Resolves to applied (the modal returns to quickLook), boostRequired (the channel boost screen opened instead) or unavailable; fails with premiumRequired or failed. Cancelled by the close button, the Wear action or closing the modal."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.dropOriginal",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Confirms removing the gift's original sender details for Stars and updates the table when confirmed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.displayOnProfile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "slug",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "shown",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "slug",
+        "shown",
+        "event"
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows or hides the gift with this slug on the user's Telegram profile. Replies on <event>(ok)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.setNotifications",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "sensitive" : "money",
+      "summary" : "Enable or disable gift notifications on the bound profile."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.selectCollection",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Selects the gift collection with this integer id (-1 selects All Gifts) and updates peerMediaGifts.state."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.createCollection",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "giftKey",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "giftKey"
+      ],
+      "sensitive" : "money",
+      "summary" : "Creates a collection with this title, optionally holding the gift identified by giftKey, then selects it. The document asks for the title (ui.ask with a field)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.renameCollection",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "title"
+      ],
+      "sensitive" : "money",
+      "summary" : "Saves a new title for the collection with this id. The document asks for it (ui.ask with a field)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.deleteCollection",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Deletes the gift collection with this id. Ask for confirmation first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.toggleMembership",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "collectionId",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "giftKey",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "collectionId",
+        "giftKey"
+      ],
+      "returnType" : "bool",
+      "sensitive" : "money",
+      "summary" : "Adds the gift identified by giftKey to the collection with collectionId, or removes it if already present. Returns true only when the change is accepted."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.togglePin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "giftKey",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "giftKey"
+      ],
+      "sensitive" : "money",
+      "summary" : "Pins (up to 6) or unpins the unique gift identified by giftKey at the top of the profile's gifts."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.toggleWear",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "giftKey",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "giftKey"
+      ],
+      "sensitive" : "money",
+      "summary" : "Wears or takes off the unique gift identified by giftKey as the peer's emoji status."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.reorderCollections",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "order",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "order"
+      ],
+      "sensitive" : "money",
+      "summary" : "Persists a new display order of collection ids (a list of integer collection ids)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.convert",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "money",
+      "summary" : "Converts the Star Gift referenced by this modal into Stars and plays the Stars confetti animation while its conversion window is open, then replies `on <event>(converted)` with true, or false when the window has closed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.toggleSaved",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "giftKey",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "giftKey"
+      ],
+      "sensitive" : "money",
+      "summary" : "Toggles whether the Star Gift referenced by this modal is shown on or hidden from the recipient's profile."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.deleteReceived",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Deletes the Star Gift referenced by this modal from the account or channel profile."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.resale",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Live resale listings, inventory, traits, collections, allowed currencies, selections, counts and TON funds for the current recipient. Use resaleNext to page."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.resaleNext",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Requests the next page of resale listings for the current query."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.resaleSort",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "sorting",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "descending",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "sorting",
+        "descending"
+      ],
+      "sensitive" : "money",
+      "summary" : "Sorts resale listings by date, price, or collectible number. Pass date, value, or number. In the Gift Market, descending true sorts by price from high to low."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.resaleQuery",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text"
+      ],
+      "sensitive" : "money",
+      "summary" : "Searches the Gift Market listings of every collection for text. An empty text shows all listings. Does nothing in a single collection's marketplace."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.resaleCollections",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "sensitive" : "money",
+      "summary" : "Limits the Gift Market to the collections with these opaque ids from state.collections. An empty list shows every collection and clears the model, backdrop and symbol filters."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.resaleAttributes",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "sensitive" : "money",
+      "summary" : "Replaces the selected model, backdrop, and symbol filters with their opaque ids from state. An empty list removes all attribute filters."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.resaleCurrencies",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "sensitive" : "money",
+      "summary" : "Replaces the active resale currencies with the supplied list of stars, ton, and fragment ids allowed for this recipient."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.reloadCraftInventory",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Refreshes the owned gifts after a purchased gift could not be put in the selected crafting slot."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.order",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Recipient, selected product, availability, author and live auction of the bound order."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.send",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "hideName",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "includeUpgrade",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "count",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "text",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : true,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "hideName",
+        "includeUpgrade",
+        "count",
+        "text",
+        "entities"
+      ],
+      "sensitive" : "money",
+      "summary" : "Send one or more copies of the selected gift to the bound recipient."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.buyPremiumWithStars",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : true,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "text",
+        "entities"
+      ],
+      "sensitive" : "money",
+      "summary" : "Pay for the selected Premium gift in Stars."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.previewUpgrade",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "prepaidHash",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "prepaidHash"
+      ],
+      "sensitive" : "money",
+      "summary" : "Load the upgrade preview of the bound gift and present its traits. Resolves to false when it did not load."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.depositFee",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Estimated network fee in nanograms for the bound collectible deposit, or nil."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.prepareDeposit",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Requests the deposit for the bound gift and prepares its transfer. Sends moved(ok, failure) without exposing the transfer or credentials."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.catalog",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Watches the bound recipient, birthday, gift restrictions, Premium offers, available Stars gifts and transferable collectibles. Item keys belong to this catalog."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.checkLock",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Checks an available catalog gift by key and returns available, failed or locked."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.transfer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Transfers a confirmed collectible from the current catalog to its recipient. The result is presented over the account window."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.crafting",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Watches the selected collectible, collection, crafting models, patterns, backdrops and media keys for the account’s crafting session."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.craft",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "sensitive" : "money",
+      "summary" : "Consumes one to four selected collectible gifts in slot order and sends crafted(result) on success, failure or a recoverable error."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.premiumOptions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Offers, recipients, store prices, limits and benefits for the current Premium gift."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.buyPremium",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "months",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "months",
+        "text",
+        "entities"
+      ],
+      "sensitive" : "money",
+      "summary" : "Buy the selected duration for the bound recipients. Sends checkoutShown when another payment form opens and returns the final payment status."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.bidding",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "custom",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "custom"
+      ],
+      "sensitive" : "money",
+      "summary" : "Live bid levels, round, balance and participants in the current gift auction."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.resaleFloor",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "title"
+      ],
+      "sensitive" : "money",
+      "summary" : "Watches the gift catalog for the collection title and returns its lowest resale price in Stars, or nil."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.listForSale",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "amount",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "currency",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "amount",
+        "currency"
+      ],
+      "sensitive" : "money",
+      "summary" : "Lists the bound collectible or updates its price. Amount is positive integer Stars (stars) or nanotons (ton). Fails with failed or a record containing tooEarly, a Unix timestamp."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.submitBid",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "amount",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "amount"
+      ],
+      "sensitive" : "money",
+      "summary" : "Pay for a bid on the gift bound to the current invoice."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.inventory",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "returnType" : "record",
+      "sensitive" : "money",
+      "summary" : "Live, paged gifts for the requested peer with collection memberships, sorting and filter flags. A matching profile host also supplies live albums and selection. Each open document has its own cursor."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.loadInventory",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Load the next page of the current gift inventory."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.sortInventory",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "by",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "by"
+      ],
+      "sensitive" : "money",
+      "summary" : "Order the inventory by date or value."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "gifts.filterInventory",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "filter",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "filter"
+      ],
+      "sensitive" : "money",
+      "summary" : "Update the gift kind and visibility filters of this inventory."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.auction",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "giftId",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "giftId"
+      ],
+      "returnType" : "record",
+      "sensitive" : "money",
+      "summary" : "Live gift, schedule, current round, availability, bid status and acquired count."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.activeBids",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "sensitive" : "money",
+      "summary" : "The account's current gift bids, their rounds, rank, recipient, time offset and media."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "gifts.variants",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "giftId",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "giftId"
+      ],
+      "returnType" : "record",
+      "sensitive" : "money",
+      "summary" : "Upgrade attributes for the bound gift in source order, with kind, name, rarity, crafted flag and backdrop RGB."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.prepareUpgrade",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "giftId",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "giftId"
+      ],
+      "returnType" : "bool",
+      "sensitive" : "money",
+      "summary" : "Loads upgrade attributes into the attached preview for this gift."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.bidStatus",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "giftId",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "giftId"
+      ],
+      "returnType" : "record",
+      "sensitive" : "money",
+      "summary" : "Read an auction once by positive gift id. Returns giftId, active, hasVariants and the decimal bidPeerId if present, or nil if the gift is unavailable."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "gifts.acquired",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "giftId",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "giftId"
+      ],
+      "returnType" : "list",
+      "sensitive" : "money",
+      "summary" : "Auction purchases with position, round, recipient, date and bid amount."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await gifts.sendOffer(peerId, slug, [\"currency\": \"XTR\", \"amount\": 250, \"duration\": 86400, \"fee\": nil])"
+      ],
+      "kind" : "async",
+      "name" : "gifts.sendOffer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "slug",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "offer",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "slug",
+        "offer"
+      ],
+      "sensitive" : "money",
+      "summary" : "Offers to buy the collectible gift with this slug from its owner, the peer with this packed decimal id. offer has currency (XTR or TON), amount (Stars, or nanotons for TON), duration in seconds and fee, the message fee record (value) the account agreed to or nil. Resolves to nil once sent; fails with invalid for a malformed offer and failed when the server refuses it or TON trading is restricted. Closing the screen does not stop an offer that has started."
+    }
+  ],
+  "name" : "gifts",
+  "summary" : "Writes on collectible gifts for the current account."
+}

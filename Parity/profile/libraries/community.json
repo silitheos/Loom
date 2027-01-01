@@ -1,0 +1,226 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "community.view",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Watches community id with title, admin, collapsed, pending and linked chats with message previews."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "community.edit",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Watches community id settings, cached link counts, photo upload progress, chat limit and localization revision."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "community.setCollapsed",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "collapsed",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "collapsed"
+      ],
+      "summary" : "Sets whether community id appears collapsed as one chat in the main chat list."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "community.setLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "visible",
+          "nullable" : true,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "peerId",
+        "visible"
+      ],
+      "summary" : "Updates the visibility of linked chat peerId in community id, or unlinks it when visible is nil."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "community.save",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "adminsOnly",
+          "nullable" : true,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "title",
+        "adminsOnly"
+      ],
+      "summary" : "Updates community id title and who-can-add-chats setting. Pass nil for unchanged fields."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "community.delete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Deletes community id when the current user is its creator."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "community.refresh",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Forces a cached peer data refresh for community id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "community.pickChat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "title",
+        "event"
+      ],
+      "summary" : "Opens the group and channel picker titled title excluding already-linked chats of community id and sends the selected peer id to event."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "community.pickPhoto",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "event"
+      ],
+      "summary" : "Opens the photo picker and cropper and uploads a new photo for community id, emitting event on failure."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "community.cancelPhotoUpload",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Cancels the active photo upload for community id."
+    }
+  ],
+  "name" : "community",
+  "summary" : "Communities of the current account: viewing, editing, linking chats and photo uploads."
+}

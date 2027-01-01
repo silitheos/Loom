@@ -1,0 +1,130 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "passcodeSettings.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "security",
+      "summary" : "Source: a record with ready, hasPasscode, timeout (auto-lock seconds or nil), biometric (the Mac can unlock with Touch ID), useTouchId, walletAvailable, walletProtection (nil or a record with enabled and biometricsEnabled), and walletBiometricsAvailable (macOS can evaluate a biometric-only policy). Updates on every change."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "passcodeSettings.setTimeout",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "seconds"
+      ],
+      "sensitive" : "security",
+      "summary" : "Sets the auto-lock timeout in seconds; -1 disables auto-lock."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "passcodeSettings.setTouchId",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "sensitive" : "security",
+      "summary" : "Turns unlocking with Touch ID on or off."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "passcodeSettings.measure",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "security",
+      "summary" : "Estimates the strength of the text in the screen's secret new-passcode field (secretField passcode.new) and runs `on measured(level)` (0 empty, 1 weak, 2 normal, 3 strong)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "passcodeSettings.checkNew",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "walletResetConfirmed",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "walletResetConfirmed"
+      ],
+      "sensitive" : "security",
+      "summary" : "Compares secret fields passcode.new and passcode.again and runs `on <event>(newEmpty, againEmpty, different, matchesDefaultKey, walletResetConfirmed)`."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "passcodeSettings.verifyCurrent",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "security",
+      "summary" : "Checks whether secret field passcode.current decrypts the local Telegram database and replies to event with a Boolean."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "passcodeSettings.apply",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "walletResetConfirmed",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "walletResetConfirmed"
+      ],
+      "sensitive" : "security",
+      "summary" : "Applies the selected passcode or wallet protection change using secret fields passcode.current and passcode.new, replying to event with (status, cooldownSeconds)."
+    }
+  ],
+  "name" : "passcodeSettings",
+  "summary" : "The Passcode settings page: whether a local passcode is set, auto-lock, Touch ID, passcode entry and wallet protection."
+}

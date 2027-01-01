@@ -1,0 +1,181 @@
+{
+  "functions" : [
+    {
+      "access" : "public",
+      "examples" : [
+        "let saved = store.get(\"draft\")"
+      ],
+      "kind" : "pure",
+      "name" : "store.get",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "returnType" : "value?",
+      "summary" : "The stored value of key, or nil. Not reactive: an expression using it is not re-evaluated when the key changes; follow a key with store.watch."
+    },
+    {
+      "access" : "public",
+      "examples" : [
+        "let all = store.keys(\"note.\")"
+      ],
+      "kind" : "pure",
+      "name" : "store.keys",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "prefix",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "prefix"
+      ],
+      "returnType" : "[string]",
+      "summary" : "The stored keys that start with prefix (every key without one), sorted."
+    },
+    {
+      "access" : "public",
+      "examples" : [
+        "let u = store.usage()"
+      ],
+      "kind" : "pure",
+      "name" : "store.usage",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "[\"bytes\": Int, \"keys\": Int, \"maxBytes\": Int, \"maxKeys\": Int]: how much of the namespace's quota is used."
+    },
+    {
+      "access" : "public",
+      "examples" : [
+        "store.set(\"count\", count + 1)"
+      ],
+      "kind" : "action",
+      "name" : "store.set",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "value",
+          "nullable" : false,
+          "type" : "value"
+        },
+        {
+          "name" : "review",
+          "nullable" : true,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "value",
+        "review"
+      ],
+      "summary" : "Stores value under key (1-256 bytes of text). The optional review record can contain localized title, action and preview strings for the confirmation dialog."
+    },
+    {
+      "access" : "public",
+      "examples" : [
+        "store.remove(\"draft\", [\"title\": \"Delete note?\", \"action\": \"Delete\", \"preview\": noteTitle])"
+      ],
+      "kind" : "action",
+      "name" : "store.remove",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "review",
+          "nullable" : true,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "review"
+      ],
+      "summary" : "Removes the stored value for key from the document's namespace. The optional review record customizes the confirmation title, action label and preview text."
+    },
+    {
+      "access" : "public",
+      "examples" : [
+        "store.clear()"
+      ],
+      "kind" : "action",
+      "name" : "store.clear",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "review",
+          "nullable" : true,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "review"
+      ],
+      "summary" : "Removes every key of the namespace. The optional review record customizes the confirmation title, action label and preview text."
+    },
+    {
+      "access" : "public",
+      "examples" : [
+        "await store.flush()"
+      ],
+      "kind" : "async",
+      "name" : "store.flush",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "bool",
+      "summary" : "Flushes pending writes for this namespace to disk and resolves to true once durable. Fails with \"unavailable\" if the namespace was revoked."
+    },
+    {
+      "access" : "public",
+      "examples" : [
+        "state count = 0 from store.watch(\"count\", 0)"
+      ],
+      "kind" : "source",
+      "name" : "store.watch",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "default",
+          "nullable" : false,
+          "type" : "value"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "default"
+      ],
+      "returnType" : "value",
+      "summary" : "Follows key: state count = 0 from store.watch(\"count\", 0). Emits the stored value, or default while the key is missing (nothing at all without a default), and again after every change from any document of the namespace. A value already in memory arrives before the first render."
+    }
+  ],
+  "name" : "store",
+  "summary" : "The document's own key-value storage in the account database (docs\/loom\/engine\/storage.md). The host gives each screen, widget or document one namespace; a document passes only keys and can't reach another namespace. Values are null, bools, numbers, strings, lists and records. Reads come from memory; writes are saved off the main thread. Without a namespace from the host every function returns nil and does nothing. A refused write runs `on storeError(reason, key)` with reason quota, keys, key, value, rate or account."
+}

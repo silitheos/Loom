@@ -1,0 +1,127 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "dataStorage.state",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: a record with ready, storage and network (byte counts, nil while counting; hidden at or below 1 MiB), autoDownload, photo, video and file (records with privateChats, groups and channels flags and an optional fileSize byte limit), resetEnabled (the auto-download settings differ from the defaults), folder (the download folder path), autoplayGifs, autoplayVideos, proxy (disabled, socks5, mtp or web), canSensitive and sensitive (18+ content). Also turns 18+ content on when an external age verification finishes."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dataStorage.refreshUsage",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Recounts storage and network usage for the state record."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dataStorage.setAutoDownload",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Turns automatic media download on or off."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dataStorage.reset",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Restores the default auto-download settings. Ask the user first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dataStorage.setDownloadFolder",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "path",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "path"
+      ],
+      "summary" : "Saves the chosen download folder path."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dataStorage.setAutoplayGifs",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Turns autoplay of GIFs on or off."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "dataStorage.setAutoplayVideos",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Turns autoplay of videos on or off."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "dataStorage.setSensitive",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "confirmed",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on",
+        "confirmed"
+      ],
+      "summary" : "Shows or hides 18+ content. Turning it off, or on with confirmed true, applies at once and resolves to kind done. Turning it on otherwise resolves to what must happen first: verifyAgain with until and now (Unix seconds), verify with country (the document opens account.verifyage), or confirm (the document asks for age confirmation, then calls setSensitive(true, true))."
+    }
+  ],
+  "name" : "dataStorage",
+  "summary" : "The Data and Storage settings page of the current account."
+}

@@ -1,0 +1,70 @@
+test "the header slot placement picks the box role only for a list in a box" {
+    expect(searchRole(1) == "header")
+    expect(searchRole(2) == "header")
+    expect(searchRole(3) == "box")
+    handle("searchPlacement", args: [3, "Search"])
+    expect(state("placement") == 3 && searchHint() == "Search")
+}
+
+test "a field inside another panel has no plate and starts at the leading edge" {
+    expect(searchFacts().background == "card" && !searchFacts().leftOriented)
+    handle("searchPlacement", args: [2, "Search"])
+    expect(searchFacts().background == "clear" && searchFacts().leftOriented)
+    handle("searchPlacement", args: [1, "Search"])
+    expect(searchFacts().background == "card" && !searchFacts().leftOriented)
+}
+
+test "in the Desktop skin a search in a box shows its cross from the first letter on" {
+    set(width: 300, height: 30, placement: 3)
+    handle("searchOpen", args: [true, true])
+    expect(!element("search-clear").exists)
+    type("search", "a")
+    expect(element("search-clear").exists && element("search-clear").visible)
+    tap("search-clear")
+    expect(query == "" && open && !element("search-clear").exists)
+    set(placement: 1)
+    expect(element("search-clear").exists && element("search-clear").visible)
+    type("search", "a")
+    set(placement: 4)
+    expect(searchRole(4) == "box" && element("search-clear").visible)
+}
+
+test "the cross clears the query first and closes an empty field" {
+    tap("search")
+    handle("searchOpen", args: [true, true])
+    expect(open && motion == 0.2)
+    expectEvent("searchState", args: [true])
+    type("search", "hello")
+    expectEvent("searchText", count: 1)
+    expect(element("search-clear").frame.width == searchFacts().clearW + 8 && element("search-clear").frame.height == searchFacts().clearH + 8)
+    tap("search-clear")
+    expect(query == "" && open)
+    tap("search-clear")
+    expect(!open)
+    expectEvent("searchState", count: 2)
+}
+
+test "escape clears the query and then closes the field, other keys stay with the text" {
+    handle("searchOpen", args: [true, false])
+    expect(motion == 0)
+    type("search", "hello")
+    handle("fieldKey", args: ["escape"])
+    expect(query == "" && open)
+    handle("fieldKey", args: ["return"])
+    expect(open)
+    handle("fieldKey", args: ["escape"])
+    expect(!open)
+}
+
+test "the keyboard opens the field, a query keeps it open without the keyboard" {
+    focus("search")
+    expect(open && typing)
+    expectEvent("searchResponder", count: 1)
+    type("search", "hello")
+    focus("search-clear")
+    expect(open && !typing && query == "hello")
+    handle("searchQuery", args: [""])
+    focus("search")
+    focus("search-clear")
+    expect(!open && !typing)
+}

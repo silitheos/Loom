@@ -1,0 +1,419 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "share.folders",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: chat folder tabs shown below the search bar when the share object enables folders. Returns a record with ready (true once loaded), folders (list of records with id as integer and title as display string, including the AI Agents tab when AI targets exist)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "share.defaults",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: resolves the share object's defaultSelectedIds into initial recipient tokens. Returns a record with ready (true once loaded) and selected (list of records with id as peer id string, title as compact display name, and countsTowardLimit as boolean)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "share.items",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "focused",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "folderId",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "destinationKind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "destinationPeerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "destinationMonoforum",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "multiple",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "chatLimit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "query",
+        "focused",
+        "folderId",
+        "destinationKind",
+        "destinationPeerId",
+        "destinationMonoforum",
+        "multiple",
+        "chatLimit"
+      ],
+      "summary" : "Source: watches the visible rows for the current search query, focus state, active folder id, destination drill-down (\"\" at root, \"community\" for a community's child chats, or \"forum\" for a forum or monoforum's topics), selection mode, and how many of the folder's chats to read (chatLimit). Returns a record with ready, query (the search text these rows answer), rows (each having id, kind as peer\/secret\/ai\/separator\/topic, peerId, threadId, aiId, avatar, topicMedia, title, tokenTitle, status, statusColor, autoDeletion (the chat's auto-delete timer in seconds, nil when off), badge, mark, markWidth, leftMark, trust, photoBadge, paidStars (the Stars each message costs, 0 when free), monoforum, selectable, separator, isCommunity, isForum, isMonoforum, premiumRequired, and countsTowardLimit), communityChildren (map from community peer id string to list of child peer id strings) and scope (\"kind:peerId\" of the destination the rows belong to, \"\" at root) and moreAfter (the chatLimit of these rows when the folder has more chats, else 0). A destination's first rows can take a while; until they come the previous record stays, so show the wait on the row that opened it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.copyLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Copies the share object's link to the clipboard when hasLink is enabled and replies `on <event>(copied)` with whether a link was copied."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.premiumRequired",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "button",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "text",
+        "button"
+      ],
+      "summary" : "Shows the Telegram Premium required notice with its Learn More action for a peer that restricts incoming messages to Premium users and records the analytics blocker."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.limitReached",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Invokes the share object's selection limit reached handler (showing the Premium limit or configured alert)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.sendToAI",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "targetId",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "comment",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "targetId",
+        "comment"
+      ],
+      "summary" : "Delivers the share object's content and trimmed comment text to the AI target with integer targetId, then runs `on <event>()`."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.selectRecipient",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "threadId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "comment",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "activation",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "peerId",
+        "threadId",
+        "comment",
+        "entities",
+        "activation"
+      ],
+      "summary" : "Performs single-recipient delivery to peerId (and optional topic threadId string, empty when none) with rich comment text, entities and analytics activation name (rowAction, returnKey, sendButton, sendMenu). Replies `on <event>(status)` with \"done\", \"incomplete\", or \"failed\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.submit",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerIds",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "threadIds",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "comment",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "scheduleDate",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "activation",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "peerIds",
+        "threadIds",
+        "comment",
+        "entities",
+        "mode",
+        "scheduleDate",
+        "activation"
+      ],
+      "summary" : "Validates slow-mode limits and paid-message Stars fees (prompting confirmation and Stars top-up if needed), then delivers to peerIds (list of peer id strings) using threadIds (map of peer id string to topic thread id string), comment text, rich entities, delivery mode (normal, silent, schedule), optional scheduleDate Unix timestamp (0 when none), and analytics activation name. Replies `on <event>(result)` with a record containing status (done, blocked, cancelled, incomplete, error); when done, toast (the share's success notice for the document to show, empty when nothing was sent to a chat); when blocked, failedIds, target (token or comment), targetId and reason."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.pickScheduleDate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "peerId"
+      ],
+      "summary" : "Opens Telegram's schedule message date picker for `peerId` (the only recipient, `0` for several) and replies `on <event>(timestamp)` with the chosen Unix timestamp in seconds."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.showEmoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "anchorId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "field",
+        "anchorId"
+      ],
+      "summary" : "Opens the emoji and custom-emoji picker popover anchored to element id anchorId. A picked emoji goes into the rich field at its caret, over its selection."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.tooltip",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "anchorId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "text",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "tokenId",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "anchorId",
+        "text",
+        "tokenId"
+      ],
+      "summary" : "Shows an anchored tooltip. For a token field, tokenId is the failed recipient's decimal peer ID."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.updateMentions",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "comment",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "selectedIds",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "anchorId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "comment",
+        "entities",
+        "selectedIds",
+        "anchorId"
+      ],
+      "summary" : "Updates the @mention autocomplete popover above element id anchorId for selected group\/supergroup peer ids. When a user picks a suggested peer, replies `on <event>(comment, entities)` with the updated comment text and rich entities."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.navigated",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind"
+      ],
+      "summary" : "Records forward picker navigation analytics for kind (forum, community, or back)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "share.resetPending",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels any in-flight recipient or premium-required check when selection, comment or destination changes."
+    }
+  ],
+  "name" : "share",
+  "summary" : "Peer, folder, community, forum topic and AI-target picker for sharing links, messages, contacts, stories and selecting chats. Per-screen capabilities bound to the ShareObject that opened the modal."
+}

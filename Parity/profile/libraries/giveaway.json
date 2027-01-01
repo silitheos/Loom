@@ -1,0 +1,128 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "giveaway.setup",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Publishes the sponsoring chat (id, title, avatar), group flag, maximum chat count, boosts per Premium gift, default end date, maximum duration, raw prepaid prize (kind, months, stars, quantity and boosts), and whether the App Store purchase route is enabled."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "giveaway.premiumOptions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Publishes the monthly reference amount and purchasable Premium options (months, users, amount, currency, and StoreKit display totals when present)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "giveaway.starOptions",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Publishes the purchasable Stars packages (id, Stars, price, currency, yearly boosts, default and extended flags) and their winner choices (users, Stars per user and default flag)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "giveaway.pickRecipients",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "recipients",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "random",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "recipients",
+        "random"
+      ],
+      "sensitive" : "money",
+      "summary" : "Selects members of the sponsoring chat for direct Premium gifts, with the given recipients preselected. When random is true the picker also offers Choose Randomly. Replies to event with the chosen records (id, title), or an empty list for Choose Randomly. Dismissing the picker leaves the selection unchanged."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "giveaway.pickChannel",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "excluded",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "excluded"
+      ],
+      "sensitive" : "money",
+      "summary" : "Selects one additional chat to include in the giveaway, omitting the supplied peer IDs. Replies to event with id, title, avatar, private and group so the form can confirm private chats before adding them."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "giveaway.purchase",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "draft",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "draft"
+      ],
+      "sensitive" : "money",
+      "summary" : "Starts a prepaid launch or buys the selected invoice or StoreKit product. Draft contains mode, quantity, months, Stars option ID and winner count, recipients, additional chats, country codes, new-subscribers and show-winners flags, optional prize description and end timestamp. Replies to event with paid, cancelled, failed, invoiceMissing or a StoreKit error code. The prepaid launch shows no progress of its own and is not cancelled by closing; the screen spins its button and stays open until it answers."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "giveaway.celebrate",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Plays the giveaway success confetti over the presenting Telegram window."
+    }
+  ],
+  "name" : "giveaway",
+  "summary" : "Build and launch a Telegram Premium, Stars or prepaid giveaway for the chat that opened the form."
+}

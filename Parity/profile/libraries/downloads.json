@@ -1,0 +1,66 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "downloads.items",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: a record with ready and the fetch manager's active and download history's recent collections in source order. Both collections are filtered by file name prefix and exclude hidden chats. Each item has id, optional fileName, size in bytes, timestamp (Unix seconds, corrected for the server clock), thumb (an Image name), previewCount, status (local, remote, paused, fetching or empty), progress, copyProtected and canForward. Updates as downloads progress."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "downloads.control",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "command",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "command"
+      ],
+      "summary" : "Start, pause or resume a file in this downloads list."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "downloads.delete",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Deletes the downloaded copy of the file from the cache. The message stays."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "downloads.clearRecent",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Clears the list of recently downloaded files. The files stay in the cache."
+    }
+  ],
+  "name" : "downloads",
+  "summary" : "The account's file downloads shown in the chat list search: files being downloaded and recently downloaded files. A per-screen library: DownloadsLoomLibrary.make(context:searchValue:) in ChatListUI, whose images draw the rows' thumbnails and file-type icons."
+}

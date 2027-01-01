@@ -1,0 +1,152 @@
+{
+  "scenarios": {
+    "saveDeadline": {"libraries": {"peers.setHistoryVisible": {"sequence": [{"value": null, "delayMs": 45000}, {"value": null}]}}},
+    "visible": {
+      "state": {
+        "history": {"visible": true}
+      }
+    },
+    "group": {
+      "state": {
+        "group": true
+      }
+    },
+    "changed": {
+      "state": {
+        "history": {"visible": true},
+        "group": true,
+        "selection": false
+      }
+    },
+    "saveSucceeds": {
+      "libraries": {
+        "peers.setHistoryVisible": {
+          "value": null
+        }
+      }
+    },
+    "saveFails": {
+      "state": {"history": {"visible": false}},
+      "libraries": {
+        "peers.setHistoryVisible": {
+          "error": "failed"
+        }
+      }
+    },
+    "error": {
+      "state": {"history": {"visible": false}},
+      "libraries": {
+        "peers.setHistoryVisible": {
+          "error": "failed"
+        }
+      },
+      "actions": [
+        {
+          "handle": {
+            "name": "open",
+            "args": [
+              "visible"
+            ]
+          }
+        },
+        {
+          "handle": "done"
+        },
+        {
+          "advance": 25
+        }
+      ]
+    },
+    "done": {
+      "state": {"history": {"visible": false}},
+      "libraries": {
+        "peers.setHistoryVisible": {
+          "value": null
+        }
+      },
+      "actions": [
+        {
+          "handle": {
+            "name": "open",
+            "args": [
+              "visible"
+            ]
+          }
+        },
+        {
+          "handle": "done"
+        },
+        {
+          "advance": 25
+        }
+      ]
+    },
+    "retryUpgrade": {
+      "libraries": {
+        "peers.upgradeGroup": {"value": "84"},
+        "peers.setHistoryVisible": {"sequence": [{"error": "failed"}, {"value": null}]}
+      }
+    },
+    "upgraded": {
+      "state": {"history": {"visible": false}},
+      "libraries": {
+        "peers.upgradeGroup": {"value": "84"},
+        "peers.setHistoryVisible": {"value": null}
+      }
+    },
+    "unlinked": {
+      "libraries": {
+        "ui.ask": {"value": {"ok": true}},
+        "peers.unlinkDiscussion": {"value": null},
+        "peers.setHistoryVisible": {"value": null}
+      }
+    },
+    "unlinkFails": {
+      "libraries": {
+        "ui.ask": {"value": {"ok": true}},
+        "peers.unlinkDiscussion": {"sequence": [{"error": "failed"}, {"error": "cancelled"}]},
+        "peers.setHistoryVisible": {"value": null}
+      }
+    },
+    "convertSucceeds": {
+      "libraries": {
+        "peers.upgradeGroup": {
+          "value": null,
+          "delayMs": 1000000
+        }
+      }
+    },
+    "convertFails": {
+      "libraries": {
+        "peers.upgradeGroup": {
+          "error": "failed"
+        }
+      }
+    },
+    "convertTooMany": {
+      "libraries": {
+        "peers.upgradeGroup": {
+          "error": "tooManyChannels"
+        }
+      }
+    },
+    "unlinkConfirmed": {
+      "libraries": {
+        "ui.ask": {
+          "value": {"button": "ok", "ok": true, "checked": false}
+        },
+        "peers.unlinkDiscussion": {
+          "value": null,
+          "delayMs": 1000000
+        }
+      }
+    },
+    "unlinkDeclined": {
+      "libraries": {
+        "ui.ask": {
+          "value": {"button": "cancel", "ok": false, "checked": false}
+        }
+      }
+    }
+  }
+}

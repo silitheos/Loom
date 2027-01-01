@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.PaymentSheet",
+  "functions" : [
+
+  ],
+  "name" : "paymentSheet",
+  "summary" : "The invoice, form and payment child screens of a checkout."
+}

@@ -1,0 +1,1827 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.chatWallpaper",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Opens the wallpaper chooser with this chat's current wallpaper. Sends event once a wallpaper is applied. Dismissing the chooser leaves the theme picker open."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.editGiftSale",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "changePrice",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "changePrice"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens a new sale or edits the existing price."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftOffer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the offer form for the bound gift."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftTheme",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Picks the chat for a gift theme."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.craftGift",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the gift crafting window with the current unique gift in the first slot, or explains with an alert why this gift can't be the first one."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftSender",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Closes the gift modal without morph and opens the gift sender's profile."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftPeer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "target",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "target"
+      ],
+      "summary" : "Closes the gift modal and opens the profile for its owner or a peer from the original gift details. Pass owner or a peer: identifier from the attributes table."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftSale",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the price editor for the gift's active resale or on-chain listing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.sendToCounterparty",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "address",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "address"
+      ],
+      "sensitive" : "money",
+      "summary" : "Closes this sheet and opens the Send sheet prefilled with the counterparty peer (decimal peer id, empty when none) or TON address."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.gramInfo",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "fromRow",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "fromRow"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the wallet info modal explaining Gram; when fromRow is true, opens from the bottom What's Gram link rather than the header menu."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.transferComment",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the transfer comment editor modal (wallet.sendComment) for the current peer transfer and updates the comment and public-visibility flag when saved."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.transferDetails",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the recipient wallet address alert showing the linked Telegram user (if any) and the copyable full TON address."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.transferPeer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Closes open modals and opens the Telegram chat with the recipient user when chat navigation is allowed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftStars",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the multi-recipient Gift Stars picker from the Stars account balance screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.starRevenue",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "For Stars, opens the account's Stars monetization statistics. For TON, starts the TON withdrawal flow (opening the Gram Wallet vs Fragment destination chooser or the Fragment password prompt)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.starReceipt",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "rowId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "rowId"
+      ],
+      "summary" : "Opens the transaction details modal for the transaction with this key, morphing from the element with id rowId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.starSubscription",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "rowId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "rowId"
+      ],
+      "summary" : "Opens the subscription details modal for the subscription with this key, morphing from the element with id rowId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.starApps",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the Recommended Mini Apps modal showing apps that accept Stars."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.tonEarnings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens TON earnings."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.staking",
+      "optional" : 3,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "amount",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "closesAt",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "source",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "mode",
+        "amount",
+        "closesAt",
+        "source"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens staking information, an amount form, or a withdrawal receipt, morphing from the element with the source id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.walletTransaction",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "rowId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "index",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "rowId",
+        "index"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the transaction with this presentation id at index in payments.walletDashboard's transactions, morphing from the row with id rowId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.accountProtection",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens Two-Step Verification setup."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.walletFunds",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the Wallet bot balance on-ramp."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.openPasscode",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens Passcode & Touch ID settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.walletSettings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the wallet's keys and backup settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.showPhrase",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Shows the wallet's secret phrase after the wallet's own authorization."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.enterPhrase",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Restores access to the wallet by entering its secret phrase."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.deleteWallet",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Drops any wallet flow in progress and opens the wallet replacement (deleting this wallet). Ask first with ui.ask and the \"wallet\" palette."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.openPrevious",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "sensitive" : "secrets",
+      "summary" : "Shows the secret phrase of a previous wallet used on this device."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.transferCollectible",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "money",
+      "summary" : "Starts transferring the current collectible according to the wallet phase (recipient modal, signing-access restore or secret-phrase import). Replies on <event>(address) with the sent collectible address once the transfer succeeds."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.ownListing",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens Telegram's gift listing manager for the current collectible's own listing. Call after closing the modal with ui.done."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftTrait",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Opens the gift attribute variants browser for trait key (model, backdrop or symbol) of the current gift."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftValue",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Loads the current unique gift's valuation and opens its breakdown screen, or shows the standard error. Replies on <event>() once the screen is shown or the error is up; keep the tapped control pending until then."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.cardCollection",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Opens the gift store at the collection with this key from the latest colorCollections() result."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.editGiftCollection",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "collectionId",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "collectionId"
+      ],
+      "summary" : "Opens the gift multi-picker modal for the collection with this id and applies added and removed gifts when confirmed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.receivedGift",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "giftKey",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "giftKey"
+      ],
+      "summary" : "Opens the detail modal for the gift identified by giftKey (unique collectible view or gift transaction view), morphing from its card element."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.receiptLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Opens a Telegram or external link from the transaction modal; when the link resolves to a message, fetches it (a pending toast shows at the top of the window after 0.25 s and can cancel it), opens the chat at that message and closes modals, or runs `on messageNotExist()` when it is gone."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.paidMedia",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the paid media gallery viewer for the media attached to this transaction, anchored to the preview artwork."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.affiliateProgram",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the affiliate program screen for the peer whose Stars transaction opened this modal."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.transferGift",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "eventOrGiftKey",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "eventOrGiftKey"
+      ],
+      "summary" : "Opens the unique collectible gift transfer sheet, checks balance or opens Stars purchase if needed, starts the transfer, and runs `on <event>()` when the transfer is submitted."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.messageFee",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Loads the account's messages privacy settings and opens the paid messages fee settings screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.walletPeer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "event"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the send page for the matching recipient with this peer id (a collectible first looks up the peer's address, showing resolving on its row). Replies on <event>() when the person of a collectible has no wallet address."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.walletRecipient",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "amount",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "comment",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "amount",
+        "comment"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the resolved recipient: pushes the send page with amount and comment from a pasted link, or previews the collectible transfer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.walletReceive",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "address"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the wallet's Receive modal."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.moveToGifts",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Starts moving the gift collectible to My Gifts."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftBalance",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "currency",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "currency"
+      ],
+      "summary" : "Opens the account balance for stars or ton from the marketplace header."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftFilter",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "request"
+      ],
+      "summary" : "Opens the Gift Market picker modal for one kind of choice. request is a record with kind (collection, model, backdrop or symbol), title, items (records with id from state, name, count, floorStars, rarity and rarityKind), checked ids, limit (most ids the server accepts, 0 for any), price (offer sorting by floor price), glass, ink and groupingSeparator. Replies to event with the kind and the picked ids, empty for all."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftListing",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id"
+      ],
+      "summary" : "Opens the collectible preview from the clicked listing tile for the original marketplace recipient. After a purchase, replies to event with the purchased gift's opaque id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.buyGiftListing",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Buys the listing with this opaque id for the original marketplace recipient through the purchase confirmation alone, without the collectible preview (a listing sold onchain opens the preview instead). After a purchase, replies to event with the purchased gift's opaque id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftAuthor",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "anchor"
+      ],
+      "summary" : "Show the releasing peer at the specified anchor."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftAuctionBid",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "hideName",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "text",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "entities",
+          "nullable" : true,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "hideName",
+        "text",
+        "entities"
+      ],
+      "summary" : "Open a bid for the current gift with an optional message and report auctionBidOpened."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "navigate.verifyAge",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Looks up the verification bot named in the current account's server configuration, opens that bot's main Mini App through Telegram's normal Mini App policy and resolves once it is opened. Fails with failed if the bot is missing or cannot be found. Await it directly and show the wait in the button that started it."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "navigate.passcode()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.passcode",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the app's Passcode Lock settings screen."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "navigate.storage()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.storage",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens Storage Usage, where the cache can be cleared."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.changePhone()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.changePhone",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Starts changing the account's phone number."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "navigate.support()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.support",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens a chat with Telegram support."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "navigate.faq()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.faq",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the Telegram FAQ article in the app or browser."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.editSavedTag",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "reaction",
+          "nullable" : false,
+          "type" : "record"
+        },
+        {
+          "name" : "label",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "entry",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "reaction",
+        "label",
+        "entry"
+      ],
+      "summary" : "Opens the Saved Messages label editor for a reaction, with an optional menu origin."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "navigate.premium(\"premiumEmoji\")"
+      ],
+      "kind" : "action",
+      "name" : "navigate.premium",
+      "optional" : 4,
+      "parameterDetails" : [
+        {
+          "name" : "source",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "openFeatures",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "appearance",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "anchor",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "source",
+        "openFeatures",
+        "appearance",
+        "anchor"
+      ],
+      "summary" : "Shows the Telegram Premium page over the calling screen's window, with the calling screen's analytics context, so no screen needs its own Premium opener. source names the feature that led there, as the promo_screen_show event reports it: settings (the default), business, businessStandalone, translations, messagePrivacy, lastSeen, noAds, gracePeriod, storyViewers, storiesStealthMode, storiesSaveToGallery, premiumStickers, premiumEmoji, storiesQuality, savedTags, messageEffects, aiCompose or noforwards; an unknown name counts as settings. Pass true for openFeatures to show the feature details immediately, and \"dark\" for appearance to draw the page dark whatever the app theme (as over a story). An optional element id anchors the opening animation."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.communityRequests",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the pending chat requests modal for this community."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.communityForum",
+      "optional" : 0,
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the full-width topics list for the forum with this decimal-string peer id."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.communityChat",
+      "optional" : 3,
+      "parameters" : [
+        "id",
+        "message",
+        "namespace",
+        "thread"
+      ],
+      "summary" : "Opens a community chat by packed peer id, following the account's split layout. Pass a message id and namespace to focus a search match, and a decimal-string thread id when the match belongs to a forum topic."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.taggedMessages",
+      "optional" : 0,
+      "parameters" : [
+        "query",
+        "onlyMy"
+      ],
+      "summary" : "Opens the current hashtag results as a message history, keeping the already loaded results. onlyMy restricts the history to the account's own messages."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.editCommunity",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the caller's community settings. Close the community view first."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.addCommunityChat",
+      "optional" : 0,
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Opens the visibility and confirmation form for adding this decimal-string peer id to the caller's community. Refreshes the community data when the form succeeds."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.topUpInvoice",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "money",
+      "summary" : "Open the Stars top-up sheet for the current invoice and send topUpClosed on dismissal."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.buyStars(missing)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.buyStars",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "amount",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "amount"
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows the Stars purchase sheet over the calling screen's window; amount, when a positive int, is the number of Stars the user needs, and nil opens the plain offer."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.businessMessage(\"away\", shortcut.id)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.businessMessage",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "shortcutId",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "shortcutId"
+      ],
+      "summary" : "Opens the message editor of the greeting (greetings) or away (away) message, editing the quick reply shortcutId when given."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.giveaway(peerId, nil, isGroup)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.giveaway",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "prepaidId",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "group",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "prepaidId",
+        "group"
+      ],
+      "summary" : "Opens giveaway setup for the channel or group peer: pass nil for a new giveaway or the id of one of its prepaid giveaways to configure that prize (nothing opens for an unknown id), and group true to word it for a group."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.boost(peerId, false)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.boost",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "features",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "peer",
+        "features"
+      ],
+      "summary" : "Opens the boost sheet of the channel or group peer: features true shows what each level unlocks, false lets the user apply boosts, \"reassign\" opens boost reassignment, \"reactions:<count>\" shows the level needed for that many custom reactions, and \"noAds:<level>\" shows the boosts needed to turn off ads."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.postStats(post.id)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.postStats",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the statistics of a post or story by the id stats.channel gives it (message:peer:namespace:id or story:peer:id), keeping the screen's analytics source."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.forward(item.id)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.forward",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens a public forward from stats.post by its id: the message in its chat (message:peer:namespace:id) or the story (story:peer:id), keeping the screen's analytics source."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.invite(subscription.inviteHash)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.invite",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "hash",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "hash"
+      ],
+      "summary" : "Opens the chat invite with this hash (the part of a t.me\/+hash link) through the app's join flow. Once the account has joined, opens the chat 1.5 seconds later and closes the modals of the window that showed the calling screen, so a subscription screen can close itself with ui.done right after calling it."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.giftCode(booster.slug)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.giftCode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "slug",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "slug"
+      ],
+      "summary" : "Opens the Premium gift code with this slug, as a giftcode link does."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.businessLink(l.link)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.businessLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Opens the message editor of the account's Business chat link with this URL, where its text and name are edited and saved. Does nothing for an unknown link."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.quickReply(r.shortcut, r.id)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.quickReply",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "shortcut",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "shortcut",
+        "id"
+      ],
+      "summary" : "Opens the message editor of the quick reply named shortcut (without \/), the one with shortcut id id or a new one when id is nil, as a chat pushed on the main navigation."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.giftStore(data.giftId)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.giftStore",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "giftId",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "giftId"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the resale store of the gift with this id (StarGift.Gift id, int or decimal string) over the calling screen's window, for the current account. Does nothing when the id is not in the gift catalog."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.addTon(missing)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.addTon",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "amount",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "amount"
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows the TON add funds sheet for a positive amount in nanotons the user still needs."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.savedChat",
+      "optional" : 0,
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the Saved Messages thread id (a threadId from chatList.saved, or a saved-chat search result id) in the main navigation, as a saved chat list row does."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.savedPreview",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Preview a saved message topic."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.savedWindow",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Open saved messages in another window."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.craftPicker",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "slot",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "demo",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "slot",
+        "ids",
+        "demo"
+      ],
+      "summary" : "Selects a collectible for a crafting slot, excluding the current selection. Sends picked(slot, gift)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.craftModels",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the models of this collection available through crafting."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.giftItem",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "destination",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "destination",
+        "id"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens a preview, Premium offer, marketplace, auction or lock explanation for a gift in the current recipient’s catalog."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await navigate.giftAuction(item.id, item.bidPeerId)"
+      ],
+      "kind" : "async",
+      "name" : "navigate.giftAuction",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "giftId",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "destination",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "giftId",
+        "peerId",
+        "destination"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the bid sheet of the running auction of the gift with this id, bidding for peerId (packed decimal id, nil for the account itself) with the sender's name hidden. Resolves once the sheet is shown; fails with \"notExists\" when the auction is over or unknown."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "navigate.back()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.back",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Closes the current screen or modal; a page pushed into a modal goes back to the screen under it. A pushed screen with `on back()` leaves without running it again, so the handler can confirm and then call navigate.back()."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "navigate.link(\"https:\/\/telegram.org\")"
+      ],
+      "kind" : "action",
+      "name" : "navigate.link",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Opens url in the browser after the Lockdown Mode check for links: asks first when Lockdown Mode wants that, and shows a notice instead when links are blocked."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "navigate.aiChat()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.aiChat",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the chat with the AI assistant."
+    },
+    {
+      "access" : "user",
+      "kind" : "action",
+      "name" : "navigate.pushChat",
+      "optional" : 0,
+      "parameters" : [
+        "id",
+        "query"
+      ],
+      "summary" : "Puts the chat with this packed decimal peer id on top of the current screen, so Back returns there; from the quick switcher it replaces the chat in the main window. When the query is a t.me link to a post of that chat, scrolls to that message."
+    },
+    {
+      "access" : "user",
+      "kind" : "action",
+      "name" : "navigate.openTopic",
+      "optional" : 0,
+      "parameters" : [
+        "peer",
+        "thread"
+      ],
+      "summary" : "Opens the topic with this thread id of the forum with this packed decimal peer id in the main window."
+    },
+    {
+      "access" : "user",
+      "kind" : "action",
+      "name" : "navigate.switchAccount",
+      "optional" : 0,
+      "parameters" : [
+        "account"
+      ],
+      "summary" : "Makes the account with this record id (from a peers item) the active account."
+    },
+    {
+      "access" : "user",
+      "kind" : "action",
+      "name" : "navigate.addAccount",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "signIn",
+      "summary" : "Starts signing in another account."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.mediaLimit",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind"
+      ],
+      "summary" : "Show the savedGifs or favedStickers Premium limit with the account's current usage."
+    },
+    {
+      "access" : "user",
+      "kind" : "action",
+      "name" : "navigate.accountsLimit",
+      "optional" : 0,
+      "parameters" : [
+        "count"
+      ],
+      "summary" : "Shows the Premium sheet that explains the limit of count accounts."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.quickSwitcher()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.quickSwitcher",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the Cmd+K chat switcher over the current window."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.plugins()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.plugins",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the plugin manager. Does nothing in a build without plugins (app.features().plugins is false)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.loomDeveloper()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.loomDeveloper",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the Loom Developer window. Does nothing in a build without it (app.features().loomDeveloper is false)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.export()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.export",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the full account export sheet (or shows the currently running export)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "navigate.upgradedChat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "screen",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "screen"
+      ],
+      "summary" : "Reopen an upgraded chat with a registered page above it once both screens are ready."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.chat(peerId)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.chat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Opens the Telegram chat for the packed peer id, supplied as a decimal string, after the Lockdown Mode confirmation when the chat needs one. The current screen stays open until it explicitly closes."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "navigate.createChannel()"
+      ],
+      "kind" : "action",
+      "name" : "navigate.createChannel",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Starts creating a new channel (the compose flow)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.peer(peerId)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.peer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Pushes the profile (info page) of the user, group or channel with this packed decimal id. Does nothing for a peer in a hidden chat."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.botApp(botId)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.botApp",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Opens the main Mini App of the bot with this packed decimal id in the in-app browser. Does nothing for a peer that is not a bot or is in a hidden chat."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.message(peerId, messageId)"
+      ],
+      "kind" : "action",
+      "name" : "navigate.message",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "summary" : "Opens the chat with this packed decimal peer id scrolled to the message with this id, and highlights it. Does nothing for a peer in a hidden chat."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.url(\"tg:\/\/settings\/privacy\")"
+      ],
+      "kind" : "action",
+      "name" : "navigate.url",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Opens url through the app's link handling: t.me and tg:\/\/ links open inside Telegram (chats, stickers, settings pages), other links open in the browser with the usual confirmations and Lockdown checks."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.external(\"https:\/\/telegram.org\/privacy\")"
+      ],
+      "kind" : "action",
+      "name" : "navigate.external",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "url"
+      ],
+      "summary" : "Opens url as an external link without asking first: the app's external link handling, the way a link in message text opens."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "navigate.username(\"@bot\")"
+      ],
+      "kind" : "action",
+      "name" : "navigate.username",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name"
+      ],
+      "summary" : "Resolves the public @username (the @ is optional) and opens its chat after the Lockdown Mode check for chats; does nothing when it doesn't resolve."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await navigate.lockdownMessage(code.messagePeerId, code.messageId)"
+      ],
+      "kind" : "async",
+      "name" : "navigate.lockdownMessage",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "returnType" : "bool",
+      "summary" : "Opens the chat with this packed decimal peer id scrolled to the message with this id after the Lockdown Mode check for chats (the check navigate.username makes), and resolves to true just before the chat opens. Does not resolve when the check is declined."
+    }
+  ],
+  "name" : "navigate",
+  "summary" : "Opens other parts of the app."
+}

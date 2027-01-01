@@ -1,0 +1,36 @@
+title "AIAssistant.DesignHistory.Title"
+meta presentation = "modal"
+meta closeButton = true
+meta width = 400
+
+import time
+import dates from "telegram:dates"
+import ui
+
+state history = ["title": "", "current": 0, "versions": []]
+state now = 0 from time.now(60000)
+state chosen = false
+
+func label(v) = v.version == 0 ? l10n("AIAssistant.DesignHistory.Original") : v.request != "" ? v.request : v.summary
+func detail(v) = v.version == 0 ? l10n("AIAssistant.DesignHistory.OriginalDetail") : l10n("AIAssistant.DesignHistory.Version", v.version, dates.dayAndTime(v.date, now))
+
+on open(id) {
+    for v in history.versions {
+        if !chosen && id == "version-\(v.version)" && v.version != history.current {
+            chosen = true
+            ui.done(v.version)
+        }
+    }
+}
+
+Screen {
+    Spacer().frame(height: 10)
+    ListSection(items: reverse(history.versions), key: "version", separators: true, header: history.title, footer: l10n("AIAssistant.DesignHistory.Footer")) {
+        slot row(v) {
+            Row(id: "version-\(v.version)", height: 54) {
+                RowTitleDesc(title: label(v), desc: detail(v)).lineLimit(1).fillWidth()
+                RowCheck(on: v.version == history.current).padding(leading: 10)
+            }
+        }
+    }
+}

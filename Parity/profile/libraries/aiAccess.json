@@ -1,0 +1,81 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "aiAccess.list",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: [\"general\": [\"key\", \"level\", \"folders\"], \"agents\": [[\"id\", \"key\", \"name\", \"level\", \"folderCount\"]]]. Keys identify stored access, folders contains stored folder IDs and agent ids are numeric. Agents arrive from the assistant service and the list updates when any access changes."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "aiAccess.get",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "summary" : "Source: the access with this key as [\"level\", \"folders\"], where level is \"full\", \"ask\" or \"readOnly\" and folders contains stored folder IDs. Updates when access changes."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAccess.setLevel",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "level",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "level"
+      ],
+      "sensitive" : "security",
+      "summary" : "Sets what the agent may change: level is \"full\", \"ask\" or \"readOnly\". The sources update at once."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "aiAccess.setFolders",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "folders",
+          "nullable" : true,
+          "type" : "[any]"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "folders"
+      ],
+      "sensitive" : "security",
+      "summary" : "Sets the folders the agent may see from the folderId field of each selected row. An empty list means all chats. The sources update at once."
+    }
+  ],
+  "name" : "aiAccess",
+  "summary" : "What the AI assistant and each custom agent may see and change (Agent Access). Keys come from these sources: one per agent, and one for the general assistant."
+}

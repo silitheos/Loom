@@ -1,0 +1,17 @@
+{
+  "binding" : "StoriesUI.StoryMediaSession",
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "storyGrid.perform",
+      "optional" : 0,
+      "parameters" : [
+        "command"
+      ],
+      "summary" : "Sends an {action, key, id} command to the story grid: open or toggle a story, show its menu, add stories or open the archive."
+    }
+  ],
+  "name" : "storyGrid",
+  "summary" : "The story grid behind stories.media.grid. Its host holds the story lists, the selection and the album pages."
+}

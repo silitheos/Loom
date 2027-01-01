@@ -1,0 +1,2693 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.prepareFeeException",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "scope",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "scope",
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Request the paid message revenue and a single-use token for an exception in this account or direct messages chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.finishFeeException",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "token",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "confirmed",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "refund",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "token",
+        "confirmed",
+        "refund"
+      ],
+      "summary" : "Consume the token after confirmation or cancellation. Refund only when paid revenue was reported."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.shareStyle",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Live public sharing theme and available backdrops. Supplies native media to a registered card renderer."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.stageShareStyle",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "style",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "style"
+      ],
+      "summary" : "Stage a sharing style for the bound peer and update its native artwork."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.saveShareStyle",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Persists a modified sharing theme from the current card renderer."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.get",
+      "optional" : 0,
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Source: a list of records, one per peer id in ids (a list of ids as ints or strings, kept in that order; peers the account does not know are left out until they load): id (the id as a string), title (the display name), hasTitle (true when the raw name is nonempty), status (what legacy peer rows show under the name: \"online\", \"last seen …\", \"bot\", \"N members\", \"N subscribers\", \"group\", \"channel\"), statusColor (\"accent\" while the user is online, else \"secondary\"), username (\"\" when none), avatar (the image name for PeerRow's avatar or Image: the peer's photo, or its coloured letters, loaded asynchronously by the screen), and verified, premium, scam, fake, bot, user, group and channel flags. Updates when a peer, its presence or its member count changes."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state peer = nil from peers.peer(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.peer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the user, group or channel with this packed decimal id as a peer record: id (the packed decimal id as a string), kind (user, bot, group, channel, community or secret), title (a user's first and last name joined by a space, or the chat title; empty for a deleted account), firstName, lastName, username (without @, empty when none), usernames (the active usernames), phone (empty unless known), monoforumId (a channel's direct messages chat id, nil when it has none), paidMessageStars (the Stars a group or a channel's direct messages charge per message, nil when free), avatar (Image name of the photo or letters), photo (true when the peer has a photo), premium, verified, scam, fake, deleted, isSelf, and presence (users only, otherwise nil: a record with status online, offline, recently, lastWeek, lastMonth or longAgo, and at, the Unix time the user is online until or was last seen, 0 when hidden); nil until the account knows the peer. Screens reading the same id share one engine subscription. A peer in a hidden chat reads as nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state chat = nil from peers.chat(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.chat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the chat with this peer as {id, mutedUntil, archived, pinned, unread, markedUnread, contact, blocked, members, about, needPhoneException, autoremoveTimeout, canSetAutoremove, canClearHistory, canClearForEveryone}: mutedUntil is the Unix time notifications stay muted until (0 when not muted, 2147483647 forever), archived is true in the Archive, unread is the unread message count, members the participant count of a group or channel (nil when unknown), about the bio or description (empty when none), needPhoneException true when adding this user as a contact should offer to share the account's phone number, autoremoveTimeout the auto-delete timer in seconds (nil when off or unknown), canSetAutoremove whether the account may change that timer, canClearHistory whether the history may be cleared, and canClearForEveryone whether a private chat may be cleared for both sides. A peer in a hidden chat reads as nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state secret = nil from peers.secretChat(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.secretChat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "sensitive" : "secrets",
+      "summary" : "Source: the secret chat with this packed decimal id as {id, userId, sha1, sha256}: userId is the other participant (read it with peers.peer), sha1 and sha256 are the key fingerprints as lists of byte values (nil until the key is known). nil when the id is not a secret chat; a secret chat in a hidden chat reads as nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state links = nil from peers.usernames(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.usernames",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: every username of the user, bot or channel with this packed decimal id in server order, as {username, items}: username is the public username (nil when none) and items are records {username, active, editable} (active shows on the profile, editable is the one the owner typed; the others are collectible). nil until the account knows the peer; a peer in a hidden chat reads as nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state popular = [] from peers.top(8)"
+      ],
+      "kind" : "source",
+      "name" : "peers.top",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "limit"
+      ],
+      "returnType" : "[record]",
+      "summary" : "Source: the account's frequently contacted peers (server top peers) in server order as peer records, at most limit, without hidden chats. Empty when the user turned top peers off."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state recent = [] from peers.opened(8)"
+      ],
+      "kind" : "source",
+      "name" : "peers.opened",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "limit"
+      ],
+      "returnType" : "[record]",
+      "summary" : "Source: the chats this account opened most recently, newest first, as peer records, at most limit, without hidden chats or peers missing locally."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state people = nil from peers.list(ids)"
+      ],
+      "kind" : "source",
+      "name" : "peers.list",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "[any]"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "returnType" : "[record]",
+      "summary" : "Source: peer records for up to 200 packed decimal peer ids, in the given order with duplicates, unknown peers and peers in hidden chats left out. nil until loaded; follows name and photo changes. Avatars attach to the screen automatically."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.cache",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "[any]"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Persists picker-discovered peers for these packed decimal peer ids into the local peer cache before confirmation. Local cache only, no TDLib RPC."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state link = nil from peers.inviteLink(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.inviteLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "string",
+      "summary" : "Source: the link that invites people to the group or channel with this packed decimal id: its primary invite link, else its public t.me link, else \"\" when the account has neither. nil until loaded; live."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state fee = nil from peers.messageFee(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.messageFee",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record?",
+      "summary" : "Source: the Stars a message to the peer with this packed decimal id costs, as a record with value and nanos, or nil when messages to it are free or it is in a hidden chat. Live."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state revenue = nil from peers.starsRevenue(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.starsRevenue",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record?",
+      "sensitive" : "money",
+      "summary" : "Source: the Stars revenue of the channel or bot with this packed decimal id as {available, current, overall, withdrawEnabled, nextWithdrawalAt}: whole Stars, and the Unix time of the next allowed withdrawal or nil. Nil until it has loaded or when the peer is in a hidden chat. Live."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "peers.sendInviteLink(peerId, ids)"
+      ],
+      "kind" : "action",
+      "name" : "peers.sendInviteLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "recipients",
+          "nullable" : false,
+          "type" : "[any]"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "recipients"
+      ],
+      "summary" : "Sends the link peers.inviteLink(id) gives, as a plain message, to each user in recipients (up to 200 packed decimal ids; other peers are skipped). Does nothing without a link. Fire-and-forget."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.botUsername",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "username",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "premium",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "username",
+        "premium"
+      ],
+      "returnType" : "record",
+      "summary" : "Checks a complete bot username. Returns the lowercase username, status (checking, valid, invalid, taken, suffixNotAllowed, premiumRequired, suffixLimit) and optional limit."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.createBot",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "managerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "username",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "viaDeeplink",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "managerId",
+        "name",
+        "username",
+        "viaDeeplink"
+      ],
+      "returnType" : "string",
+      "summary" : "Creates a bot for the visible manager and returns its peer id. Preserves username case. Fails with limitExceeded, taken, suffixNotAllowed, premiumRequired, a suffixLimit code and optional limit, or failed."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let id = await peers.resolve(\"botfather\")"
+      ],
+      "kind" : "async",
+      "name" : "peers.resolve",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "username",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "username"
+      ],
+      "returnType" : "string",
+      "summary" : "Looks up a public username (with or without @) on the server and resolves to the packed decimal peer id. Fails with notFound when no visible peer has it and invalid for an empty name."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state channels = nil from peers.inactiveChannels()"
+      ],
+      "kind" : "source",
+      "name" : "peers.inactiveChannels",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Source: the channels and groups the account joined but hasn't been active in, as Telegram suggests leaving them when a channel limit is reached: peer records (id, title, avatar) with lastActivityDate (Unix time), without chats in hidden chats; nil until loaded. Read once."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.leaveChannels(ids)"
+      ],
+      "kind" : "async",
+      "name" : "peers.leaveChannels",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "summary" : "Leaves the channels and groups with these ids from the last peers.inactiveChannels list (other ids are ignored), in the calling screen's analytics context; fails with failed when none of them was listed. Ask first with ui.confirmDestructive."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let result = await peers.joinInvite(hash)"
+      ],
+      "kind" : "async",
+      "name" : "peers.joinInvite",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "hash",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "hash"
+      ],
+      "returnType" : "record",
+      "summary" : "Joins the group or channel of a t.me\/+ invite hash in the calling screen's analytics context and resolves to {status, peer, webView}: status is joined (peer is the packed id of the joined chat, or nil), webView (webView is {bot, url, queryId, peer} for a bot that has to confirm the join), requestSent, tooMuchJoined, tooMuchUsers, flood, generic or empty. Fails with invalid for an empty hash."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state chat = nil from peers.permissions(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.permissions",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Live member permissions of a group or channel: {defaults (the banned rights flags every member gets, nil when unknown or for other peers), isForum, isGroup (basic group or supergroup), isChannel (supergroup or channel rather than a basic group), canBan (the account may remove members)}. nil while the peer is unknown. TDLib getChat (chat.permissions)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.moderation",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Live group permissions, limits, slow mode, paid message settings, booster exemption and removed member count."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.restricted",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "limit"
+      ],
+      "returnType" : "record",
+      "summary" : "Live restricted members up to limit with peer and ban (flags, until, by, at), loading and more."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setDefaultRights",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "flags",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "flags"
+      ],
+      "summary" : "Sets the default banned rights mask. Resolves once the group holds the rights that changed, fails with failed when it doesn't."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setBoostsToUnrestrict",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "boosts",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "boosts"
+      ],
+      "summary" : "Sets the boost threshold or nil to disable it. Fails with failed when the group does not take it."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setPaidMessagePrice",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "stars",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "stars"
+      ],
+      "summary" : "Sets the message price in Stars or nil to stop charging. Fails with failed when the group does not take it."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setSlowMode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "seconds"
+      ],
+      "summary" : "Set the slow mode interval. Returns the new id after a group upgrade or nil. Fails with tooManyChannels or failed."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setMemberRights",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "member",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "flags",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "until",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "member",
+        "flags",
+        "until"
+      ],
+      "summary" : "Apply a restriction until a Unix timestamp. Returns the new id after a group upgrade or nil. Fails with tooManyChannels or failed."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setMemberRank",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "member",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "rank",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "member",
+        "rank"
+      ],
+      "summary" : "Sets or clears (when empty) a group member's custom tag\/rank. TDLib setChatMemberStatus \/ custom title."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setReactions",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "settings",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "settings"
+      ],
+      "summary" : "Updates a chat's allowed reactions (all, empty, or list of reaction records), optional maxReactionCount and optional starsAllowed. Fails with boostRequired or failed. TDLib setChatAvailableReactions."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.channelMembers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Watches a channel or supergroup's contacts and recent members, permissions, hide-members state and server clock. TDLib getSupergroupMembers (contacts + recent) + getSupergroupFullInfo."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.moreChannelMembers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Loads the next page of recent members for the active peers.channelMembers subscription. TDLib getSupergroupMembers."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.setMembersHidden",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "hidden",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "hidden"
+      ],
+      "summary" : "Hides or reveals a supergroup's member list for non-admins. TDLib toggleSupergroupHasHiddenMembers."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.addMembers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "ids"
+      ],
+      "returnType" : "string?",
+      "summary" : "Adds members to a channel or supergroup, presenting the privacy-limited invite sheet for restricted peers and resolving to a bot peer id if a bot requires admin promotion, else nil. TDLib addChatMembers."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state banned = nil from peers.banned(peerId, query, 100)"
+      ],
+      "kind" : "source",
+      "name" : "peers.banned",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "query",
+        "limit"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the removed (banned) users of a group or channel, or with a query the restricted and banned users matching it, as {loading, more, members}: each member is {peer (peer record), bannedBy (peer record of the admin who banned or restricted them, nil when unknown), blocked (banned rather than restricted), botAccess (a bot's history access, nil for users), invitedAt (when they joined, nil for the creator)}. Live; raise limit for the next page, up to 5000. nil in a hidden chat. TDLib getSupergroupMembers (supergroupMembersFilterBanned, supergroupMembersFilterRestricted)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.setBanned(peerId, memberId, false)"
+      ],
+      "kind" : "async",
+      "name" : "peers.setBanned",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "member",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "banned",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "member",
+        "banned"
+      ],
+      "summary" : "Bans member from the group or channel for good (banned true) or lifts their ban and restrictions (false). Fails with failed in a hidden chat. TDLib setChatMemberStatus (chatMemberStatusBanned, chatMemberStatusLeft)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.addMember(peerId, memberId)"
+      ],
+      "kind" : "async",
+      "name" : "peers.addMember",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "member",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "member"
+      ],
+      "summary" : "Adds member back to the group (returning a removed user). Fails with failed in a hidden chat. TDLib addChatMember."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.addBotAdmin(peerId, botId, true, rights, rank)"
+      ],
+      "kind" : "async",
+      "name" : "peers.addBotAdmin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "bot",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "admin",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "rights",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "rank",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "bot",
+        "admin",
+        "rights",
+        "rank"
+      ],
+      "returnType" : "record",
+      "summary" : "Adds bot to chat id as a member or administrator with the named rights and optional custom rank, upgrading a basic group first when promoting. Resolves to {ok: true, peerId} or fails with {ok: false, peerId?, inactive?, rightsError?, memberError?}. TDLib upgradeBasicGroupChatToSupergroupChat, setChatMemberStatus, addChatMember."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state history = nil from peers.historyVisibility(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.historyVisibility",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Tracks whether new members can see old messages, the discussion link, the channel title and unlink permission (visible, linked, title, canUnlink)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.setHistoryVisible(peerId, true)"
+      ],
+      "kind" : "async",
+      "name" : "peers.setHistoryVisible",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "visible",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "visible"
+      ],
+      "returnType" : "any",
+      "summary" : "Sets whether new members can read previous messages in a channel or supergroup."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.unlinkDiscussion(peerId)"
+      ],
+      "kind" : "async",
+      "name" : "peers.unlinkDiscussion",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "any",
+      "summary" : "Disconnects the supplied discussion group from its linked channel."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.discussionCandidates",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Lists the packed decimal peer IDs of groups suitable to host a channel's discussion, in server order, excluding hidden chats. TDLib getSuitableDiscussionChats."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.discussionLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Watches a channel or group's linked discussion peer as {id, channel, mainCanPin, linkedCanPin}. TDLib getSupergroupFullInfo + getChat."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setDiscussionLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "channel",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "group",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "makeHistoryVisible",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "channel",
+        "group",
+        "makeHistoryVisible"
+      ],
+      "returnType" : "bool",
+      "summary" : "Links a channel to a discussion group (or unlinks when group is empty), upgrading basic groups and optionally making history visible first. Fails with {reason, group}. TDLib setChatDiscussionGroup."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.createDiscussionGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "title"
+      ],
+      "summary" : "Opens the supergroup creation flow with the suggested title and replies to event with the created peer id."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state data = nil from peers.forum(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.forum",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Live group facts {ready, legacy, migrationId, channel}. The channel has isForum, displayForumAsTabs, displayForumAsSidebar and canManageTopics."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.createForumTopic",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "icon",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "color",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "title",
+        "icon",
+        "color"
+      ],
+      "returnType" : "string",
+      "summary" : "Creates a forum topic with title, optional custom emoji icon file id and optional icon color (random when omitted), resolving to the new thread id string. TDLib createForumTopic."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.editForumTopic",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "threadId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "icon",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "hidden",
+          "nullable" : true,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "threadId",
+        "title",
+        "icon",
+        "hidden"
+      ],
+      "summary" : "Edits only what is non-nil of a forum topic: its title, its icon (an empty one takes it away) and the visibility of the General topic. TDLib editForumTopic, toggleGeneralForumTopicIsHidden."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let id = await peers.upgradeGroup(peerId)"
+      ],
+      "kind" : "async",
+      "name" : "peers.upgradeGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "string",
+      "summary" : "Upgrade a basic group to a supergroup and return its new peer id. Fails with tooManyChannels at the account limit."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.setForum(peerId, true, true, false)"
+      ],
+      "kind" : "async",
+      "name" : "peers.setForum",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "tabs",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "sidebar",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "enabled",
+        "tabs",
+        "sidebar"
+      ],
+      "returnType" : "any",
+      "summary" : "Set group topic and display flags. Sidebar requires tabs. Both display flags must be false when disabling topics."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state page = nil from peers.admins(peerId, 100)"
+      ],
+      "kind" : "source",
+      "name" : "peers.admins",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "limit"
+      ],
+      "returnType" : "record",
+      "summary" : "Live visible administrator ids and roles keyed by id with creator, promoter peer and community rights. Also loaded, loading, more and canAdd for community management. Increase limit up to 5000."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.setCommunityAdmin(peerId, member, rights, wasAdmin)"
+      ],
+      "kind" : "async",
+      "name" : "peers.setCommunityAdmin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "member",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "rights",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "wasAdmin",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "member",
+        "rights",
+        "wasAdmin"
+      ],
+      "returnType" : "any",
+      "summary" : "Set changeInfo, manageLinkedPeers, banUsers and addAdmins flags on a community administrator. Pass nil to dismiss and the role at opening as wasAdmin."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state members = nil from peers.memberCount(id)"
+      ],
+      "kind" : "source",
+      "name" : "peers.memberCount",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "int?",
+      "summary" : "Refresh and follow the group or channel participant count. Nil if unknown."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let id = await peers.createCommunity(peerId, title, visible)"
+      ],
+      "kind" : "async",
+      "name" : "peers.createCommunity",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "visible",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "title",
+        "visible"
+      ],
+      "returnType" : "string",
+      "summary" : "Create a community with the initial chat. Returns the new community id."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let result = await peers.linkCommunity(communityId, peerId, visible)"
+      ],
+      "kind" : "async",
+      "name" : "peers.linkCommunity",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "communityId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "visible",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "communityId",
+        "peerId",
+        "visible"
+      ],
+      "returnType" : "record",
+      "summary" : "Link a chat to a community. Returns status linked, requested or rejected with server text."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state data = nil from peers.communityRequests(id, revision)"
+      ],
+      "kind" : "source",
+      "name" : "peers.communityRequests",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "revision"
+      ],
+      "returnType" : "record",
+      "summary" : "Live paged chat link suggestions with raw peers, requester, member count, visibility and default rights. Increase revision to restart paging. Each update echoes the revision."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.moreCommunityRequests",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Load the next page of the open community request list."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.reviewCommunityRequest(id, peerId, true)"
+      ],
+      "kind" : "async",
+      "name" : "peers.reviewCommunityRequest",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "approve",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "peerId",
+        "approve"
+      ],
+      "returnType" : "any",
+      "summary" : "Approve or decline a pending link request. Fails with adminRequired, peersTooMuch or generic."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.reviewAllCommunityRequests(id, true)"
+      ],
+      "kind" : "async",
+      "name" : "peers.reviewAllCommunityRequests",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "approve",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "approve"
+      ],
+      "returnType" : "any",
+      "summary" : "Approve or decline all pending link requests. Fails with adminRequired, peersTooMuch or generic."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state data = nil from peers.joinRequests(peerId, \"\")"
+      ],
+      "kind" : "source",
+      "name" : "peers.joinRequests",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "query",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "query"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the pending join requests of a group or channel, live and paged, as {query, hasChat, broadcast, loaded, count, more, requests}: query echoes the search text (empty for the full list, which is shared with the chat's pending-requests panel and the profile's counter), broadcast is true for a channel, count the server total, more whether peers.moreJoinRequests can load another page, and requests the still pending ones as peer name records {id, avatar, user or title} with about (the requester's note or nil) and date (seconds). Nil in a hidden chat."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state details = nil from peers.inviteLinkDetails(peerId, link)"
+      ],
+      "kind" : "source",
+      "name" : "peers.inviteLinkDetails",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "link",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "link"
+      ],
+      "returnType" : "record?",
+      "summary" : "Source: one invite link of a group or channel with the people who used it, live and paged, as {invite, admin, joinedCount, joined, moreJoined, requestedCount, requested, moreRequested}: invite is a link record as in peers.inviteLinks (with price as {stars, nanos} per month for a paid link or nil), admin the creator's peer name record {id, avatar, user or title} with date (when the link was made) and bot, and joined and requested the importers as peer name records with date (seconds) and viaFolder. The importer lists are the ones the opening invite list shares, so peers.moreInviteImporters pages them everywhere. Nil when the link isn't known or the chat is hidden."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state data = [\"ready\": false] from peers.inviteLinks(peerId, \"\")"
+      ],
+      "kind" : "source",
+      "name" : "peers.inviteLinks",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "adminId"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the invite links of a group or channel, live and paged, as {ready, isAdmin, isChannel, peer, admin, totalCount, primary, username, active, revoked, creators, joined, moreActive, moreRevoked}. adminId \"\" lists the account's own links (with the other admins as creators, peer name records with count), a packed id lists that admin's links (isAdmin true, admin their peer name record with bot). primary is the permanent link shown in the box (nil for a public chat outside an admin's list), username is the chat's public username or nil, active (nil until loaded) and revoked are raw lists of link records {url, title, permanent, revoked, approval, price, expires, date, start, limit, joined, requested} (non-link entries serialize as nil), and joined the first three people who joined through primary as {key}. The list is shared with the chat's profile and settings, so every change shows everywhere. Nil in a hidden chat."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state programs = nil from peers.affiliatePrograms(peerId, false)"
+      ],
+      "kind" : "source",
+      "name" : "peers.affiliatePrograms",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "demo",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "demo"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the affiliate programs of mini apps for the user, bot or channel with this packed decimal id, live and paged, as {connected, suggested, more}: connected lists the programs it has joined as {bot, commission, months, url, participants} (left out with demo true, and for bots in hidden chats), suggested has the programs it can join under date, profitability and revenue as {bot, commission, months, revenue}, and more tells per sort whether another page exists. bot is the mini app's peer record with monthlyUsers; commission is in permille, months is 2147483647 for a lifetime program and revenue is {whole, nanos} Stars a day per user. Avatars attach to the screen automatically. Nil in a hidden chat."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state preview = nil from peers.affiliateProgram(peerId, botId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.affiliateProgram",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "botId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "botId"
+      ],
+      "returnType" : "record?",
+      "summary" : "Source: the affiliate program of the mini app botId as the peer with packed decimal id would join it: {bot, peer, commission, months, revenue}, from the suggestions peers.affiliatePrograms(id, …) holds, else the bot's own program. Nil while loading, when the bot has no program or in a hidden chat."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state found = nil from peers.searchBots(username)"
+      ],
+      "kind" : "source",
+      "name" : "peers.searchBots",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query"
+      ],
+      "summary" : "Searches Telegram for bots matching query (at most 64 bytes): nil while the search runs or for an empty query, then up to five bot peer records with business (whether the bot supports Telegram Business). Restarts when the query changes."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state targets = nil from peers.affiliateTargets()"
+      ],
+      "kind" : "source",
+      "name" : "peers.affiliateTargets",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "[record]",
+      "summary" : "Source: peer records of the account, its bots and its channels that can join an affiliate program. Nil until loaded. Avatars attach to the screen automatically."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state source = nil from peers.starRefProgram(botId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.starRefProgram",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the bot's own affiliate program as {program}: program is {commission, months, endDate} (commission in permille, months nil for lifetime, endDate the Unix time an ended program stops or nil), or nil when it has none. Live. Nil in a hidden chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.moreAffiliatePrograms",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "sort",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "sort"
+      ],
+      "summary" : "Loads the next page of the suggested programs of peers.affiliatePrograms(id, …) for sort date, profitability or revenue."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.leaveAffiliateProgram",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "url",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "url"
+      ],
+      "summary" : "Leaves the joined affiliate program with this referral url; it drops out of connected in peers.affiliatePrograms(id, false). Fire-and-forget."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setStarRefProgram",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "commission",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "months",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "commission",
+        "months"
+      ],
+      "returnType" : "record",
+      "sensitive" : "money",
+      "summary" : "Starts or updates the affiliate program of the bot with this packed decimal id: commission in permille (1 to 999) and months (nil for lifetime). commission nil ends the program. Resolves to {program} as peers.starRefProgram has it afterwards: Telegram refused when it isn't the requested one."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let link = await peers.connectAffiliate(peerId, botId)"
+      ],
+      "kind" : "async",
+      "name" : "peers.connectAffiliate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "botId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "botId"
+      ],
+      "returnType" : "record",
+      "summary" : "Joins the affiliate program of the mini app botId for the peer with this packed decimal id and resolves to the referral link {url, participants, commission, months}. Fails with failed when the server refuses."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.moreInviteLinks",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "adminId"
+      ],
+      "summary" : "Loads the next page of the invite links of peers.inviteLinks(id, adminId): active links first, then revoked ones."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let url = await peers.createInviteLink(peerId, [\"title\": nil, \"expireDate\": nil, \"usageLimit\": 10, \"requestNeeded\": false, \"stars\": nil])"
+      ],
+      "kind" : "async",
+      "name" : "peers.createInviteLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "spec",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "spec"
+      ],
+      "returnType" : "string",
+      "sensitive" : "money",
+      "summary" : "Creates an invite link for the group or channel and resolves to its URL; it heads the active list of peers.inviteLinks. spec: title (nil for none), expireDate (Unix seconds or nil), usageLimit (nil for unlimited), requestNeeded and stars (a monthly subscription price, or nil for a free link). Fails with failed."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.editInviteLink(peerId, link, [\"title\": \"VIP\", \"expireDate\": nil, \"usageLimit\": nil, \"requestNeeded\": nil])"
+      ],
+      "kind" : "async",
+      "name" : "peers.editInviteLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "link",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "spec",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "link",
+        "spec"
+      ],
+      "returnType" : "bool",
+      "summary" : "Changes an invite link of the group or channel and resolves to true. In spec nil leaves a field as it is: title (\"\" clears it), expireDate (0 for never), usageLimit (0 for unlimited) and requestNeeded. Fails with failed."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.deleteInviteLink(peerId, url)"
+      ],
+      "kind" : "async",
+      "name" : "peers.deleteInviteLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "link",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "link"
+      ],
+      "returnType" : "any",
+      "summary" : "Deletes a revoked invite link and resolves to nil once done. Fails with failed for a link that isn't revoked. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.deleteRevokedInviteLinks(peerId, \"\")"
+      ],
+      "kind" : "async",
+      "name" : "peers.deleteRevokedInviteLinks",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "adminId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "adminId"
+      ],
+      "returnType" : "any",
+      "summary" : "Deletes every revoked invite link of peers.inviteLinks(id, adminId) and resolves to nil once done. Fails with failed when there are none. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.moreInviteImporters",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "link",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "requested",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "link",
+        "requested"
+      ],
+      "summary" : "Loads the next page of the people who requested to join (requested true) or joined through the invite link open in peers.inviteLinkDetails."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.revokeInviteLink(peerId, link)"
+      ],
+      "kind" : "async",
+      "name" : "peers.revokeInviteLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "link",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "link"
+      ],
+      "returnType" : "any",
+      "summary" : "Revokes an invite link of the group or channel and resolves to nil once done; the invite lists open for the chat move it to their revoked links (a permanent link is replaced with a new one). Fails with failed. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.moreJoinRequests",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "query"
+      ],
+      "summary" : "Loads the next page of the join request list (or search) open for this chat and query."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.reviewJoinRequest",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "approve",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "peerId",
+        "approve"
+      ],
+      "summary" : "Approves or dismisses one pending join request through the chat's shared request list."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.reviewAllJoinRequests",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "approve",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "approve"
+      ],
+      "summary" : "Approves or dismisses every pending join request of the chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.memberList",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "returnType" : "record",
+      "summary" : "Live group or channel participants, roles, presence, activity, stories, rights and pending removals."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.loadMoreMembers",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session"
+      ],
+      "summary" : "Request the next page of channel participants."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.refreshMemberStories",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerIds",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "peerIds"
+      ],
+      "summary" : "Refresh story counts for visible members."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.removeMember",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "session",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "failed",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "session",
+        "peerId",
+        "failed"
+      ],
+      "summary" : "Remove an eligible participant. Sends the named failure event on error."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state targets = nil from peers.communities()"
+      ],
+      "kind" : "source",
+      "name" : "peers.communities",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Joined community ids in list order and details by id with canManage and optional linkedCount."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.recommendedBots",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Live bot recommendations with identity, subscriber count and status for each bot."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.recommendedChannels",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Live channel recommendations with identity, subscriber count and status for each channel."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.groupsInCommon",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Visible common groups in server order as peers with id and title, and hasMore (nil while loading)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "peers.loadCommonGroups",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Loads another page of the observed common groups."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state rating = nil from peers.starRating(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.starRating",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the Stars rating of the user with this packed decimal id as {level, stars, currentLevelStars, nextLevelStars, pendingStars, pendingAt}: level is -1 for a negative rating, currentLevelStars and nextLevelStars bound the current level (nextLevelStars nil at the top level), and pendingStars is the rating the user will have at the Unix time pendingAt (both nil when nothing is pending). nil until the profile is loaded or when the user has no rating; a user in a hidden chat reads as nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state photo = nil from peers.expandedPhoto(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.expandedPhoto",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: live large profile photo state for the peer with this packed decimal id as {id, width, height, photo, backdrop, ready, complete}, attaching full-size image delivery to the calling screen. Empty id or hidden\/photo-less peers read as nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state video = nil from peers.avatarVideo(peerId)"
+      ],
+      "kind" : "source",
+      "name" : "peers.avatarVideo",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: live profile avatar video for the peer with this packed decimal id as {id, source, startTimestamp}, attaching looping video playback to the calling screen. Empty id or hidden\/static-photo peers read as nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state counts = nil from peers.onlineCounts(peerId, \"recent\")"
+      ],
+      "kind" : "source",
+      "name" : "peers.onlineCounts",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "mode"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: live online member counts for a channel or supergroup as {recent, total} for mode \"recent\" or \"small\"; empty id or mode reads as nil."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.setUsernameActive(peerId, name, true)"
+      ],
+      "kind" : "async",
+      "name" : "peers.setUsernameActive",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "active",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "name",
+        "active"
+      ],
+      "returnType" : "any",
+      "summary" : "Shows (active true) or hides the username name on the profile of the account, of a bot it owns or of a channel it administers (id). Resolves to nil; fails with limit when too many usernames are active, failed otherwise. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await peers.reorderUsernames(peerId, map(items, \"username\"))"
+      ],
+      "kind" : "async",
+      "name" : "peers.reorderUsernames",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "names",
+          "nullable" : false,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "names"
+      ],
+      "returnType" : "any",
+      "summary" : "Saves the order of the usernames of the account, of a bot it owns or of a channel it administers (id): names is every username in the new order. Resolves to nil; fails with failed when names doesn't list each username once."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state appIds = [] from peers.recommendedApps()"
+      ],
+      "kind" : "source",
+      "name" : "peers.recommendedApps",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Source: the packed decimal ids of the Mini App bots Telegram recommends to the account, in recommendation order; an empty list until the recommendations are cached. Read each with peers.peer."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.names",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "ids"
+      ],
+      "returnType" : "list",
+      "summary" : "Name records for the current account and a list of visible users, in input order."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.createGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "ids",
+          "nullable" : false,
+          "type" : "list"
+        },
+        {
+          "name" : "ttl",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "username",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "forum",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "supergroup",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "ids",
+        "ttl",
+        "username",
+        "forum",
+        "supergroup"
+      ],
+      "returnType" : "string",
+      "summary" : "Create a group or supergroup with the requested initial members. Returns its peer ID."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.reactionSenders",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "The account's public channels eligible to send a paid reaction, in server order. Returns peer records and follows hidden chat visibility."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.publicChannels",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "required",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "required"
+      ],
+      "returnType" : "record",
+      "summary" : "Visible public channels whose names may be released when the public address limit is reached."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.checkPublicName",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "username",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "username",
+        "peerId"
+      ],
+      "returnType" : "record",
+      "summary" : "Interactive address format and availability for a new or existing public chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.visibility",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Watches a group or channel's visibility state: kind, addressName, prefixes, permanent invite link and recent joiners, administered public chats, limits, collectible usernames, discussion link, join-to-send, join approval and copy protection. TDLib getChat + getSupergroupFullInfo + getCreatedPublicChats + getChatInviteLinkMembers."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.setVisibility",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "settings",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "settings"
+      ],
+      "returnType" : "string?",
+      "summary" : "Saves visibility changes ({address, forwarding, joinToSend, approve}) for a group or channel, upgrading basic groups to supergroups when setting a public address and returning the upgraded peer id or nil. Fails with tooManyChannels or generic. TDLib setSupergroupUsername, upgradeBasicGroupChatToSupergroupChat, toggleChatHasProtectedContent, toggleSupergroupJoinToSendMessages, toggleSupergroupJoinByRequest."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.revokePublicName",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Release the address of a visible public channel administered by this account."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.createChannel",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "about",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "username",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "about",
+        "username"
+      ],
+      "returnType" : "string",
+      "summary" : "Create a broadcast channel, optionally assign a username, and return its peer ID."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.discovery",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "accounts",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "query",
+        "accounts"
+      ],
+      "returnType" : "record",
+      "summary" : "Recent and frequent chats, local and public peer matches, or signed-in accounts. Names the query it answers; complete once the server has answered too."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "peers.searchPublic",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "query"
+      ],
+      "returnType" : "record",
+      "summary" : "Visible local matches followed by the combined local and remote results for this query."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "peers.snapshot",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "record",
+      "summary" : "Read the current visible peer record once, or nil if unavailable."
+    }
+  ],
+  "name" : "peers",
+  "summary" : "Users, groups and channels of the current account, as records for PeerRow."
+}

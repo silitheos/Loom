@@ -1,0 +1,27 @@
+test "only eligible statuses carry the frame key and selection leaves topic frames shared" {
+    expect(statusBadge(["emojiStatusId": "5"], false, false).source == "frames:status.5:once:count=2:end=first:tint")
+    expect(statusBadge(["emojiStatusId": "5", "liteEmoji": true], false, false).source == "frames:status.5:still:tint")
+    expect(statusBadge(["emojiStatusId": "5", "isFake": true], false, false).source == "")
+    expect(statusBadge(["emojiStatusId": "5", "isScam": true], false, false).source == "")
+    expect(topicSource(["topicIcon": "frames:fs_5:still:rate=30:tint"], true) == "frames:fs_5:still:rate=30:tint" && topicSource(["topicIcon": "frames:fs_5:still:rate=30:tint"], false) == "frames:fs_5:still:rate=30:tint")
+    expect(topicSource(["topicIcon": ":0:12:0:a:b"], true) == "chatlist-topic:1:0:12:0:a:b")
+}
+
+test "a chat shows the mark of its account" {
+    expect(statusBadge(["isScam": true, "isFake": true, "isPremium": true], false, false).icon == "icon.peerScam")
+    expect(statusBadge(["isFake": true, "emojiStatusId": "5"], false, false).icon == "icon.peerFake")
+    expect(statusBadge(["isPremium": true], false, false).icon == "icon.peerPremium")
+    expect(statusBadge(["isPremium": true], true, false).icon == "icon.peerPremiumActive")
+    expect(statusBadge(["isVerified": true, "emojiStatusId": "5"], true, false).icon == "icon.peerVerifiedActive")
+    expect(statusBadge(["emojiStatusId": "5", "emojiStatusGiftColor": 1122867], true, true).gift == "listSelectionText")
+    expect(statusBadge(nil, false, false) == nil)
+}
+
+test "group sender keeps LTR spans unchanged and marks RTL spans before the avatar" {
+    expect(sender(["senderName": "Alice Cooper", "senderAvatar": "avatar.1"], [:], false) == [["text": "🤡", "emoji": "avatar.1"], ["text": " "], ["text": "Alice Cooper"]])
+    expect(sender(["senderName": "Alice Cooper", "senderAvatar": "avatar.1"], [:], true) == [["text": fromCodepoints([8207])], ["text": " ", "size": 1, "kern": -4], ["text": "🤡", "emoji": "avatar.1"], ["text": " ", "kern": 6], ["text": "Alice Cooper"]])
+    expect(sender(["senderName": "דני", "senderAvatar": "avatar.2"], [:], true) == [["text": fromCodepoints([8207])], ["text": " ", "size": 1, "kern": -4], ["text": "🤡", "emoji": "avatar.2"], ["text": " ", "kern": 6], ["text": "דני"]])
+    expect(sender(["senderName": "علي", "senderAvatar": "avatar.3"], [:], true) == [["text": fromCodepoints([8207])], ["text": " ", "size": 1, "kern": -4], ["text": "🤡", "emoji": "avatar.3"], ["text": " ", "kern": 6], ["text": "علي"]])
+    expect(sender(["senderName": "Alice Cooper"], [:], true) == [["text": "Alice Cooper"]])
+    expect(sender(["senderName": "Alice Cooper", "senderAvatar": "avatar.1", "peerKind": "topic"], [:], true) == [["text": "Alice Cooper"]])
+}

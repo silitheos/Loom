@@ -1,0 +1,234 @@
+test "only the first invite page can time out and create works throughout" {
+    scenario("loading")
+    set(data: ["ready": true, "active": nil])
+    expect(listLoadDelay() == 20 && element("loading").exists && !element("invite-list-error").exists)
+    tap("add_link")
+    expectCall("ui.modal", count: 1)
+
+    set(listTimedOut: true)
+    expect(element("invite-list-error").exists && !element("loading").exists && !element("primary").exists)
+    tap("add_link")
+    expectCall("ui.modal", count: 2)
+
+    set(data: [...data, "active": []])
+    expect(listLoadDelay() == 0 && !element("invite-list-error").exists && !element("loading").exists)
+
+    set(data: [...data, "active": [["url": "https://t.me/+Next"]], "moreActive": true])
+    handle("scrollEnd")
+    expectCall("peers.moreInviteLinks", count: 1)
+    expect(element("active:https://t.me/+Next").exists && !element("invite-list-error").exists)
+}
+
+test "a public invite link stays usable when the first page times out" {
+    scenario("public")
+    set(data: [...data, "active": nil], listTimedOut: true)
+    expect(element("invite-list-error").exists && element("primary").exists)
+    tap("primary")
+    expectCall("ui.copy", count: 1)
+}
+
+test "a newly revoked link needs a fresh delete all answer" {
+    tap("delete_all")
+    set(data: [...data, "revoked": data.revoked + [["url": "https://t.me/+Later", "revoked": true, "date": 1765800000, "joined": 0]]])
+    handle("deleteAllConfirmed")
+    expectCall("peers.deleteRevokedInviteLinks", count: 0)
+    expectCall("ui.confirm", count: 2)
+    handle("deleteAllConfirmed")
+    expectCall("peers.deleteRevokedInviteLinks", count: 1)
+}
+
+test "create row asks for a new link and the copy lands on the clipboard" {
+    tap("add_link")
+    expectCall("ui.modal", args: ["invite.edit", ["peerId": ""], "created", ["source": "add_link"]], count: 1)
+    handle("created", args: ["https://t.me/+New"])
+    expectCall("ui.copy", count: 1)
+}
+
+test "an admin page has no create row and no sticker" {
+    scenario("admin")
+    expect(!element("add_link").exists)
+    expect(element("primary").exists)
+}
+
+test "delete all asks first and deletes once confirmed" {
+    tap("delete_all")
+    expectCall("ui.confirm", count: 1)
+    handle("deleteAllConfirmed")
+    expectCall("peers.deleteRevokedInviteLinks", count: 1)
+}
+
+test "loading links show the loading row" {
+    scenario("loading")
+    expect(element("loading").exists)
+    expect(!element("delete_all").exists)
+}
+
+test "a main link that is still loading offers nothing to copy, share or open" {
+    expect(element("primaryMore").exists)
+    expect(!element("primaryCopy").disabled && !element("primaryShare").disabled)
+    set(data: [...data, "primary": nil, "joined": [], "active": nil])
+    expect(contains(element("primary").text, "Loading"))
+    expect(!element("primaryMore").exists)
+    expect(element("primaryCopy").disabled && element("primaryShare").disabled)
+}
+
+test "the primary link comes first and admins precede revoked links" {
+    expect(element("primary").frame.y < element("add_link").frame.y)
+    expect(element("creator:1").frame.y < element("delete_all").frame.y)
+}
+
+test "public links copy and share without invitation usage" {
+    scenario("public")
+    expect(!element("primaryUsage").exists)
+    tap("primary")
+    expectCall("ui.copy", count: 1)
+    tap("primaryShare")
+    expectCall("ui.share", args: ["https://t.me/designchat"])
+}
+
+test "exhausted links expire and revoked links only summarize usage" {
+    expect(expired(activeLinks()[1]))
+    expect(!usable(activeLinks()[1]))
+    expect(usage(activeLinks()[1]) == "10 joined • expired")
+    expect(usage(revokedLinks()[0]) == "no one joined")
+    expect(expired(["expires": now]))
+}
+
+test "a link that asks an admin says so while it works" {
+    expect(usage(["url": "https://t.me/+Ask", "revoked": false, "approval": true, "joined": 0]) == "no one joined • approval required")
+    expect(usage(["url": "https://t.me/+Ask", "revoked": false, "approval": true, "joined": 5, "requested": 2]) == "5 joined, 2 requests • approval required")
+    expect(usage(["url": "https://t.me/+Ask", "revoked": false, "approval": true, "joined": 0, "expires": floor(now) + 90000]) == "no one joined • expires in 2 days • approval required")
+    expect(usage(["url": "https://t.me/+Ask", "revoked": false, "approval": true, "joined": 0, "expires": floor(now) - 1]) == "no one joined • expired")
+    expect(usage(["url": "https://t.me/+Ask", "revoked": true, "approval": true, "joined": 0]) == "no one joined")
+    expect(usage(["url": "https://t.me/+Ask", "revoked": false, "approval": false, "joined": 0]) == "no one joined")
+}
+
+test "a channel opened without the flag still gets the channel QR code" {
+    scenario("channelEmpty")
+    handle("linkAction", args: [["url": "https://t.me/+Chan", "action": "qr"]])
+    expectCall("ui.modal", args: ["invite.qr", ["link": "https://t.me/+Chan", "isChannel": true], "qrClosed"], count: 1)
+}
+
+test "the header of the revoked links stands on the left, delete all on the right" {
+    expect(element("revoked_header").frame.x < 40)
+    expect(element("delete_all").frame.x > 200)
+}
+
+test "a link in the list waits for the answer" {
+    set(peerId: "10", busy: "")
+    handle("linkAction", args: [["action": "revoke", "url": data.primary.url]])
+    expectCall("ui.ask", count: 1)
+    expectCall("peers.revokeInviteLink", count: 0)
+}
+
+test "a link in the list goes after a yes" {
+    scenario("confirmed")
+    set(peerId: "10", busy: "")
+    handle("linkAction", args: [["action": "revoke", "url": data.primary.url]])
+    expectCall("peers.revokeInviteLink", args: ["10", data.primary.url], count: 1)
+}
+
+test "revoking a link of a channel speaks of the channel" {
+    scenario("channelEmpty")
+    set(peerId: "10", busy: "")
+    handle("linkAction", args: [["action": "revoke", "url": data.primary.url]])
+    expectCall("ui.ask", args: [["title": "Revoke Link", "text": "Are you sure you want to revoke this link? Once this is done, nobody will be able to use it to join the channel.", "ok": "Revoke", "cancel": "Cancel", "destructive": true]])
+}
+
+test "another admin without a permanent link has no card that loads forever" {
+    set(data: ["ready": true, "isAdmin": true, "isChannel": true, "primary": nil, "username": nil, "joined": [], "active": nil, "revoked": [], "creators": [], "peer": data.peer])
+    expect(element("primary").exists)
+    set(data: ["ready": true, "isAdmin": true, "isChannel": true, "primary": nil, "username": nil, "joined": [], "active": [["url": "https://t.me/+A", "revoked": false, "permanent": false, "approval": false, "joined": 1]], "revoked": [], "creators": [], "peer": data.peer])
+    expect(!element("primary").exists)
+}
+
+test "delete all stands above the card of the revoked links, not beyond its edge" {
+    expect(element("delete_all").frame.x + element("delete_all").frame.width == element("revoked_header").frame.x + element("revoked_header").frame.width - 34)
+}
+
+test "derived active and revoked lists filter nil entries, exclude primary, and sort revoked newest first" {
+    set(data: ["ready": true, "isAdmin": false, "isChannel": false, "primary": ["url": "https://t.me/+P", "revoked": false, "permanent": true, "approval": false, "joined": 3], "username": nil, "joined": [], "active": [nil, ["url": "https://t.me/+P", "revoked": false, "permanent": true, "approval": false, "joined": 3], ["url": "https://t.me/+A", "revoked": false, "permanent": false, "approval": false, "joined": 1], ["url": nil]], "revoked": [nil, ["url": "https://t.me/+1", "revoked": true, "date": 1], ["url": "https://t.me/+3", "revoked": true, "date": 3], ["url": "https://t.me/+2", "revoked": true, "date": 2]], "creators": [], "peer": data.peer])
+    expect(count(activeLinks()) == 1 && activeLinks()[0].url == "https://t.me/+A")
+    expect(count(revokedLinks()) == 3 && revokedLinks()[0].url == "https://t.me/+3" && revokedLinks()[1].url == "https://t.me/+2" && revokedLinks()[2].url == "https://t.me/+1")
+    expect(element("revoked:https://t.me/+3").frame.y < element("revoked:https://t.me/+2").frame.y)
+    expect(element("revoked:https://t.me/+2").frame.y < element("revoked:https://t.me/+1").frame.y)
+}
+
+test "unloaded active list stays nil while public URL respects prefix and admin flag" {
+    set(data: ["ready": true, "isAdmin": false, "isChannel": false, "primary": nil, "username": "designchat", "joined": [], "active": nil, "revoked": [], "creators": [], "peer": data.peer], urlPrefix: nil)
+    expect(activeLinks() == nil)
+    expect(publicURL() == "https://t.me/designchat")
+    set(urlPrefix: "https://telegram.me/")
+    expect(publicURL() == "https://telegram.me/designchat")
+    set(data: [...data, "isAdmin": true])
+    expect(publicURL() == nil)
+    set(data: [...data, "isAdmin": false, "username": ""])
+    expect(publicURL() == nil)
+}
+
+test "link start, paid flag, and load more are derived from raw fields" {
+    expect(linkStart(["date": 9, "start": 12]) == 12)
+    expect(linkStart(["date": 9, "start": nil]) == 9)
+    expect(linkStart(["date": nil, "start": nil]) == 0)
+    expect(isPaid(["price": ["stars": 100, "nanos": 0]]))
+    expect(!isPaid(["price": nil]))
+    set(data: [...data, "moreActive": false, "moreRevoked": false])
+    expect(!canLoadMore())
+    handle("scrollEnd")
+    expectCall("peers.moreInviteLinks", count: 0)
+    set(data: [...data, "moreActive": true, "moreRevoked": false])
+    expect(canLoadMore())
+    set(data: [...data, "moreActive": false, "moreRevoked": true])
+    expect(canLoadMore())
+    handle("scrollEnd")
+    expectCall("peers.moreInviteLinks", count: 1)
+}
+
+test "a link with a long status has room for both lines, and the card for all links" {
+    set(data: [...data, "creators": [], "revoked": [], "active": [["url": "https://t.me/+Short", "revoked": false, "permanent": false, "joined": 0], ["url": "https://t.me/+Long", "revoked": false, "permanent": false, "joined": 0, "approval": true, "expires": floor(now) + 90000]]])
+    expect(element("active:https://t.me/+Short").frame.height == 54)
+    expect(element("active:https://t.me/+Long").frame.height > 54)
+    expect(element("active:https://t.me/+Long").frame.y == element("active:https://t.me/+Short").frame.y + 54)
+}
+
+test "deleting a revoked link waits for the answer" {
+    handle("linkAction", args: [["action": "delete", "url": "https://t.me/+Older"]])
+    expectCall("ui.ask", args: [["title": nil, "text": "Are you sure you want to delete this link?", "ok": "Delete", "cancel": "Cancel", "destructive": true]], count: 1)
+    expectCall("peers.deleteInviteLink", count: 0)
+}
+
+test "Cancel keeps the revoked link" {
+    scenario("cancelled")
+    handle("linkAction", args: [["action": "delete", "url": "https://t.me/+Older"]])
+    expectCall("ui.ask", count: 1)
+    expectCall("peers.deleteInviteLink", count: 0)
+    expect(busy == "")
+}
+
+test "a yes deletes the revoked link once" {
+    scenario("confirmed")
+    handle("linkAction", args: [["action": "delete", "url": "https://t.me/+Older"]])
+    expectCall("peers.deleteInviteLink", args: ["", "https://t.me/+Older"], count: 1)
+}
+
+test "deleting a revoked link refuses the primary link and re-checks state after confirmation" {
+    scenario("confirmed")
+    set(data: [...data, "primary": [...data.primary, "revoked": true]])
+    handle("linkAction", args: [["action": "delete", "url": data.primary.url]])
+    expectCall("ui.ask", count: 0)
+    expectCall("peers.deleteInviteLink", count: 0)
+    set(busy: "deleteAll")
+    handle("deleteLink", args: ["https://t.me/+Older"])
+    expect(busy == "deleteAll")
+    expectCall("peers.deleteInviteLink", count: 0)
+    set(busy: "", data: [...data, "revoked": []])
+    handle("deleteLink", args: ["https://t.me/+Older"])
+    expect(busy == "")
+    expectCall("peers.deleteInviteLink", count: 0)
+}
+
+test "deleting a revoked link is a dangerous row of its menu" {
+    set(data: [...data, "revoked": [["url": "https://t.me/+Older", "revoked": true, "permanent": false, "joined": 0]]])
+    handle("linkMenu", args: ["https://t.me/+Older"])
+    expectCall("ui.menu", args: ["linkAction", [["id": ["url": "https://t.me/+Older", "action": "delete"], "title": "Delete", "icon": "menu_delete", "destructive": true]]], count: 1)
+}

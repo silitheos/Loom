@@ -1,0 +1,580 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "ai.pairingStatus",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: whether the local Dictator app reports that it has paired with Telegram. Observe this while offering to approve a pending connection. Releasing the source cancels the pending request if it has not been approved."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "ai.acceptPairing",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "signIn",
+      "summary" : "Approves the pending connection from Dictator on this Mac. Shows no progress. Resolves to paired, or fails with a record with kind and optional message when pairing fails, or with cancelled when the prompt is dismissed or declined first. Closing the prompt cancels the request."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.declinePairing",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Declines the pending connection from Dictator when the pairing prompt is dismissed before approval. Cancels its progress and ignores later replies."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "ai.groupAgents",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "revision",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "revision"
+      ],
+      "summary" : "Loads the custom agents available to add to a new assistant group. Returns revision (the argument passed in), items (a list of records with numeric id and name, or nil on failure), and error (nil on success, or a record with kind and optional message). Change revision to reload after creating an agent."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.openAgentCreator",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Opens the custom agent template picker and editor. After the agent is saved, runs `on <event>(id)` with its numeric id. Cancelling the editor sends no reply."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.createGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "name",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "members",
+          "nullable" : true,
+          "type" : "[any]"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "name",
+        "members"
+      ],
+      "summary" : "Creates an assistant group with this name and ordered list of numeric agent ids. The first member leads. On success registers and opens the group's chat. Runs `on <event>(error)` with nil on success or the error text to display."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.saveAgent",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "name",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "instructions",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "avatar",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id",
+        "name",
+        "instructions",
+        "avatar"
+      ],
+      "summary" : "Saves the custom agent with this id (name, instructions, and avatar as [\"emoji\": e, \"palette\": n, \"shape\": n], or nil to keep the current one). Then runs `on <event>(error, agent)`. The error is \"\" on success or a record with kind and an optional message. The agent is the saved record (id, name, instructions, speed, role, routines, avatar)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "ai.settings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Returns connection (notRunning, unreachable or connected), status (nil when disconnected), enabled, finishSound, lockWithMac and a provider catalog with id, title, keyPage, local and signIn. Status contains phase, detail, ready, paired, pairingRequested, hasKey, signInEnded, provider, providerTitle, model, voice, learnUsage, optional deepMemory and optional appUpdate (version, build and state). The optional deepMemoryOverride, learnUsageOverride and savedProvider fields carry local changes awaiting a service refresh."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.set",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "event",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "on",
+        "event"
+      ],
+      "summary" : "Turns lockWithMac, finishSound, deepMemory or learnUsage on or off. Turning on finishSound plays it once. ai.settings reflects the change at once. When the assistant refuses a memory setting, the value goes back and `on <event>(error)` runs with a record containing kind (unavailable, stopped, transport or agent) and a message for transport and agent errors."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.checkKey",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Runs `on <event>(empty)` with true when the API key typed in the screen's secret field (secretField ai.settings.key) is empty after trimming spaces and new lines."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.saveCredentials",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "provider",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "provider"
+      ],
+      "summary" : "Switches the assistant to provider with the trimmed API key from the native secret field ai.settings.key and restarts it. An empty key keeps the saved key or uses none for local and sign-in providers. Runs `on <event>(error)` with nil on success or the same error record as ai.set on failure."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.openHarness",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "connect",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "connect"
+      ],
+      "summary" : "Opens Dictator, the assistant's Mac app; with connect true, at its screen for connecting to Telegram. Shows a notice when Dictator is not installed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.clearHistory",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Deletes the chat history with the assistant at once. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.disconnect",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Disconnects the assistant from this account at once and turns it off. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.saveRoutine",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "routine",
+          "nullable" : false,
+          "type" : "value"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "instructions",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "everyMinutes",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "nextRun",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "chats",
+          "nullable" : false,
+          "type" : "value"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "routine",
+        "title",
+        "instructions",
+        "everyMinutes",
+        "nextRun",
+        "chats"
+      ],
+      "summary" : "Saves a routine edited on screen. routine is the record the screen was opened with (kind \"schedule\", \"watch\" or \"hook\", id and the original fields); only the fields that differ from it are sent. everyMinutes (0 runs once) and nextRun (seconds since 1970, 0 when not set) apply to schedules and watches; chats (a list of records with id, or nil for every chat) to hooks. Then runs `on <event>(error, routine)`: error is \"\" on success or a record with kind and optional message; routine is the saved model record on success or nil on failure."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.setAutomationPaused",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "paused",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id",
+        "paused"
+      ],
+      "summary" : "Pauses the assistant automation with this numeric id when paused is true and resumes it otherwise. Replies to the named handler as event(error, paused), where error is empty on success or a message to display on failure."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.deleteAutomation",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id"
+      ],
+      "summary" : "Permanently deletes the assistant automation with this numeric id. Confirm first with ui.confirm. Replies to the named handler as event(error), where error is empty on success or a message to display on failure."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "ai.automationMarkdown",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "text",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "text"
+      ],
+      "summary" : "Parses automation instructions or last-run text in the app's document helper. Emits {text, spans}: text is the bounded literal until parsing finishes, then the display text. Spans is a list for Text(spans:) with supported styling and filtered links, or nil for plain text."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "ai.taskDetail",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "revision"
+      ],
+      "summary" : "Loads the background task that opened this screen. Change revision to request a fresh snapshot. Returns {revision, detail, error}; detail is nil on failure, otherwise {task, prompt, started, ended, now, attempts, transcript}. Task is {id, title, status (running, finished, failed or stopped), seconds, chat, result}. Timestamps are Unix seconds. Transcript entries contain kind (text, tool or status), emoji, title, text, started, ended and elapsed seconds. An unfinished task or entry has a nil ended value. An unfinished entry also has a nil duration. On failure, error has a kind (unavailable, transport, agent or stopped) and an optional message."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.stopTask",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Stops the background task that opened this screen. Replies with on <event>(error), where error is nil on success or has the same kind and optional message as a taskDetail error."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "ai.taskMarkdown",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "texts",
+          "nullable" : false,
+          "type" : "[string]"
+        }
+      ],
+      "parameters" : [
+        "texts"
+      ],
+      "summary" : "Parses the task's prompt, transcript messages and result in the app's document helper. Emits a list in the input order; each {text, spans} record starts with bounded literal text and updates to sanitized display text with spans for Text(spans:)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.pickChat",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Opens the assistant's chat picker. The pick runs `on <event>(chat)` with chat as [\"id\": peer id, \"title\": the chat's name, \"\" when unknown]."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.writeShortcut",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "description",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "script",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "description",
+        "script"
+      ],
+      "summary" : "Asks the assistant to write the steps of a shortcut from description, or to change script (\"\" for a new one) as described, then checks them and asks once more to fix a problem. Runs `on <event>(error, shortcut)`: error is \"\" on success, otherwise the text to show; shortcut is [\"title\", \"icon\", \"script\", \"problem\"], problem being \"\" or what is still wrong with the steps."
+    },
+    {
+      "access" : "public",
+      "kind" : "pure",
+      "name" : "ai.appendShortcutStep",
+      "optional" : 0,
+      "parameters" : [
+        "script",
+        "line"
+      ],
+      "summary" : "script with line appended as its last line (trailing newlines of script dropped first; just line when script is empty)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.saveShortcut",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "original",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "icon",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "iconFileId",
+          "nullable" : true,
+          "type" : "int64"
+        },
+        {
+          "name" : "script",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "showInChats",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "original",
+        "title",
+        "icon",
+        "iconFileId",
+        "script",
+        "showInChats"
+      ],
+      "summary" : "Checks script and saves the shortcut in the assistant's library: original is the JSON of the shortcut being edited (\"\" for a new one), an empty title becomes one made from the steps, iconFileId is the custom emoji id of icon or nil, showInChats pins it to every chat or unpins it. Runs `on <event>(error)`: error is \"\" when saved, otherwise what is wrong with the steps."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.deleteShortcut",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Deletes the shortcut with this id from the assistant's library at once. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "ai.pickEmoji",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "id"
+      ],
+      "summary" : "Opens the app's emoji picker under the element with this id. A pick runs `on <event>(emoji, fileId)`: the emoji text and, for a custom emoji, its file id (nil otherwise)."
+    }
+  ],
+  "name" : "ai",
+  "summary" : "The AI assistant (Dictator) of this Mac: its agents, routines and settings. Calls go to the local assistant service."
+}

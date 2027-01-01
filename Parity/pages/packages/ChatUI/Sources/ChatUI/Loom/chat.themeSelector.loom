@@ -1,0 +1,173 @@
+import ui
+import peers
+import themes
+import app
+import navigate
+import people from "telegram:people"
+
+title "Telegram.ChatThemeSelectorController"
+meta assistantTitle = "ChatTheme.Theme"
+meta analytics = "chat.theme"
+meta background = "clear"
+meta ready = "ready"
+requires account
+
+state session = [:] from themes.chat()
+state catalog = [:] from themes.chatCatalog(bubbled)
+state ready = false
+state selection = "none"
+state bubbled = true
+state hovered = ""
+state selectedOwner = ""
+state lookup = ""
+state owner = nil from peers.peer(lookup)
+state pending = nil
+state saving = false
+
+func ownerId() = first(catalog.themes ?? [], tile => tile.id == selection).ownerId ?? selectedOwner
+func canApply() = ready && (selection != session.installed || bubbled != session.bubbled)
+func canRemoveWallpaper() = ready && session.wallpaper != (catalog.wallpapers[selection] ?? session.defaultWallpaper)
+func previewLabel(tile, labels) = tile.id == "none" ? labels.none : (tile.image == "" ? labels.loading : (tile.emoji == "" ? l10n("VoiceOver.Common.Theme") : (tile.emoji ?? giftLabel(tile, labels.gift))))
+func giftLabel(tile, gift) = tile.giftNumber == nil ? gift : "\(gift), \(tile.giftTitle) #\(tile.giftNumber)"
+func hideTileBorder() = catalog.appearanceBubbled && catalog.wallpaperKind != "color" && catalog.wallpaperKind != "none" && bubbled
+
+on change(name) {
+    if name == "session" && !ready {
+        selection = session.selected
+        selectedOwner = session.selectedOwner ?? ""
+        bubbled = session.bubbled
+    }
+    if name == "owner" && lookup != "" && owner.id == lookup { emit("askTransfer") }
+    if !ready && session.selected != nil && catalog.themes != nil {
+        ready = true
+    }
+}
+
+on cancel() { ui.done(true) }
+
+on select(id) {
+    if ready && !saving && catalog.wallpapers[id] != nil {
+        pending = nil
+        lookup = ""
+        selection = id
+        selectedOwner = first(catalog.themes, tile => tile.id == id).ownerId ?? ""
+        app.previewChatTheme(id, bubbled)
+    }
+}
+
+on colorful() {
+    if ready && !saving {
+        bubbled = !bubbled
+        app.previewChatTheme(selection, bubbled)
+    }
+}
+
+on apply() {
+    if canApply() && !saving {
+        let id = ownerId()
+        if id == "" || id == session.peerId || selection == session.installed {
+            emit("commit")
+        } else {
+            pending = nil
+            lookup = id
+            if owner.id == id { emit("askTransfer") }
+        }
+    }
+}
+
+on askTransfer() {
+    if !saving && lookup != "" && lookup == ownerId() && owner.id == lookup {
+        lookup = ""
+        pending = ["theme": selection, "owner": owner.id]
+        let title = people.readyTitle(owner)
+        ui.confirm("transferConfirmed", l10n("ChatTheme.UniqueGift.Replace.Title"), l10n("ChatTheme.UniqueGift.Replace.Confirm", title), l10n("Modal.Yes"))
+    }
+}
+
+on transferConfirmed() {
+    let question = pending
+    pending = nil
+    if !saving && canApply() && question != nil && question.theme == selection {
+        let current = ownerId()
+        if current == question.owner {
+            emit("commit")
+        } else if current != "" && current != session.peerId {
+            emit("apply")
+        }
+    }
+}
+
+on commit() {
+    saving = true
+    if selection == session.installed {
+        themes.bubbles(bubbled)
+        ui.done(true)
+    } else {
+        themes.applyChat(selection, bubbled)
+        ui.done(false)
+    }
+}
+
+on wallpaper() {
+    if ready && !saving {
+        navigate.chatWallpaper("wallpaperApplied")
+    }
+}
+
+on wallpaperApplied() { ui.done(true) }
+
+on removeWallpaper() {
+    if canRemoveWallpaper() && !saving {
+        themes.removeChatWallpaper()
+        ui.done(true)
+    }
+}
+
+on scrollEnd() {
+    if catalog.canLoadMore { themes.moreChatThemes() }
+}
+
+component PreviewTile(id, tile, selected, playing, hideBorder, labels) {
+    ChatThemeTileChrome(loading: id != "none" && tile.image == "", showEmoji: id != "none" && tile.image != "" && tile.sticker == "", emoji: tile.emoji ?? "", avatar: id != "none" && tile.image != "" ? tile.avatar : "", selected: selected, borderWidth: selected ? 2 : (id != "none" && hideBorder ? 0 : 1), empty: id == "none") {
+        if id != "none" && tile.image != "" {
+            AppearanceThumbnail(image: tile.image, palette: tile.palette, bubbled: tile.bubbled, layout: .chat)
+        }
+        slot sticker {
+            if id != "none" && tile.image != "" && tile.sticker != "" {
+                Media(tile.sticker + (playing ? ":play" : ":still")).frame(width: 25, height: 25)
+            }
+        }
+    }.frame(width: chatThemePreviewWidth + 10, height: chatThemePreviewHeight + 10).pixelCenter("round")
+        .accessibility(previewLabel(tile, labels), role: "radioButton", value: selected)
+        .pressOpacity(1).onTap { emit("select", id) }
+        .onHover { if hovering { hovered = id } else { if hovered == id { hovered = "" } } }
+        .id(id)
+}
+
+ChatThemeSelectorPanel {
+    VStack(spacing: 0) {
+        if ready {
+            let tiles = 1 + count(catalog.themes) + (catalog.canLoadMore ? 1 : 0)
+            ChatThemeSelectorHeader(peer: session.peer, bubbled: bubbled, tiles: tiles)
+            ChatThemeSelectorStrip(selected: selection, tiles: tiles) {
+                let hideBorder = hideTileBorder()
+                let labels = [
+                    "none": replace(l10n("Chat.ChatTheme.NoTheme"), "\n", " "),
+                    "loading": l10n("VoiceOver.Common.Loading"),
+                    "gift": l10n("VoiceOver.Common.Gift")
+                ]
+                for tile in [["id": "none"]] + catalog.themes key tile.id {
+                    PreviewTile(id: tile.id, tile: tile, selected: tile.id == selection, playing: tile.id == hovered, hideBorder: hideBorder, labels: labels)
+                }
+                if catalog.canLoadMore {
+                    let title = l10n("Appearance.Settings.ShowMore")
+                    TextButtonFrame(title: title) {
+                        Label(text: title, role: .body, tone: .accent).lineLimit(2).textAlign(.center).fillWidth().id("loadMoreLabel")
+                    }.justify(.center).frame(width: 90, height: chatThemePreviewHeight + 10).pressOpacity(1)
+                        .onTap { emit("scrollEnd") }.id("loadMore")
+                }
+            }
+            ChatThemeSelectorActions(apply: canApply(), reset: canRemoveWallpaper())
+        }
+    }
+}

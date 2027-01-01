@@ -1,0 +1,8 @@
+{
+  "binding" : "WalletUI.WalletTheme",
+  "functions" : [
+
+  ],
+  "name" : "walletTheme",
+  "summary" : "The wallet accent and card colors."
+}

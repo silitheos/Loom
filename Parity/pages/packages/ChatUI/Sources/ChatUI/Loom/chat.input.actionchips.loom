@@ -1,0 +1,27 @@
+import "./chat.input.actionchips.view.loom"
+
+meta background = "clear"
+
+meta acceptsFocus = false
+
+meta structuralAnimation = 0
+
+state plan = ["width": 0, "height": 0, "motion": nil, "rows": []]
+state size = [0, 0]
+state animated = false
+
+on chatInputActionChipsTap(id) {
+    emit("partTap", "", id)
+}
+
+on chatInputActionChipsMenu(id) {
+    emit("partMenu", "", id)
+}
+
+on update(items, moves) {
+    plan = chipStrip(items, true)
+    size = [plan.width, plan.height]
+    animated = moves
+}
+
+ChatInputActionChipsPart(key: "", st: ["c": chipStripDrawn(plan, true, plan.width, plan.height, true, animated, [])])

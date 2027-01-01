@@ -1,0 +1,8 @@
+{
+  "binding" : "StarsUI.StarsScreenContext",
+  "functions" : [
+
+  ],
+  "name" : "starsBalance",
+  "summary" : "The balance, purchases and withdrawals of a stars or TON account."
+}

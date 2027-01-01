@@ -1,0 +1,104 @@
+title "CallSettings.Title"
+meta accountInfoTitle = "AccountSettings.SpeakersAndCamera"
+meta analytics = "settings.calls"
+meta ready = "devices"
+meta backKeyPassThrough = true
+meta swipeBackUsesDistanceThreshold = true
+meta priority = "medium"
+meta headerContentInset = 56
+meta closeButton = true
+meta modalListBackground = "clear"
+meta layers = "callCamera"
+meta presentation = modal ? "modal" : "push"
+
+import calls
+import ui
+
+state modal = false
+state devices = nil from calls.devices()
+state visible = true
+state captions = nil
+state inputLevel = 0 from calls.inputLevel(visible && devices != nil ? activeInputDevice() : "")
+
+func deviceAvailable(device) = device.isConnected && !device.isSuspended
+func activeDevice(fallback, match) = match != nil && deviceAvailable(match) ? match.id : (fallback ?? "")
+func activeInputDevice() {
+    let selected = devices.selected.input ?? ""
+    return activeDevice(devices.defaultInput, first(filterEq(devices.input, "id", selected)))
+}
+func deviceMenu(kind) {
+    let capture = kind == "camera" || kind == "input"
+    let list = kind == "camera" ? devices.camera : (kind == "input" ? devices.input : devices.output)
+    let selected = first(filterEq(list, "id", devices.selected[kind] ?? "")).id ?? ""
+    return [["title": l10n("CallSettings.Device.Default"), "id": "", "checked": selected == ""]]
+        + map(list, device => ["id": device.id, "title": device.title, "enabled": !capture || deviceAvailable(device), "checked": device.id == selected])
+}
+
+component Device(kind, list, selected, fallback) {
+    let match = first(filterEq(list, "id", selected))
+    let active = activeDevice(fallback, match)
+    let activeMatch = first(filterEq(list, "id", active))
+    DeviceCard(kind: kind,
+               value: match != nil ? match.title : (selected != "" && activeMatch != nil ? activeMatch.title : l10n("CallSettings.Device.Default")),
+               active: active,
+               activeTitle: activeMatch.title ?? "")
+}
+
+component DeviceCard(kind, value, active, activeTitle) {
+    VStack(spacing: 0, alignment: .leading) {
+        if kind == "camera" { Header(text: l10n("CallSettings.Camera.Title")) } else { Header(text: l10n("CallSettings.Input.Title")) }
+        Card(trailing: active != "" ? 0 : 1) {
+            SelectorRow(title: l10n("CallSettings.Input.Text"), value: value, id: kind)
+            if active != "" {
+                RowSeparator()
+                if kind == "camera" { CameraPreview(id: active, title: activeTitle) } else { InputLevel(value: inputLevel) }
+            }
+        }
+    }.fillWidth()
+}
+
+component CameraPreview(id, title) {
+    CallClip(shape: "preview") { ZStack {
+        if visible {
+            BusyIndicator(variant: .standard, tone: "primary").frame(width: 40, height: 40).id("cameraLoading").accessibility(role: "none")
+            Media("camera:\(id)").fillWidth().fillHeight().id("cameraFeed").accessibility(role: "none")
+        }
+    }.frame(height: 220).fillWidth() }.fillWidth().id("cameraPreview").accessibility(title, role: "image")
+}
+
+on appear() { calls.requestAccess() }
+on willAppear() { visible = true }
+on willDisappear() { visible = false }
+on select(id) { ui.menu(id + "Picked", deviceMenu(id)) }
+on menu(id) {
+    if id != "captions" {
+        ui.menu(id + "Picked", deviceMenu(id))
+    }
+}
+func chooseDevice(kind, id) {
+    if devices != nil && any(deviceMenu(kind), item => item.id == id && item.enabled != false) {
+        calls.setDevice(kind, id)
+    }
+}
+on cameraPicked(id) { chooseDevice("camera", id) }
+on inputPicked(id) { chooseDevice("input", id) }
+on outputPicked(id) { chooseDevice("output", id) }
+on toggle(id) {
+    if id == "captions" && captions.available { ui.publish(!captions.enabled) }
+}
+
+SettingsPage(ready: devices != nil, sections: [
+    ["id": "camera", "gap": 10],
+    ["id": "input"],
+    ["header": l10n("VoiceChat.Settings.Output"), "rows": [
+        ["kind": "selector", "id": "output", "title": l10n("VoiceChat.Settings.Output.Device"), "value": first(filterEq(devices.output, "id", devices.selected.output ?? "")).title ?? l10n("CallSettings.Device.Default")]]],
+    ["hidden": captions.available != true, "rows": [["kind": "switch", "id": "captions", "title": l10n("GroupCall.TitleView.LiveCaptions"), "on": captions.enabled]]]
+]) {
+    slot section(s) {
+        if s.id == "camera" {
+            Device(kind: "camera", list: devices.camera, selected: devices.selected.camera ?? "", fallback: devices.defaultCamera)
+        } else {
+            Device(kind: "input", list: devices.input, selected: devices.selected.input ?? "", fallback: devices.defaultInput)
+        }
+    }
+}

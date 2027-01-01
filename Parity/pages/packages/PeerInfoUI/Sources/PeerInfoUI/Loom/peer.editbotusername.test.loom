@@ -1,0 +1,171 @@
+test "hiding a username asks first and then saves it" {
+    tap("external_forecast_bot")
+    expectCall("ui.confirm", count: 1)
+    expectCall("peers.setUsernameActive", count: 0)
+    handle("toggleConfirmed")
+    expectCall("peers.setUsernameActive", args: ["5000", "forecast_bot", false], count: 1)
+    expect(state("items")[1].active == false)
+}
+
+test "a failed change puts the username back" {
+    scenario("failing")
+    tap("external_rain_bot")
+    handle("toggleConfirmed")
+    expectCall("peers.setUsernameActive", args: ["5000", "rain_bot", true], count: 1)
+    advance(10)
+    expect(state("items")[2].active == false)
+    expectCall("ui.info", args: ["An error occurred, please try again later."], count: 1)
+}
+
+test "reordering active usernames saves the new order" {
+    handle("reordered", args: [1, 0])
+    expectCall("peers.reorderUsernames", args: ["5000", ["forecast_bot", "weather_bot", "rain_bot"]], count: 1)
+    expect(state("items")[0].username == "forecast_bot")
+}
+
+test "a failed reorder restores the order" {
+    scenario("failing")
+    handle("reordered", args: [1, 0])
+    advance(10)
+    expect(state("items")[0].username == "weather_bot")
+    expectCall("ui.info", args: ["An error occurred, please try again later."], count: 1)
+}
+
+test "an inactive username can't be moved" {
+    handle("reordered", args: [2, 0])
+    expectCall("peers.reorderUsernames", count: 0)
+}
+
+test "the bot's main username can't be hidden" {
+    set(items: [["username": "weather_bot", "active": true, "editable": true], ["username": "forecast_bot", "active": true, "editable": false]])
+    tap("external_weather_bot")
+    expectCall("ui.confirm", count: 0)
+    tap("external_forecast_bot")
+    expectCall("ui.confirm", count: 1)
+}
+
+test "one username too many says to hide one first" {
+    scenario("limit")
+    tap("external_rain_bot")
+    handle("toggleConfirmed")
+    advance(10)
+    expect(state("items")[2].active == false)
+    expectCall("ui.info", args: ["Too many usernames are shown already; hide one first."], count: 1)
+}
+
+test "a pending bot username change blocks a second switch and a late confirmation" {
+    scenario("failing")
+    set(items: [data.items[0], [...data.items[1], "active": false], data.items[2]],
+        pending: ["name": "forecast_bot", "active": false, "saving": true])
+    handle("toggle", args: ["rain_bot", false])
+    handle("toggleConfirmed")
+    expectCall("ui.confirm", count: 0)
+    expectCall("peers.setUsernameActive", count: 0)
+    expect(pending.name == "forecast_bot" && !items[1].active && !items[2].active)
+}
+
+test "two refused bot username changes leave both names in their original order" {
+    scenario("failing")
+    tap("external_forecast_bot")
+    handle("toggleConfirmed")
+    advance(10)
+    expect(items == data.items && pending == nil)
+    tap("external_rain_bot")
+    handle("toggleConfirmed")
+    advance(10)
+    expectCall("peers.setUsernameActive", args: ["5000", "forecast_bot", false], count: 1)
+    expectCall("peers.setUsernameActive", args: ["5000", "rain_bot", true], count: 1)
+    expectCall("ui.info", count: 2)
+    expect(items == data.items && pending == nil)
+}
+
+test "a pending bot username reorder blocks switches and more moves" {
+    set(pending: ["saving": true])
+    handle("toggle", args: ["forecast_bot", true])
+    handle("reordered", args: [1, 0])
+    expectCall("ui.confirm", count: 0)
+    expectCall("peers.reorderUsernames", count: 0)
+    expect(items == data.items)
+}
+
+test "a shown Fragment name first still displays the bot's own editable username" {
+    set(data: ["username": "gold_bot", "items": [
+        ["username": "gold_bot", "active": true, "editable": false],
+        ["username": "my_own_bot", "active": true, "editable": true],
+        ["username": "rain_bot", "active": false, "editable": false]
+    ]])
+    handle("change", args: ["data"])
+    expect(ownName() == "my_own_bot")
+    set(data: ["username": "gold_bot", "items": [
+        ["username": "gold_bot", "active": true, "editable": false]
+    ]])
+    handle("change", args: ["data"])
+    expect(ownName() == "gold_bot")
+    set(data: ["username": "weather_bot", "items": []])
+    handle("change", args: ["data"])
+    expect(ownName() == "weather_bot")
+}
+
+test "hiding the first active Fragment username keeps remaining active usernames reorderable" {
+    set(data: ["username": "gold_bot", "items": [
+        ["username": "gold_bot", "active": true, "editable": false],
+        ["username": "forecast_bot", "active": true, "editable": false],
+        ["username": "weather_bot", "active": true, "editable": true]
+    ]])
+    handle("change", args: ["data"])
+    tap("external_gold_bot")
+    handle("toggleConfirmed")
+    expect(activeCount(items) == 2)
+    expect(items[0].username == "forecast_bot" && items[1].username == "weather_bot" && items[2].username == "gold_bot")
+    handle("reordered", args: [1, 0])
+    expectCall("peers.reorderUsernames", args: ["5000", ["weather_bot", "forecast_bot", "gold_bot"]], count: 1)
+}
+
+test "activating a later inactive username moves it into the active reorderable group" {
+    set(data: ["username": "weather_bot", "items": [
+        ["username": "weather_bot", "active": true, "editable": true],
+        ["username": "forecast_bot", "active": false, "editable": false],
+        ["username": "rain_bot", "active": false, "editable": false]
+    ]])
+    handle("change", args: ["data"])
+    tap("external_rain_bot")
+    handle("toggleConfirmed")
+    expect(activeCount(items) == 2)
+    expect(items[0].username == "weather_bot" && items[1].username == "rain_bot" && items[2].username == "forecast_bot")
+    handle("reordered", args: [1, 0])
+    expectCall("peers.reorderUsernames", args: ["5000", ["rain_bot", "weather_bot", "forecast_bot"]], count: 1)
+}
+
+test "a failed hide of the first active username restores its original position" {
+    scenario("failing")
+    set(data: ["username": "gold_bot", "items": [
+        ["username": "gold_bot", "active": true, "editable": false],
+        ["username": "weather_bot", "active": true, "editable": true]
+    ]])
+    handle("change", args: ["data"])
+    tap("external_gold_bot")
+    handle("toggleConfirmed")
+    expectCall("peers.setUsernameActive", args: ["5000", "gold_bot", false], count: 1)
+    advance(10)
+    expect(activeCount(items) == 2 && items[0].username == "gold_bot" && items[1].username == "weather_bot" && items[0].active)
+    expectCall("ui.info", args: ["An error occurred, please try again later."], count: 1)
+}
+
+test "a username change with no answer is put back after 30 seconds" {
+    scenario("silent")
+    tap("external_rain_bot")
+    handle("toggleConfirmed")
+    advance(29999)
+    expect(state("pending") != nil)
+    advance(1)
+    expect(state("items")[2].active == false && state("pending") == nil)
+    expectCall("ui.info", count: 1)
+}
+
+test "a new order with no answer is put back after 30 seconds" {
+    scenario("silent")
+    handle("reordered", args: [1, 0])
+    advance(30000)
+    expect(state("items")[0].username == "weather_bot" && state("pending") == nil)
+    expectCall("ui.info", count: 1)
+}

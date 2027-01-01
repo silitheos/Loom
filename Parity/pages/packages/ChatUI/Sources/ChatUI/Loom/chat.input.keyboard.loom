@@ -1,0 +1,19 @@
+import "./chat.input.keyboard.view.loom"
+
+meta background = "clear"
+
+meta acceptsFocus = false
+
+meta structuralAnimation = 0
+
+state stripMetrics = [:]
+state kb = ["width": 0, "scale": 2, "content": ["rows": []], "revision": ""]
+
+state motion = 0
+
+on update(record, animation) {
+    kb = record
+    motion = animation
+}
+
+ChatInputKeyboardPart(key: "", st: ["kb": kb, "motion": motion], m: replyKeyboardMetrics(stripMetrics))

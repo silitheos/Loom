@@ -1,0 +1,1448 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.emojiGame",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "sensitive" : "money",
+      "summary" : "Live dice game parameters in thousandths and previousStake in nanotons, or an empty list and null when unavailable."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.setEmojiStatus",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "itemId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "itemId"
+      ],
+      "summary" : "Set the active account status from a custom emoji in the current picker. The event receives success."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.contactLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "revision",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "enabled",
+        "revision"
+      ],
+      "summary" : "Renews a temporary contact URL at its server expiry while subscribed."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.nonContactFee",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "enabled"
+      ],
+      "summary" : "The current non-contact message fee in stars, or zero."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.exportMessageLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "temporary",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "revoke",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "temporary",
+        "revoke"
+      ],
+      "summary" : "Issues or replaces a fee-free message link. Returns URL, token, expiry and remaining seconds."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.setMessagePrivacy",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "selection",
+          "nullable" : true,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "selection"
+      ],
+      "summary" : "Commits the calling page's fee exceptions and optional non-contact message rule (mode everyone, contacts or paid, price in whole Stars and nanos). Pass nil to keep the rule."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.deleteHiddenSpace",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "security",
+      "summary" : "Deletes the currently open hidden space on this device."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.saveHiddenPhrase",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "change",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "change"
+      ],
+      "sensitive" : "security",
+      "summary" : "Revalidates both native fields and creates a hidden space or changes the open space’s phrase when change is true."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.checkHiddenPhrase",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "string",
+      "sensitive" : "security",
+      "summary" : "Checks the two native hidden space fields and returns phrase, repeat, unavailable or ok. Neither phrase enters the document."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.hiddenSpaceOpen",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "bool",
+      "sensitive" : "security",
+      "summary" : "Whether this account currently has an open hidden space."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepSetEmail",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "email",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "email"
+      ],
+      "sensitive" : "security",
+      "summary" : "Sets the recovery email (the current password is the one account.twoStepCheck kept); replies `on <event>(r)` as setPassword does."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepSetPassword",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "usesCurrent",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "hint",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "email",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "usesCurrent",
+        "hint",
+        "email"
+      ],
+      "sensitive" : "security",
+      "summary" : "Sets the retained new password with the supplied hint and recovery email. usesCurrent selects the retained current password. Success returns an empty error and a result of password or none. A password result includes the optional pendingEmail record. Failure returns an invalidEmail or generic error."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepMatchPassword",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "security",
+      "summary" : "Compares the text of the secret field twoStep.value with the password account.twoStepHoldPassword kept; replies `on <event>(same)` with true when they are equal."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepHoldPassword",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "security",
+      "summary" : "Keeps the text of the secret field twoStep.value as the new password the flow is choosing."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepForgetNew",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "security",
+      "summary" : "Forgets the new password account.twoStepHoldPassword kept, when its stage opens again or the flow returns to the management screen."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepDeclineReset",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "security",
+      "summary" : "Cancels a pending password reset, then reads the state again; show one wait on the screen through both steps until it replies `on <event>(configuration)` with the record account.twoStepConfiguration gives."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepReset",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "security",
+      "summary" : "Asks the server to reset the forgotten password (a 7-day wait without a recovery email); show the wait on the screen until it replies `on <event>(r)` with r [\"result\": \"done\", \"waiting\", \"declined\", \"limit\" or \"error\", \"at\": the reset or retry time (seconds since 1970, 0 when unknown)]."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepRecover",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "code",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "code"
+      ],
+      "sensitive" : "security",
+      "summary" : "Removes the forgotten password with the emailed recovery code; replies `on <event>(error)`: \"\" when done, else \"invalidCode\", \"expired\", \"limitExceeded\" or \"generic\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepRecoveryCode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "security",
+      "summary" : "Emails a code for resetting a forgotten password to the recovery email; replies `on <event>(error, pattern)`: error \"\" with the email pattern, or \"generic\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepAbort",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "security",
+      "summary" : "Cancels a password setup that still waits for its recovery email code; replies `on <event>(error)`: \"\" or \"generic\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepDisable",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "security",
+      "summary" : "Turns the password off (the current password is the one account.twoStepCheck kept) and clears secure values; replies `on <event>(error)`: \"\" or \"generic\". Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepConfirmEmail",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "code",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event",
+        "code"
+      ],
+      "sensitive" : "security",
+      "summary" : "Confirms the pending recovery email with the emailed code; replies `on <event>(error)`: \"\" when confirmed, else \"invalidEmail\", \"invalidCode\", \"expired\", \"flood\" or \"generic\"."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepCheck",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "security",
+      "summary" : "Checks the password in the twoStep.password secret field and retains it for subsequent requests on success. The success reply contains an empty error, email, hasSecureValues and optional pendingEmail with pattern and optional codeLength. Failure returns an invalidPassword, limitExceeded or generic error."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.twoStepConfiguration",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "sensitive" : "security",
+      "summary" : "Replies to the event with a configuration record. When set is false, pendingEmail is nil or a record with pattern and optional codeLength. When set is true, the record carries hint, hasRecoveryEmail, hasSecureValues and optional resetAt in seconds since 1970."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.openSetting",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "index",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "index"
+      ],
+      "summary" : "Opens a result in the current settings catalog by id and optional absolute index, records the visit and replies ask for a support prompt."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.clearRecentSettings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Clears the account’s recent settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.settingsCatalog",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "mode"
+      ],
+      "summary" : "Settings entries with recentIds for recent mode or FAQ entries for all mode. Off releases the search subscriptions."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.locateNight",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Request the current location for the automatic sunrise schedule."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.setNightTheme",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Set the night theme from a loaded catalog entry."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.setNightHours",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "from",
+          "nullable" : true,
+          "type" : "int"
+        },
+        {
+          "name" : "to",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "from",
+        "to"
+      ],
+      "summary" : "Schedule automatic night mode with hours 0 through 23. Pass nil for an unchanged end of an existing hour schedule."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.setNightMode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "mode"
+      ],
+      "summary" : "Choose disabled, system or sunrise."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.nightThemes",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Device palettes, account themes, selected night theme and native thumbnail availability."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.nightSchedule",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Live automatic night settings, including system mode, local hours or solar coordinates and sun times."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.applyThemePreview",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "bubbled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "bubbled"
+      ],
+      "summary" : "Install the loaded cloud theme with the selected chat mode."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.themePreview",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Subscribe to the current theme draft, including its loading status, wallpaper and preview resources."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.savePrivacyRule",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "selection",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "selection"
+      ],
+      "summary" : "Saves what changed since the last call, so a screen can call it after each choice: selection is a record setting, p2p, discovery, hideReadTime, gifts and showGiftButton. Sends only what changed (the rule with its exceptions, phone discovery, the global privacy settings) and shows the change in privacyState at once."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.removeFallbackPhoto",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Removes the public (fallback) photo and resolves when done, or fails when the server refuses. Ask first with ui.confirm, then await it directly and show the wait on the Remove row."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.privacyExceptions",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "list",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "list",
+        "title"
+      ],
+      "summary" : "Pushes the exceptions list disable, enable, p2p.disable or p2p.enable with the given localized title. A change removes the picked chats from the opposite list."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.selectPrivacyMode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "mode",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "mode"
+      ],
+      "summary" : "Records the analytics step of picking the rule everybody, contacts or nobody."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.privacyRule",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Publishes kind, premium, exceptionUsers (per-peer or per-group user counts in disable, enable, p2pDisable and p2pEnable), exceptionRevision, exceptionsChanged, enableForPremium, enableForBots, hasBirthday, hasFallbackPhoto, fallbackAvatar and uploading. The initial record holds setting and optional p2p (everybody, contacts or nobody), optional discovery, and the global settings hideReadTime, gifts and showGiftButton (nil when unavailable). Each gifts flag (unlimited, limited, unique, premium and channel) is true when disallowed."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.setSecretPreview",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Lets Telegram servers generate link previews in secret chats on this Mac."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.clearPaymentInfo",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "shipping",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "payment",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "shipping",
+        "payment"
+      ],
+      "sensitive" : "account",
+      "summary" : "Clears the selected saved shipping details and payment credentials after confirmation."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.clearDrafts",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Deletes every cloud draft of the account and resolves when done, or fails when the server refuses. Await it directly and show the wait on the row that started it (\"pending\" on a kit row)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.setSuggestions",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "on"
+      ],
+      "summary" : "Turns suggesting frequent contacts on or off; turning it off deletes that data on the server."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.setAccountTimeout",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "seconds"
+      ],
+      "sensitive" : "account",
+      "summary" : "Deletes the account after this many seconds without coming online, and shows it in state() at once."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.openPrivacy",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind"
+      ],
+      "summary" : "Opens two-step verification, hidden chats, passkeys or the global timer. Once the privacy settings arrived and while this screen is on top with no modal, pushes the page of one kind: phoneNumber, presence, groupInvitations, voiceCalls, profilePhoto, bio, gifts, birthday, savedMusic, forwards, voiceMessages or messages. Its changes update state()."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.refreshTwoStep",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Asks the server again whether a cloud password is set, as the screen does every time it appears."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.privacyState",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Publishes loaded, twoStepSet, passcode, blocked, passkeyCount, passkeyOptions, appStore, emailPattern, phonePrefix, languageCode and debug. Optional privacy contains the account and message timeouts in seconds, selective rules with mode, allowed and denied (lists of user counts for each selected peer or group), and premium, plus the messages selection. accountTimeout, globalTimeout and sensitiveOverride are local edits. canAdjustSensitiveContent, sensitiveContentEnabled, suggestions, webSessions and optional secretPreview reflect account settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.privacySending",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "[string]",
+      "summary" : "The privacy settings whose change the server has not taken yet, by the row that shows them: a rule or messages (openPrivacy), accountTimeout, globalTimer or a field of archive.set."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.disposeAvatar",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels birthday requests and pending avatar selection when Edit Profile leaves the navigation stack."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.setAvatarActive",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "active",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "active"
+      ],
+      "summary" : "Cancels birthday requests and pending avatar selection when Edit Profile is covered, and accepts new requests when it returns."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.cancelAvatar",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels the active profile avatar upload."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.pickAvatar",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "videoTitle",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "videoTitle"
+      ],
+      "summary" : "Starts choosing an avatar from a local photo or video (file), or composing an avatar from a sticker or emoji (customize). A chosen video opens the frame picker titled videoTitle."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.profileLimit",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "length",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "length"
+      ],
+      "summary" : "Shows the Premium bio length limit using the attempted bio length. Edit Profile uses kind about when an over-limit draft is submitted."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.setBirthday",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "date",
+          "nullable" : true,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "date"
+      ],
+      "summary" : "Saves a birthday from the calendar's Unix timestamp or removes the birthday if date is nil; resolves when saved. Fails with flood, failed, or cancelled (the screen isn't the visible page, or it closed). Await it directly and show the wait on the row that started it."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.pickBirthday",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Opens the birthday calendar. A selection runs birthdayPicked(timestamp) with the selected date in Unix seconds. Closing it while this page is in front runs birthdayClosed(covered), where covered tells whether another sheet is still open."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.openBirthdayPrivacy",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Pushes the birthday privacy editor for the current rule when that rule has loaded."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.openProfileColors",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Pushes the profile and name colour editor for the current account peer."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.updateProfile",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "firstName",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "lastName",
+          "nullable" : true,
+          "type" : "string"
+        },
+        {
+          "name" : "about",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "firstName",
+        "lastName",
+        "about"
+      ],
+      "summary" : "Saves changed profile fields. Pass nil for unchanged fields and an empty string to clear a field. Resolves to nil once saved and fails when the update fails."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.profile",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Publishes the saved names, optional cached profile and business fields, both bio limits and Premium status, birthday privacy rule, ordered usernames, phone and personal channel fields, the birthday as raw day, month and optional year, and native phone and image values."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.updateTheme",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "title",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "slug",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "title",
+        "slug"
+      ],
+      "summary" : "Save the current account theme draft. Returns true on success or fails with taken, invalid or failed."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "account.chooseThemePalette",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Choose a palette file and update the current theme draft."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.checkThemeSlug",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "slug",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "slug"
+      ],
+      "summary" : "Check a theme link name and return the requested slug with its availability status. Nil cancels a check."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state timeDifference = 0 from account.timeDifference()"
+      ],
+      "kind" : "source",
+      "name" : "account.timeDifference",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "int",
+      "summary" : "Source: the seconds to add to the device clock to get server time, as the dates module's presence functions take it. TDLib option unix_time."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.ton",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the TON balance in nanotons with the same ready, available, balance and nanos fields as account.stars."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state check = nil from account.checkUsername(query)"
+      ],
+      "kind" : "source",
+      "name" : "account.checkUsername",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the check of a candidate public username for the account: nil without a candidate, otherwise {username} at once and then, as the server answers, kind (checking, invalidFormat or availability) with format (underscoreStart, underscoreEnd, digitStart, invalidCharacters, tooShort) or availability (available, invalid, taken, purchaseAvailable)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "account.setUsername(name)"
+      ],
+      "kind" : "async",
+      "name" : "account.setUsername",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "name",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "name"
+      ],
+      "summary" : "Sets the account's editable public username to name on the server (\"\" removes it); resolves to nil once saved and fails when the server refuses it. The other usernames are peers.setUsernameActive and peers.reorderUsernames with the account's id."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let sent = await account.sendLoginEmailCode(email)"
+      ],
+      "kind" : "async",
+      "name" : "account.sendLoginEmailCode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "email",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "email"
+      ],
+      "returnType" : "record",
+      "sensitive" : "security",
+      "summary" : "Sends a code to email to set or change the account's login email; resolves to {email, length}: the server's canonical address and the code length (nil when the server answered with neither). Fails with limitExceeded, timeout, invalidEmail, emailNotAllowed or generic."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await account.verifyLoginEmail(\"loginEmail.code\")"
+      ],
+      "kind" : "async",
+      "name" : "account.verifyLoginEmail",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "field"
+      ],
+      "sensitive" : "security",
+      "summary" : "Verifies the code typed in the calling screen's secret field named field (the code never passes through the document) and makes that email the login email. Fails with empty (nothing typed), limitExceeded, invalidCode, codeExpired, timeout, invalidEmailToken, emailNotAllowed or generic."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "info = await account.nextResetCode(phone, info.hash)"
+      ],
+      "kind" : "async",
+      "name" : "account.nextResetCode",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "phone",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "hash",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "phone",
+        "hash"
+      ],
+      "returnType" : "record",
+      "sensitive" : "account",
+      "summary" : "Asks for the next way to send the code that cancels a reset of the account: resolves to the code record {hash, length, type (sms, call, otherSession or other), next (0 SMS, 1 call, nil), timeout, receivedAt (Unix time)}, the same shape settings.cancelreset gets as screen state. Fails with failed."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await account.cancelReset(hash, \"accountReset.code\")"
+      ],
+      "kind" : "async",
+      "name" : "account.cancelReset",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "hash",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "field",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "hash",
+        "field"
+      ],
+      "sensitive" : "account",
+      "summary" : "Sends the digits typed in the calling screen's secret field named field (the code never passes through the document) to cancel the reset with the code hash; fails with invalidCode, expired, limitExceeded or generic."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "account.logout()"
+      ],
+      "kind" : "action",
+      "name" : "account.logout",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "signIn",
+      "summary" : "Logs out of the current account at once. Ask first with ui.confirm."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "account.add()"
+      ],
+      "kind" : "action",
+      "name" : "account.add",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "sensitive" : "signIn",
+      "summary" : "Starts adding another account (the login flow)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state canAdd = true from account.canAdd()"
+      ],
+      "kind" : "source",
+      "name" : "account.canAdd",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "bool",
+      "summary" : "Source: true while another account can be added (fewer than the account limit)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "let warning = await account.logoutWarning()"
+      ],
+      "kind" : "async",
+      "name" : "account.logoutWarning",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Loads what the logout warning needs before asking for confirmation: {balance}, the nanograms held by wallet backups that logging out deletes, nil when no wallet is available (the plain warning). Nil when there is no account."
+    },
+    {
+      "access" : "user",
+      "examples" : [
+        "state premium = false from account.isPremium()"
+      ],
+      "kind" : "source",
+      "name" : "account.isPremium",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "bool",
+      "summary" : "Source: true while the account has Telegram Premium."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state channels = nil from account.personalChannels()"
+      ],
+      "kind" : "source",
+      "name" : "account.personalChannels",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the channels the account may show on its profile as its personal channel, as a record: ready (false until the list loads), channels (records id, the channel id as a string, and subscribers, its subscriber count or nil when unknown; public channels the account owns, hidden chats left out, in the server's order) and selected (the id of the current personal channel, \"\" when none)."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await account.setPersonalChannel(channelId)"
+      ],
+      "kind" : "async",
+      "name" : "account.setPersonalChannel",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Shows the channel with this id on the account's profile as its personal channel; an empty id removes the personal channel. Resolves once the profile read again from the server shows it, and fails with failed when it shows something else."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state me = nil from account.me()"
+      ],
+      "kind" : "source",
+      "name" : "account.me",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the signed-in user as a peer record: id (the packed decimal id as a string), kind (user, bot, group, channel, community or secret), title (a user's first and last name joined by a space, or the chat title; empty for a deleted account), firstName, lastName, username (without @, empty when none), usernames (the active usernames), phone (empty unless known), monoforumId (a channel's direct messages chat id, nil when it has none), paidMessageStars (the Stars a group or a channel's direct messages charge per message, nil when free), avatar (Image name of the photo or letters), photo (true when the peer has a photo), premium, verified, scam, fake, deleted, isSelf, and presence (users only, otherwise nil: a record with status online, offline, recently, lastWeek, lastMonth or longAgo, and at, the Unix time the user is online until or was last seen, 0 when hidden). Every screen that reads it shares one engine subscription."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state limits = nil from account.limits()"
+      ],
+      "kind" : "source",
+      "name" : "account.limits",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the account limits that Telegram Premium raises, as {premium, current, free, max, maxGroupMembers, maxSupergroupMembers}: premium is true while the account has Premium, and current, free and max are records of the limit for this account now, without Premium and with Premium. Each has pinnedChats, pinnedArchivedChats, pinnedSavedChats, channels, publicLinks, savedGifs, favedStickers, folders, folderChats, captionLength, aboutLength, uploadParts, reactionsPerMessage, sharedFolderLinks, sharedFolders, storyCaptionLength, expiringStories and storiesWeekly, all ints."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state usage = nil from account.limitUsage(\"folders\")"
+      ],
+      "kind" : "source",
+      "name" : "account.limitUsage",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "kind",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "group",
+          "nullable" : false,
+          "type" : "any"
+        }
+      ],
+      "parameters" : [
+        "kind",
+        "group"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: how much of a Premium-doubled limit the account uses, as a record with kind and count. kind is pinned (chats pinned in the chat list group with this id: 0 the main list, 1 the archive), folders, savedGifs, favedStickers or publicLinks (public links the account owns, nil while checking, 0 when it can still create one); none publishes a nil count at once."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state boostsPerSlot = nil from account.config(\"boosts_per_sent_gift\")"
+      ],
+      "kind" : "source",
+      "name" : "account.config",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "key"
+      ],
+      "returnType" : "any",
+      "summary" : "Source: the value under key in the server's app configuration (numbers, strings, bools, lists and records as sent), or nil when the key is missing. Follows configuration updates."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state stars = nil from account.stars()"
+      ],
+      "kind" : "source",
+      "name" : "account.stars",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "refresh",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "refresh"
+      ],
+      "returnType" : "record",
+      "summary" : "Pass true to refresh on subscription. The Stars balance of the account as {available, ready, balance, nanos}: available means a balance exists and ready means the refresh finished; balance is whole Stars and nanos the fraction in billionths."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "account.dismissNotice",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "notice",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "notice"
+      ],
+      "summary" : "Dismiss premiumGrace, setupBirthday or todayBirthdays, or snooze systemDeprecated for one month."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "account.privacyTimer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "record",
+      "summary" : "Current account privacy auto-delete interval, including whether the option is available."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state status = nil from account.connection()"
+      ],
+      "kind" : "source",
+      "name" : "account.connection",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "The account connection after a one-second grace period. Nil when online, otherwise a state of connecting, updating or waitingForNetwork, with proxy for connecting."
+    }
+  ],
+  "name" : "account",
+  "summary" : "The current Telegram account. Actions here change the account and are reserved for app-shipped screens."
+}

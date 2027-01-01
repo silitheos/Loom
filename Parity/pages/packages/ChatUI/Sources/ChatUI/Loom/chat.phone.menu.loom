@@ -1,0 +1,29 @@
+import ui
+
+meta background = "clear"
+meta acceptsFocus = false
+meta structuralAnimation = 0
+
+func peerRow(peer, loading) = peer != nil
+    ? ["title": peer.title, "id": "peer", "image": peer.image]
+    : ["title": loading == true ? l10n("Chat.InlineRequest.Loading") : l10n("Chat.Context.Phone.NotTelegram"), "enabled": false]
+
+export func phoneMenuItems(data) = [
+    ["title": l10n("Context.CopyToClipboard"), "id": "copy", "icon": "menu_copy"],
+    ["separator": true],
+    peerRow(data.peer, data.loading)
+]
+
+on menu(data) {
+    if data.loading == false {
+        ui.menuUpdate(phoneMenuItems(data))
+    } else {
+        ui.menu("picked", phoneMenuItems(data))
+    }
+}
+
+on picked(id) {
+    emit("pick", id)
+}
+
+Spacer().frame(width: 0, height: 0)

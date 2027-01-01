@@ -1,0 +1,634 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "chats.movePinned",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "from",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "to",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "from",
+        "to"
+      ],
+      "summary" : "Move a pinned dialog or topic by index within the active folder or forum."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "chats.removeManagingBot",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Remove the business bot from a visible chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "chats.toggleManagingBot",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Pause or resume the business bot in a visible chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.stickerRestriction",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Streams the restriction and canSchedule, true where a message can be scheduled, for the current chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.composer",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Current composer availability, normal input state and canSchedule, true where a message can be scheduled."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.topics",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "request",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "request"
+      ],
+      "returnType" : "record",
+      "summary" : "Forum topics or direct message threads for a peer, echoing the request generation."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.canSend",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "bool",
+      "summary" : "Whether text can be sent to the active chat or topic. Follows selection, membership and topic permissions. False without an active chat."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.location",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Peer, thread flag and revision of the open chat in this window."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.communityDialogs",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Watches the community's rights, linked chat count and limit, requests, visible linked chats, selected peer and clock (now and the date settings the document formats preview dates with). Items retain link order and extend the saved chat row with the newest preview timestamp, preview count, membership, link visibility, history access, public address availability, forum mode, unread counters and live input activity."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.searchCommunity",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "active",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "query",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "peer",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "tagged",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "page",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "filter",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "messageSource",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "active",
+        "query",
+        "peer",
+        "tagged",
+        "page",
+        "filter",
+        "messageSource"
+      ],
+      "summary" : "Searches linked chat titles and messages while active. For an external tagged search, use publicPosts or the supplied decimal-string peer id. messageSource is all, private, groups or channels. Increments of page fetch additional messages. The filter is chats, photos, videos, links, music, voice, gif, files, thisChat, myMessages or publicPosts. Returns separate peers and messages lists with decimal-string peer ids, message identity fields, loading, optional completion state and clock (for message dates)."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "chats.rememberCommunityPeer",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "window",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "window"
+      ],
+      "summary" : "Stores the selected linked chat and records it among the account's recent searches. Pass the packed peer id as a decimal string."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "chats.collapseCommunity",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "collapsed",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "collapsed"
+      ],
+      "summary" : "Sets whether the caller's community appears as one chat in the main chat list. Sends communityViewFailed() on error."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "chats.changeCommunityLink",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "visible",
+          "nullable" : true,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "visible"
+      ],
+      "summary" : "Sets the visibility of the linked chat with this decimal-string peer id in the caller's community. Pass nil to remove the link after confirmation. Sends communityViewFailed() on error."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "chats.setPinnedTopics",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "threadIds",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "threadIds"
+      ],
+      "summary" : "Set the pinned topic order for a forum. Supply the complete ordered list of unique positive thread IDs."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "chats.setPinnedTopics",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "threadIds",
+          "nullable" : false,
+          "type" : "list"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "threadIds"
+      ],
+      "returnType" : "any",
+      "summary" : "Set the pinned topic order for a forum. Supply the complete ordered list of unique positive thread IDs."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.mainPeer",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: the peer record for this chat, resolving a channel direct messages chat to its main channel. Hidden peers return nil."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "chats.setDirectMessages",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "stars",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "enabled",
+        "stars"
+      ],
+      "summary" : "Set whether a channel accepts direct messages and the price in Stars (0 for free)."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "chats.setDirectMessages",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "stars",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "enabled",
+        "stars"
+      ],
+      "returnType" : "any",
+      "summary" : "Set whether a channel accepts direct messages and the price in Stars (0 for free)."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.unread",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: live {unread, markedUnread, muted, mentions, reactions, pollVotes} for a chat, or nil when hidden."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "chats.page",
+      "optional" : 3,
+      "parameterDetails" : [
+        {
+          "name" : "folder",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "cursor",
+          "nullable" : true,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "folder",
+        "limit",
+        "cursor"
+      ],
+      "returnType" : "record",
+      "summary" : "Source: a live page of chats.list records as {items, nextCursor}. Pass nextCursor for the next page, keeping the same folder (default 0). Limit defaults to 50 and is capped at 200."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state chats = [] from chats.list(0, 20)"
+      ],
+      "kind" : "source",
+      "name" : "chats.list",
+      "optional" : 2,
+      "parameterDetails" : [
+        {
+          "name" : "folder",
+          "nullable" : false,
+          "type" : "int"
+        },
+        {
+          "name" : "limit",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "folder",
+        "limit"
+      ],
+      "returnType" : "list",
+      "summary" : "Source: the first limit chats (default 50, at most 200) of the folder with this id (0 the main list, 1 the Archive, other ids from chats.folders) in chat list order, as records {id, peer, pinned, unread, markedUnread, muted, date, text}: peer is the peer record (see account.me), muted is true while the chat is muted, date and text are those of the top message (0 and empty for an empty chat). Hidden chats are left out."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "state folders = [] from chats.folders()"
+      ],
+      "kind" : "source",
+      "name" : "chats.folders",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "returnType" : "list",
+      "summary" : "Source: the chat folders in their order as records {id, title, emoticon, chats, shared}: chats is the number of chats included by hand, shared is true for a shared folder. The count leaves out chats hidden by Hidden Chats."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "chats.mute(peerId, 3600)"
+      ],
+      "kind" : "action",
+      "name" : "chats.mute",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "seconds"
+      ],
+      "summary" : "Mutes notifications from the chat with this packed decimal peer id for seconds (-1 or no seconds: forever); 0 unmutes. Does nothing for a chat hidden by Hidden Chats."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "chats.archive(peerId, true)"
+      ],
+      "kind" : "action",
+      "name" : "chats.archive",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "on"
+      ],
+      "summary" : "Moves the chat with this packed decimal peer id to the Archive (on true) or back to the main list (on false). Does nothing for a chat hidden by Hidden Chats."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "chats.pin(peerId, true)"
+      ],
+      "kind" : "action",
+      "name" : "chats.pin",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "on"
+      ],
+      "summary" : "Pins (on true) or unpins (on false) the chat with this packed decimal peer id in its list. Over the pinned chat limit nothing changes. Does nothing for a chat hidden by Hidden Chats."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "chats.markRead(peerId)"
+      ],
+      "kind" : "action",
+      "name" : "chats.markRead",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "summary" : "Marks every message of the chat with this packed decimal peer id as read and clears its unread mark. Does nothing for a chat hidden by Hidden Chats."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await chats.convertToBroadcastGroup(peerId)"
+      ],
+      "kind" : "async",
+      "name" : "chats.convertToBroadcastGroup",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "id"
+      ],
+      "returnType" : "any",
+      "summary" : "Converts the supergroup with this packed decimal id to a broadcast group. Resolves to nil when done; fails with \"invalid\", \"hidden\" (a peer in a hidden chat) or \"failed\". Ask first with ui.confirm and show the wait in the button that started it. TDLib toggleSupergroupIsBroadcastGroup."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await chats.setAutoremove(peerId, 86400)"
+      ],
+      "kind" : "async",
+      "name" : "chats.setAutoremove",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "seconds",
+          "nullable" : false,
+          "type" : "int"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "seconds"
+      ],
+      "returnType" : "any",
+      "summary" : "Sets the auto-delete timer of the chat with this packed decimal peer id to seconds (0 turns it off); resolves to nil, or fails with invalid, hidden or failed (also when peers.chat's canSetAutoremove is false or the chat is Saved Messages). Closing the screen cancels the request."
+    },
+    {
+      "access" : "app",
+      "examples" : [
+        "await chats.clearHistory(peerId, false)"
+      ],
+      "kind" : "async",
+      "name" : "chats.clearHistory",
+      "optional" : 1,
+      "parameterDetails" : [
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "forEveryone",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "id",
+        "forEveryone"
+      ],
+      "returnType" : "any",
+      "summary" : "Clears the history of the chat with this packed decimal peer id, for both sides when forEveryone is true, after the app's Lockdown check for destructive actions; resolves to nil once clearing starts, or fails with denied (Lockdown refused), invalid, hidden or failed (when peers.chat's canClearHistory, or canClearForEveryone for both sides, is false)."
+    }
+  ],
+  "name" : "chats",
+  "summary" : "The chat list and chat folders of the current account, and the common changes to a chat (mute, archive, pin, mark read, auto-delete, clear history)."
+}

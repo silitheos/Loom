@@ -1,0 +1,162 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "channelAdmins.state",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "returnType" : "record",
+      "summary" : "Live group\/channel admin list and anti-spam\/signature flags for peerId."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "channelAdmins.setSignatures",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "sign",
+          "nullable" : false,
+          "type" : "bool"
+        },
+        {
+          "name" : "show",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "sign",
+        "show"
+      ],
+      "summary" : "Updates the channel's Sign Messages and Show Authors' Profile settings."
+    },
+    {
+      "access" : "app",
+      "kind" : "async",
+      "name" : "channelAdmins.toggleAntispam",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "enabled",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "enabled"
+      ],
+      "summary" : "Turns aggressive anti-spam on or off for peerId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "channelAdmins.eventLog",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Pushes Recent Actions for peerId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "channelAdmins.add",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId"
+      ],
+      "summary" : "Picks a member of peerId and opens the admin rights editor."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "channelAdmins.open",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "id"
+      ],
+      "summary" : "Opens the admin rights editor for admin id in peerId."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "channelAdmins.remove",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "peerId",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "id",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "peerId",
+        "event",
+        "id"
+      ],
+      "summary" : "Dismisses admin id from peerId and replies on event(code) on error."
+    }
+  ],
+  "name" : "channelAdmins",
+  "summary" : "The administrators list of a group or channel."
+}

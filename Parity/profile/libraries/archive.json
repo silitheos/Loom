@@ -1,0 +1,39 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "archive.settings",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Source: the keepArchivedUnmuted, keepArchivedFolders, and automaticallyArchiveAndMuteNonContacts privacy fields."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "archive.set",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "key",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "on",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "key",
+        "on"
+      ],
+      "summary" : "Turns one archive setting on or off: key is the settings field, \"keepArchivedUnmuted\", \"keepArchivedFolders\" or \"automaticallyArchiveAndMuteNonContacts\". The settings source updates at once."
+    }
+  ],
+  "name" : "archive",
+  "summary" : "Archive settings of the current account."
+}

@@ -1,0 +1,601 @@
+title "Telegram.ChannelVisibilityController.Channel"
+requires account
+meta navigationTitleState = "titleKey"
+meta done = "Navigation.Done"
+meta doneState = "bar"
+meta host = "ChannelSettingsUI.ChannelVisibilitySession"
+meta analytics = isNew ? "create.channel.visibility" : "peer_info.visibility"
+meta ready = "data"
+
+import shared from "./channel.shared.loom"
+import navigate
+import peers
+import ui
+import counts from "telegram:counts"
+import usernames from "telegram:usernames"
+import removals from "telegram:removals"
+import "telegram:refusals"
+
+state peerId = ""
+state isChannel = true
+state isNew = false
+state canOpenLink = false
+state titleKey = ""
+state data = ["ready": false, "kind": "none"] from peers.visibility(peerId)
+state selected = nil
+state username = ""
+state edited = false
+state validation = nil
+state rawCheck = nil from peers.checkPublicName(edited && username != "" && username != ownName() ? username : "", peerId)
+state forwarding = nil
+state joinToSend = nil
+state approve = nil
+state items = []
+state revoking = ""
+state revokeTarget = ""
+state revoked = false
+state pendingName = nil
+state bar = ["title": "Navigation.Done", "enabled": true]
+state busy = ""
+state saveRun = 0
+state saveStarted = 0
+state peerStarted = 0
+state linkRun = 0
+state peerRun = 0
+state saved = false
+state unsaved = false from ui.unsaved(hasDraft())
+
+func isChannelKind() = data.kind == "broadcast" || data.kind == "supergroup"
+func isBroadcast() = data.kind == "broadcast"
+func isSupergroup() = data.kind == "supergroup"
+func isGroup() = data.kind != "broadcast"
+func shortLink() = data.isNew != nil ? data.isNew : isNew
+func openableLink() = data.canOpenLink != nil ? data.canOpenLink : canOpenLink
+func ownName() = find(data.usernames ?? [], u => u.editable)?.username ?? (count(data.usernames ?? []) == 0 ? data.addressName : nil)
+func savedAddress() = effective() == "public" ? ownName() : data.addressName
+func effective() = selected ?? (data.addressName != nil && data.addressName != "" ? "public" : "private")
+func hasCollectible() = any(data.usernames ?? [], u => !u.editable)
+func atPublicLimit() = data.admined != nil && !hasCollectible() && data.adminedCount >= data.freeLimit && (!data.isPremium || data.adminedCount >= data.premiumLimit)
+func revokeList() = revoked ? [] : (data.admined == nil ? nil : (atPublicLimit() ? sortBy(data.admined, p => -p.created) : []))
+func showLimitCard() = !data.isPremium && !data.premiumIsBlocked
+func limitFree() = revokeList() != nil ? count(revokeList()) : data.freeLimit
+func limitRatio() = shared.premiumLimitRatio(limitFree(), data.premiumLimit)
+func showAvailability() = data.addressName == nil && (revokeList() == nil || count(revokeList()) > 0)
+
+func checkRecord() = validation != nil ? validation
+    : (rawCheck != nil && rawCheck.username != nil ? [
+        "name": rawCheck.username,
+        "status": rawCheck.kind == "checking" ? "checking" : (rawCheck.kind == "invalidFormat" ? "invalid" : (rawCheck.availability ?? "invalid")),
+        "format": rawCheck.format ?? ""
+    ] : nil)
+
+func currentCheck() {
+    let check = checkRecord()
+    return check != nil && (!edited || check.name == username)
+}
+
+func doneEnabled() {
+    let check = checkRecord()
+    return effective() != "public" ? true :
+        edited && username != (ownName() ?? "") ? username != "" && currentCheck() && check.status == "available" :
+        selected != "public" || (data.addressName != nil && data.addressName != "")
+}
+
+func updatedAddressName() {
+    let editedName = edited && effective() == "public" ? username : nil
+    let current = effective() == "public" ? (editedName ?? ownName() ?? "") : ""
+    return isChannelKind()
+        ? (current != "" ? (current != savedAddress() ? current : nil) : (savedAddress() != nil ? "" : nil))
+        : (data.kind == "group" && editedName != nil && editedName != "" ? editedName : nil)
+}
+func address() = effective() == "public" ? (edited ? username : ownName() ?? "") : ""
+func hasDraft() = !saved && data.kind != "none" && (address() != (savedAddress() ?? "")
+    || allowed() == data.copyProtected || (mode() == "members") != data.joinToSend || approved() != data.requestToJoin)
+func mode() = joinToSend ?? (data.joinToSend ? "members" : "everyone")
+func approved() = approve ?? data.requestToJoin
+func allowed() = forwarding ?? !data.copyProtected
+func typeOptions() = profileFieldLayout == 1
+func showWrite() = typeOptions() ? isSupergroup() || (isBroadcast() && effective() == "private") : isSupergroup() && (selected == "public" || data.discussion || (selected == nil && data.addressName != nil))
+func joins() = isSupergroup() && data.discussion
+func approvalInfo() = !isBroadcast() ? "ChannelVisibility.Messages.Approve.Info" : approved() ? "EditInvitation.RequestApproval.Channel.On" : "EditInvitation.RequestApproval.Channel.Off"
+func showStatus() = currentCheck() && checkRecord().status != "checking"
+func validationTone(check) = check.status == "available" ? "accent" : (check.status == "purchaseAvailable" ? "secondary" : (check.status == "checking" ? "primary" : "destructive"))
+func validationText(check) = check.status == "available" ? l10n("UsernameSettings.available", check.name) :
+    check.status == "purchaseAvailable" ? l10n("Channel.Username.UsernamePurchaseAvailable") : usernames.refusal(check.status == "taken" ? "taken" : check.format)
+func activeCount(list) = findIndex(list, u => !u.active) == -1 ? count(list) : findIndex(list, u => !u.active)
+func moved(list, from, to) = from < to ? slice(list, 0, from) + slice(list, from + 1, to + 1) + [list[from]] + slice(list, to + 1, count(list)) : slice(list, 0, to) + [list[from]] + slice(list, to, from) + slice(list, from + 1, count(list))
+func usernameStatus(u) = l10n(u.active ? "Username.Active" : "Username.NotActive")
+func barState() = ["title": typeOptions() ? "Modal.Save" : "Navigation.Done", "enabled": doneEnabled(), "loading": busy == "save"]
+func scoped(key) = key + (isGroup() ? ".Group" : ".Channel")
+func visibilityDraft() = [selected, edited ? username : nil, forwarding, joinToSend, approve]
+
+on appear() {
+    titleKey = typeOptions() ? (isChannel ? "PeerInfo.ChannelType" : "PeerInfo.GroupType") : (isChannel ? "Telegram.ChannelVisibilityController.Channel" : "Telegram.ChannelVisibilityController.Group")
+    bar = barState()
+}
+
+on change(name) {
+    if name == "data" {
+        items = data.usernames ?? []
+        if !edited { username = ownName() ?? "" }
+        if data.kind != "none" {
+            try { await ui.request(["seed", data.kind, data.addressName ?? ""]) } catch _ {}
+        }
+    }
+    if name == "rawCheck" && rawCheck != nil {
+        let check = checkRecord()
+        let step = check.status == "available" ? "username_available"
+            : check.status == "purchaseAvailable" ? "username_purchase_available"
+            : check.status == "taken" ? "username_taken"
+            : check.status == "invalid" ? "username_invalid" : ""
+        if step != "" { try { await ui.request(["step", step]) } catch _ {} }
+    }
+    bar = barState()
+}
+
+on typed(value) {
+    if busy == "save" { return }
+    edited = true
+    username = usernames.typed(value)
+    validation = nil
+    bar = barState()
+    if username != "" && username != ownName() {
+        try { await ui.request(["step", "edit_username"]) } catch _ {}
+    }
+}
+
+on open(id) {
+    if busy == "save" { return }
+    if id == "public" || id == "private" {
+        try { await ui.request(["step", id == "public" ? "select_public" : "select_private"]) } catch _ {}
+        selected = id
+        bar = barState()
+    } else if id == "everyone" {
+        try { await ui.request(["step", "set_write_everyone"]) } catch _ {}
+        joinToSend = "everyone"
+    } else if id == "members" {
+        try { await ui.request(["step", "set_write_members"]) } catch _ {}
+        joinToSend = "members"
+    } else if id == "manageLinks" {
+        try { await ui.request(["step", "manage_links"]) } catch _ {}
+        ui.push("invite.links", ["peerId": peerId, "isChannel": isChannel])
+    }
+}
+
+on toggle(id) {
+    if busy == "save" { return }
+    if id == "members" {
+        emit("open", mode() == "members" ? "everyone" : "members")
+    } else if id == "approve" {
+        if joinToSend != "everyone" { try { await ui.request(["step", "toggle_approve_members"]) } catch _ {} }
+        approve = !approved()
+    } else if id == "forwarding" {
+        let next = !allowed()
+        forwarding = next == !data.copyProtected ? nil : next
+        try { await ui.request(["step", "toggle_restrict_forwarding"]) } catch _ {}
+    }
+}
+
+on done() {
+    if data.kind != "none" && doneEnabled() && busy == "" {
+        try { await ui.request(["step", "save"]) } catch _ {}
+        let name = updatedAddressName()
+        let current = ownName()
+        var confirmed = true
+        if name == "" && current != nil && current != "" {
+            confirmed = await ui.confirm(nil, l10n(isBroadcast() ? "ChannelVisibility.Confirm.MakePrivate.Channel" : "ChannelVisibility.Confirm.MakePrivate.Group", current))
+        }
+        if confirmed { emit("saveVisibility", current, name) }
+    }
+}
+
+on saveVisibility(current, name) {
+    if busy == "" && data.kind != "none" && doneEnabled() && ownName() == current && updatedAddressName() == name {
+        busy = "save"
+        bar = barState()
+        saveRun = saveRun + 1
+        let run = saveRun
+        saveStarted = saveStarted + 1
+        let started = saveStarted
+        let resultType = effective()
+        let draft = visibilityDraft()
+        let limit = after(saveReplyTimeout / 1000) {
+            if saveRun == run && busy == "save" {
+                saveRun = saveRun + 1
+                busy = ""
+                bar = barState()
+                ui.info(refusal("timeout"))
+            }
+        }
+        try {
+            let send = joinToSend == (data.joinToSend ? "members" : "everyone") ? nil : joinToSend
+            let approval = joinToSend == "everyone" ? false : approve
+            let address = name == "" && ownName() == nil ? nil : name
+            let protect = allowed() == data.copyProtected ? forwarding : nil
+            for u in name == "" ? filter(data.usernames ?? [], u => u.active && !u.editable) : [] {
+                await peers.setUsernameActive(peerId, u.username, false)
+            }
+            let request = ["address": address, "forwarding": protect, "joinToSend": send, "approve": approval == data.requestToJoin ? nil : approval]
+            if saveRun != run { return }
+            let upgraded = await peers.setVisibility(peerId, request)
+            limit.cancel()
+            if saveStarted == started && visibilityDraft() == draft {
+                saved = true
+                try { await ui.request(["saved", upgraded ?? "", resultType]) } catch _ {}
+            }
+        } catch err {
+            if saveRun != run { return }
+            if err == "tooManyChannels" {
+                try { await ui.request(["step", "save_failed_limit"]) } catch _ {}
+                ui.open("channel.inactive", ["reason": "Upgrade.ChannelsTooMuch"], "modal")
+            }
+            if err == "generic" || err == "failed" {
+                try { await ui.request(["step", "save_failed"]) } catch _ {}
+                ui.info(l10n("UnknownError"))
+            }
+        }
+        if saveRun == run {
+            limit.cancel()
+            busy = ""
+            bar = barState()
+        }
+    }
+}
+
+on link(url) {
+    if url == "fragment" && currentCheck() { navigate.url("https://fragment.com/username/" + checkRecord().name) }
+}
+
+on copyLink(url) {
+    if url != nil && url != "" {
+        try { await ui.request(["step", "copy_link"]) } catch _ {}
+        ui.copy(url, l10n("Share.Link.Copied"))
+    }
+}
+
+on shareLink(url) {
+    if url != nil && url != "" {
+        try { await ui.request(["step", "share_link"]) } catch _ {}
+        ui.share(url)
+    }
+}
+
+on openLinkUsage() {
+    if data.link != nil && openableLink() {
+        try { await ui.request(["step", "open_link"]) } catch _ {}
+        ui.modal("invite.details", ["peerId": peerId, "link": data.link.url, "isChannel": isChannel], "detailsClosed", ["source": "linkUsage"])
+    }
+}
+
+on increaseLimit() {
+    if !data.premiumIsBlocked { navigate.premium("doubleLimits:channels_public") }
+}
+
+on linkMenu() {
+    if data.link != nil {
+        ui.menu("linkAction", [
+            ["id": "copy", "title": l10n("ChannelVisibiltiy.Context.Copy"), "icon": "menu_copy"],
+            ["separator": true],
+            ["id": "revoke", "title": l10n("ChannelVisibiltiy.Context.Revoke"), "icon": "menu_delete", "destructive": true]
+        ])
+    }
+}
+
+on linkAction(action) {
+    if action == "copy" { emit("copyLink", data.link.url) }
+    if action == "revoke" && busy == "" {
+        let answer = await ui.ask(removals.inviteLink(false, isChannel))
+        if answer.ok { emit("revokeLink") }
+    }
+}
+
+on revokeLink() {
+    if busy == "" {
+        busy = "revokeLink"
+        linkRun = linkRun + 1
+        let run = linkRun
+        let limit = after(saveReplyTimeout / 1000) {
+            if linkRun == run && busy == "revokeLink" {
+                linkRun = linkRun + 1
+                busy = ""
+                ui.info(refusal("timeout"))
+            }
+        }
+        try { await ui.request(["step", "revoke_link"]) } catch _ {}
+        try {
+            await ui.request(["revokeLink", peerId])
+        } catch err {
+            if err != "cancelled" && linkRun == run { ui.info(l10n("UnknownError")) }
+        }
+        if linkRun == run {
+            limit.cancel()
+            busy = ""
+        }
+    }
+}
+
+on remove(id) {
+    if revoking == "" {
+        revokeTarget = id
+        ui.confirm("revokePeerConfirmed", nil, l10n("ChannelVisibility.Confirm.Revoke"))
+    }
+}
+
+on revokePeerConfirmed() {
+    if revokeTarget != "" && revoking == "" {
+        let target = revokeTarget
+        revokeTarget = ""
+        revoking = target
+        peerRun = peerRun + 1
+        let run = peerRun
+        peerStarted = peerStarted + 1
+        let started = peerStarted
+        let limit = after(saveReplyTimeout / 1000) {
+            if peerRun == run && revoking == target {
+                peerRun = peerRun + 1
+                revoking = ""
+                ui.info(refusal("timeout"))
+            }
+        }
+        var success = false
+        try { success = await peers.revokePublicName(target) } catch err { if err == "cancelled" { success = nil } }
+        if peerRun == run {
+            limit.cancel()
+            revoking = ""
+        } else if !success {
+            success = nil
+        }
+        if success && peerStarted == started {
+            try { await ui.request(["step", "revoke_other_public_link"]) } catch _ {}
+            revoked = true
+        } else if success == false {
+            ui.info(l10n("UnknownError"))
+        }
+        bar = barState()
+    } else {
+        revokeTarget = ""
+    }
+}
+
+func usernameQuestion(active) = isGroup()
+    ? (active ? [l10n("Channel.Username.Deactivate.Title.Group"), l10n("Channel.Username.Deactivate.Info.Group"), l10n("Channel.Username.Deactivate.Ok.Group")]
+        : [l10n("Channel.Username.Activate.Title.Group"), l10n("Channel.Username.Activate.Info.Group"), l10n("Channel.Username.Activate.Ok.Group")])
+    : (active ? [l10n("Channel.Username.Deactivate.Title.Channel"), l10n("Channel.Username.Deactivate.Info.Channel"), l10n("Channel.Username.Deactivate.Ok.Channel")]
+        : [l10n("Channel.Username.Activate.Title.Channel"), l10n("Channel.Username.Activate.Info.Channel"), l10n("Channel.Username.Activate.Ok.Channel")])
+
+on toggleUsername(name, active, editable) {
+    if !editable {
+        pendingName = ["name": name, "active": !active]
+        let question = usernameQuestion(active)
+        ui.confirm("toggleUsernameConfirmed", question[0], question[1], question[2])
+    }
+}
+
+on toggleUsernameConfirmed() {
+    let change = pendingName
+    pendingName = nil
+    let item = find(items, u => u.username == change.name)
+    if item != nil && !item.editable && item.active != change.active {
+        let attempted = map(items, u => u.username == change.name ? ["username": u.username, "active": change.active, "editable": u.editable] : u)
+        items = attempted
+        try { await ui.request(["step", "toggle_extra_username"]) } catch _ {}
+        try {
+            await peers.setUsernameActive(peerId, change.name, change.active)
+        } catch err {
+            if items == attempted { items = data.usernames ?? [] }
+            if err != "cancelled" { ui.info(l10n(err == "limit" ? "UsernamesActions.TooManyUsernamesAreShownAlreadyHideOneFirst" : "UnknownError")) }
+        }
+    }
+}
+
+on reordered(from, to) {
+    let lead = activeCount(items)
+    if from != to && from >= 0 && to >= 0 && from < lead && to < lead {
+        let attempted = moved(items, from, to)
+        items = attempted
+        try { await ui.request(["step", "reorder_usernames"]) } catch _ {}
+        try {
+            await peers.reorderUsernames(peerId, map(attempted, "username"))
+        } catch err {
+            if items == attempted { items = data.usernames ?? [] }
+            if err != "cancelled" { ui.info(l10n("UnknownError")) }
+        }
+    }
+}
+
+component Note(text, role, top = 4, bottom = 7) {
+    Label(text: text, role: role).padding(leading: headerInset, top: top, bottom: bottom, trailing: infoInset)
+}
+
+component TypeOptions() {
+    Card(trailing: 0) {
+        VStack(spacing: 0, alignment: .leading) {
+            for key in ["public", "private"] key key {
+                let title = l10n(key == "public" ? (isGroup() ? "ChannelVisibility.PublicGroup" : "ChannelVisibility.PublicChannel") : (isGroup() ? "ChannelVisibility.PrivateGroup" : "ChannelVisibility.PrivateChannel"))
+                let detail = l10n(key == "public" ? (isGroup() ? "Channel.PublicAboutGroup" : "Channel.PublicAboutChannel") : (isGroup() ? "Channel.PrivateAboutGroup" : "Channel.PrivateAboutChannel"))
+                VStack(spacing: 0, alignment: .leading) {
+                    HStack(spacing: 13, alignment: .center) {
+                        DesktopRadio(selected: effective() == key)
+                        Label(text: title, role: .primary)
+                    }.padding(leading: 7, v: 8).fillWidth().justify(.start)
+                    Label(text: detail, role: .secondary).textAlign(.leading).padding(leading: 42, trailing: 34, bottom: 16).fillWidth().id(key + "-about")
+                }.fillWidth().onTap { emit("open", key) }.accessibility(title, role: "radioButton", value: effective() == key).id(key)
+            }
+        }.padding(leading: 15, trailing: 22).fillWidth()
+    }
+}
+
+component UsernameInput() {
+    Card {
+        HStack(spacing: 0) {
+            PlainTextInput(text: $username).prefix(data.prefix).limit(128).id("username").fillWidth().disabled(busy == "save")
+                .onChange { emit("typed", newValue) }.accessibility(l10n("VoiceOver.Common.Link"))
+            if currentCheck() && checkRecord().status == "checking" { RowLoading().padding(leading: 8) }
+        }.padding(leading: typeOptions() ? 22 : 14, top: 12, bottom: 11, trailing: typeOptions() ? 22 : 14).fillWidth()
+    }
+}
+
+component LimitBadge(free, ratio, gradient) {
+    LimitPointerBubble(ratio: ratio, colors: gradient) {
+        HStack(spacing: 10) {
+            Icon(name: "theme:Icon_Premium_Limit_Link:white", size: 24)
+            Label(text: free, role: .display, tone: .onColor).lineLimit(1)
+        }.padding(h: infoInset).frame(height: 40).pixelCenter("round")
+    }
+}
+
+component PublicLinkLimit(free, premium, ratio) {
+    let gradient = shared.premiumLimitGradient()
+    let freeText = str(free)
+    let premiumText = str(premium)
+    Card(trailing: 0) {
+        shared.PremiumLimitBody(free: freeText, maximum: premiumText, info: l10n("Premium.Limit.PublicLink.Info", premiumText)) {
+            slot pointer { LimitBadge(free: freeText, ratio: ratio, gradient: gradient) }
+            slot action {
+                PublicLinkLimitButton(title: l10n("Premium.Limit.Increase"), colors: gradient)
+                    .pressScale(0.98).pressOpacity(1).onTap { emit("increaseLimit") }.id("increaseLimit")
+            }
+        }
+    }
+}
+
+component RevokeList(list) {
+    Card {
+        for peer, i in list key peer.id {
+            if i > 0 { RowSeparator(inset: 50) }
+            PeerRow(id: peer.id, avatar: "peer:" + peer.id, title: peer.title, status: (data.displayPrefix ?? "") + (peer.username ?? "unknown"), enabled: peer.id != revoking, deleting: true)
+        }
+    }
+}
+
+component PublicLinkSection(groupBranch) {
+    if showAvailability() {
+        let revokes = revokeList()
+        if revokes != nil {
+            if showLimitCard() {
+                PublicLinkLimit(free: limitFree(), premium: data.premiumLimit, ratio: limitRatio())
+            } else {
+                Note(text: l10n("Channel.PublicNamesLimitError"), role: .destructive)
+            }
+            RevokeList(list: revokes)
+        } else {
+            Note(text: l10n("ChannelVisibility.Checking"), role: .secondary)
+        }
+    } else {
+        let check = checkRecord()
+        UsernameInput()
+        if showStatus() {
+            Label(text: validationText(check), role: .caption, tone: validationTone(check)).accessibility(role: "").markdown().onLink { emit("link", url) }
+                .padding(leading: headerInset, top: 9, bottom: 2, trailing: infoInset).id("status")
+        }
+        Footer(text: l10n(groupBranch || isGroup() ? "Channel.UsernameAboutGroup" : "Channel.UsernameAboutChannel"))
+    }
+}
+
+component PermanentLink(link, short, pending) {
+    let url = link.url
+    let display = link != nil ? replace(url, "https://", "") : l10n("ChannelVisibility.Loading")
+    let people = link.joined ?? 0
+    let height = short ? 64 : 158
+    VStack(spacing: 0) {
+        InputCard(variant: .link) {
+            Label(text: display, role: link == nil ? "secondary" : "primary").lineLimit(1).lineBreak(.head).textAlign(.center)
+            Spacer()
+            RowTrailing(pending: pending) {
+                if link != nil {
+                    MoreActionsButton().accessibility(l10n("VoiceOver.Common.More"))
+                        .id("linkMore").tapOnPress().onTap { emit("linkMenu") }
+                }
+            }
+        }.id("link").accessibility(l10n("VoiceOver.Common.Link"), value: display)
+            .onTap { if link != nil { emit("copyLink", url) } }.onMenu { emit("linkMenu") }
+        if !short {
+            HStack(spacing: 10) {
+                InviteLinkButton(title: l10n("ManageLinks.Context.Copy"), id: "linkCopy", enabled: link != nil)
+                    .onTap { emit("copyLink", url) }
+                InviteLinkButton(title: l10n("ManageLinks.Context.Share"), id: "linkShare", enabled: link != nil)
+                    .onTap { if link != nil { emit("shareLink", url) } }
+            }.padding(top: 12).fillWidth()
+            HStack(spacing: 5) {
+                if count(data.joined) > 0 {
+                    HStack(spacing: -6) {
+                        for id in data.joined key id { Avatar(image: "peer:" + id, size: 30) }
+                    }
+                }
+                if link != nil { LinkJoinedCount(text: counts.grouped(l10n("InviteLink.JoinedNew_other", people), people), active: people > 0).id("linkJoined") }
+            }.justify(.center).pixelCenter().padding(top: 12).frame(height: 42).fillWidth()
+                .id("linkUsage").onTap { emit("openLinkUsage") }
+        }
+    }.padding(leading: 14, top: 12, trailing: 14).frame(height: height).fillWidth().clip()
+        .onMenu { emit("linkMenu") }.busy(pending).id("linkBox")
+}
+
+component UsernameRow(u) {
+    RowSurface(variant: .link) {
+        UsernameLinkIcon(active: u.active).animation(duration: 0.2, curve: "easeOut").margin(top: 1)
+        VStack(spacing: 0, alignment: .leading) {
+            Label(text: "@" + u.username).lineLimit(1)
+            Spacer()
+            Label(text: usernameStatus(u), role: u.active ? "accent" : "secondary").lineLimit(1)
+        }.padding(leading: 14, top: 7, bottom: 7).fillHeight()
+        Spacer()
+        Icon(name: "icon.resort").opacity(u.active ? 1 : 0)
+    }
+        .onTap { emit("toggleUsername", u.username, u.active, u.editable) }.id("username_" + u.username)
+        .accessibility("@" + u.username, role: "button", value: usernameStatus(u))
+}
+
+func hasType() = isChannelKind() || data.kind == "group"
+func publicLink() = hasType() && effective() == "public"
+func privateLink() = hasType() && effective() != "public"
+
+SettingsPage(sections: [
+    ["id": "blank", "hidden": hasType()],
+    ["id": "typeOptions", "hidden": !hasType() || !typeOptions()],
+    ["header": l10n(isGroup() ? "Channel.TypeHeaderGroup" : "Channel.TypeHeaderChannel"), "hidden": !hasType() || typeOptions(),
+        "footer": l10n(effective() == "public" ? (isGroup() ? "Channel.PublicAboutGroup" : "Channel.PublicAboutChannel") : (isGroup() ? "Channel.PrivateAboutGroup" : "Channel.PrivateAboutChannel")), "rows": [
+        ["kind": "check", "id": "public", "title": l10n("Channel.Public"), "on": effective() == "public"],
+        ["kind": "check", "id": "private", "title": l10n("Channel.Private"), "on": effective() == "private"]]],
+    ["id": "publicLink", "header": typeOptions() ? l10n("VoiceOver.Common.Link") : nil, "hidden": !publicLink()],
+    ["id": "usernames", "header": l10n("Channel.Username.List.Title"), "footer": l10n(isGroup() ? "Channel.Username.List.Info.Group" : "Channel.Username.List.Info.Channel"), "hidden": !publicLink() || !isChannelKind() || count(items) == 0],
+    ["hidden": !publicLink() || !isChannelKind() || data.addressName == nil, "rows": [["kind": "manageLinks", "id": "manageLinks"]]],
+    ["id": "permanentLink", "header": l10n("ChannelVisibiltiy.PermanentLink"), "footer": l10n(isGroup() ? "Channel.ExportLinkAboutGroup" : "Channel.ExportLinkAboutChannel"), "hidden": !privateLink()],
+    ["footer": isChannelKind() ? l10n("ManageLinks.EmptyDesc") : nil, "hidden": !privateLink(), "rows": [["kind": "manageLinks", "id": "manageLinks"]]],
+    ["header": l10n("ChannelVisibility.Messages.Who"), "hidden": data.kind == "none" || !showWrite() || !joins() || !typeOptions(), "rows": [["kind": "switch", "id": "members", "title": l10n("ChannelVisibility.Messages.Members"), "on": mode() == "members"]]],
+    ["header": l10n("ChannelVisibility.Messages.Who"), "hidden": !showWrite() || !joins() || typeOptions(), "rows": [
+        ["kind": "check", "id": "everyone", "title": l10n("ChannelVisibility.Messages.Everyone"), "on": mode() == "everyone"],
+        ["kind": "check", "id": "members", "title": l10n("ChannelVisibility.Messages.Members"), "on": mode() == "members"]]],
+    ["footer": l10n(approvalInfo()), "hidden": data.kind == "none" || !showWrite() || (mode() != "members" && joins()), "rows": [
+        ["kind": "switch", "id": "approve", "title": l10n(typeOptions() && isBroadcast() ? "ChannelVisibility.ApproveSubscribers" : "ChannelVisibility.Messages.Approve"), "on": approved()]]],
+    ["header": typeOptions() ? l10n("ChannelVisibility.ContentProtection") : nil, "hidden": data.kind == "none", "rows": [["kind": "switch", "id": "forwarding", "title": l10n("ChannelVisibility.Forwarding.Restrict"), "on": !allowed()]],
+        "footer": l10n(isBroadcast() ? (allowed() ? "ChannelVisibility.Forwarding.ChannelInfo1" : "ChannelVisibility.Forwarding.ChannelInfo1.Restrict") : (allowed() ? "ChannelVisibility.Forwarding.GroupInfo1" : "ChannelVisibility.Forwarding.GroupInfo1.Restrict"))]
+]) {
+    slot section(s) {
+        if s.id == "typeOptions" {
+            TypeOptions()
+        } else if s.id == "publicLink" {
+            PublicLinkSection(groupBranch: !isChannelKind())
+        } else if s.id == "usernames" {
+            let lead = activeCount(items)
+            Card(trailing: 0) {
+                for u, i in slice(items, 0, lead) key u.username {
+                    UsernameRow(u: u)
+                    if i < count(items) - 1 { RowSeparator().margin(top: -1) }
+                }.onMove { emit("reordered", from, to) }
+                for u, i in slice(items, lead, count(items)) key u.username {
+                    UsernameRow(u: u)
+                    if lead + i < count(items) - 1 { RowSeparator().margin(top: -1) }
+                }
+            }
+        } else if s.id == "permanentLink" {
+            Card(trailing: 0) { PermanentLink(link: data.link, short: shortLink(), pending: busy == "revokeLink") }
+        }
+    }
+    slot row(r) {
+        Row(id: "manageLinks") {
+            RowIcon(name: "icon.folderShareCreate")
+            RowTitle(text: l10n("ChannelVisibiltiy.ManageLinks"), color: "accent")
+            Spacer()
+        }
+    }
+}

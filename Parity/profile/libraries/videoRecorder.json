@@ -1,0 +1,209 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.shapeSquircle",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Set the recorded video message shape to squircle."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.shapeHexagon",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Set the recorded video message shape to hexagon."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.shapeHeart",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Set the recorded video message shape to heart."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.shapeCircle",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Set the recorded video message shape to circle."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "videoRecorder.status",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Reports capture changes as {kind, revision}. Kind is the capture status case name: idle, startingRecording, recording, paused, madeThumbnail, stoppingRecording, finishRecording, stopped or failed. Revision changes even when two events have the same kind."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "videoRecorder.duration",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "active",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "active"
+      ],
+      "summary" : "Watches the total recorded duration in seconds, including earlier segments, while active is true."
+    },
+    {
+      "access" : "app",
+      "kind" : "source",
+      "name" : "videoRecorder.previewCommands",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Receives preview commands from the reply composer as {trimRange, seekTo, play, revision}. TrimRange is {lowerBound, upperBound} in seconds or nil, seekTo is the requested position in seconds, and play requests playback after seeking."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.start",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Attaches the camera to the preview and starts recording."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.showLive",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Shows the mirrored live camera and marks the start or resumption of recording in analytics."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.showPaused",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Loops the current recorded segment or composition in the preview and marks the pause in analytics."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.showFinished",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Replaces the camera or paused player with the finished video's looping preview."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.seekPreview",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "range",
+          "nullable" : false,
+          "type" : "any"
+        },
+        {
+          "name" : "seek",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "play",
+          "nullable" : false,
+          "type" : "bool"
+        }
+      ],
+      "parameters" : [
+        "range",
+        "seek",
+        "play"
+      ],
+      "summary" : "Applies the trim bounds, seeks the paused preview to the given time in seconds, and resumes playback when requested."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.saveThumbnail",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Blurs the thumbnail made by the current recording and saves it as the last video message thumbnail."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.stopCapture",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Stops the camera and microphone capture session after recording reaches a terminal state."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.fail",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Records a failure to prepare the video message in analytics."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.cancel",
+      "optional" : 0,
+      "parameters" : [
+
+      ],
+      "summary" : "Cancels the recording and discards its unsent media."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "videoRecorder.submitAtLimit",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "event",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "event"
+      ],
+      "summary" : "Finalizes and sends the recording through its original chat or story reply callback. Replies to on event(accepted) when submission has been accepted or declined. An accepted send continues after dismissal."
+    }
+  ],
+  "name" : "videoRecorder",
+  "summary" : "Runs the round video message recorder opened from a chat or story reply. Each recorder owns its own capture session and preview."
+}

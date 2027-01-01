@@ -1,0 +1,234 @@
+{
+  "functions" : [
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.lift",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "x",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "y",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "address",
+        "x",
+        "y"
+      ],
+      "sensitive" : "money",
+      "summary" : "Lifts the gift of the collectible's tile into the sticker drag layer, grabbed at x, y in the tile. The document calls it only for a tile it lets the user pick."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.move",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "x",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "y",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "address",
+        "x",
+        "y"
+      ],
+      "sensitive" : "money",
+      "summary" : "Moves the lifted gift to the pointer at x, y in the collectible's tile."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.release",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "x",
+          "nullable" : false,
+          "type" : "number"
+        },
+        {
+          "name" : "y",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "address",
+        "x",
+        "y"
+      ],
+      "sensitive" : "money",
+      "summary" : "Drops the lifted gift with the pointer at x, y in the tile: onto the card, into the trash target, or back to its tile."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.magnify",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "magnification",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "magnification"
+      ],
+      "sensitive" : "money",
+      "summary" : "Scales the lifted gift by 1 + magnification within the card sticker limits."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.rotate",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "degrees",
+          "nullable" : false,
+          "type" : "number"
+        }
+      ],
+      "parameters" : [
+        "degrees"
+      ],
+      "sensitive" : "money",
+      "summary" : "Rotates the lifted gift by degrees, counterclockwise positive."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.appeared",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "address"
+      ],
+      "sensitive" : "money",
+      "summary" : "Tells the wallet that the collectible's tile was realised in the grid, so its gift artwork is observed and the sticker stage rechecks which gifts are shown."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.disappeared",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "address"
+      ],
+      "sensitive" : "money",
+      "summary" : "Tells the wallet that the collectible's tile was released from the grid, so its gift artwork observation stops."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.open",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "address"
+      ],
+      "sensitive" : "money",
+      "summary" : "Opens the collectible's details."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.menu",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "facts",
+          "nullable" : false,
+          "type" : "record"
+        }
+      ],
+      "parameters" : [
+        "address",
+        "facts"
+      ],
+      "sensitive" : "money",
+      "summary" : "Shows the collectible's card menu at the pointer with the facts the document derived (styled, canStyle, onCard): put on card or remove, apply or remove color."
+    },
+    {
+      "access" : "app",
+      "kind" : "action",
+      "name" : "walletCollectibleGrid.perform",
+      "optional" : 0,
+      "parameterDetails" : [
+        {
+          "name" : "address",
+          "nullable" : false,
+          "type" : "string"
+        },
+        {
+          "name" : "action",
+          "nullable" : false,
+          "type" : "string"
+        }
+      ],
+      "parameters" : [
+        "address",
+        "action"
+      ],
+      "sensitive" : "money",
+      "summary" : "Runs the card menu row at index action of the tile's actions list (VoiceOver)."
+    }
+  ],
+  "name" : "walletCollectibleGrid",
+  "summary" : "Pointer and VoiceOver input for the collectible tiles of the TON wallet home: hold or drag a gift onto the wallet card, open a collectible and show its card menu. Only app-shipped screens may call them."
+}
